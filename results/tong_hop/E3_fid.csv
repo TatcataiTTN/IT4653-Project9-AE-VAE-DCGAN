@@ -1,0 +1,2 @@
+entropy_bits_mean,entropy_bits_std,fid_clf_mean,fid_clf_std,fid_mean,fid_std,model,n_chay,n_classes_min,n_ok,n_seed
+3.304933333333333,0.002579405616287043,33.03153320933567,1.1318646159832726,12.183038143935988,0.8397080526957861,DCGAN,3,10,3,3

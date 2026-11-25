@@ -4,6 +4,25 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 
 ---
 
+## CP-006 · 25/11/2026 · Kết quả chính thức đầu tiên (E4)
+
+**Ai tham gia:** Trương Tuấn Nghĩa (làm cùng trợ lý AI Claude Code). Chưa họp nhóm.
+
+**Đã kiểm chứng**
+- 12 trên 12 lượt E4 (bốn biến thể GAN, mỗi biến thể ba seed) chạy xong trên Kaggle, GPU T4, ở hai kernel (`nghiatruongtuan/btl-e4-a`, `trngtunngha/btl-e4-b`); 12 lượt huấn luyện và 12 lần đo FID đều `ok`, không lượt nào `diverged`. Nhật ký của hai kernel gộp bằng `tools/merge_logs.py` (24 dòng, không lệch, không từ chối) vào `nhat_ky_thi_nghiem.csv`; kết quả từng lượt (lưới ảnh, đường loss, history) ở `results/`.
+- Các lượt này chạy bằng tài khoản Kaggle của Nghĩa; tài khoản thật ghi ở `config_json.kaggle_kernel` của từng dòng.
+
+**Điều chưa làm hoặc chưa biết**
+- E1 và phần mở rộng (E5 đến E8) đang chạy; chưa có trong nhật ký lúc ghi.
+- Chưa có lượt chạy lại của một người khác để xác nhận tái lập trên kết quả chính thức này.
+
+**Việc cần làm**
+| Việc | Người | Hạn |
+|---|---|---|
+| Chạy lại một lượt E4 trên tài khoản Kaggle của mình, đặt log vào `logs/`; `merge_logs` sẽ ghi "chạy lại xác nhận" nếu số trùng | Đào Duy Tân | Ngày 4 |
+
+---
+
 ## CP-005 · 25/11/2026 · Công cụ gộp nhật ký
 
 **Ai tham gia:** Trương Tuấn Nghĩa (làm cùng trợ lý AI Claude Code). Chưa họp nhóm.

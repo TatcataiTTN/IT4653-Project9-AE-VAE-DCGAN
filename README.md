@@ -2,7 +2,7 @@
 
 Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội. Môn Học sâu.
 
-**Trạng thái hiện tại (24/11/2026): mã AE, VAE, DCGAN, CVAE, CGAN, đánh giá (FID, FD-MNIST, mode collapse, AUROC bất thường) và bộ chạy cho E1 đến E8 đã viết và có kiểm thử trên dữ liệu giả; đã chạy kiểm chứng mã trên Kaggle (kết quả kiểm chứng KHÔNG nằm trong nhật ký chính thức). `nhat_ky_thi_nghiem.csv` vẫn chỉ có dòng tiêu đề: nhóm chưa chạy lượt chính thức nào.** README phải luôn khớp với mã thật (mã không chạy lại được theo README bị trừ 15 điểm).
+**Trạng thái (25/11/2026): mã AE, VAE, DCGAN, CVAE, CGAN, đánh giá (FID, FD-MNIST, mode collapse, AUROC bất thường) và bộ chạy cho các thí nghiệm E1 đến E8 đã xong, có 52 kiểm thử. Các lượt chạy chính thức đang được ghi vào `nhat_ky_thi_nghiem.csv` (E4: 12/12 lượt xong; E1 và phần mở rộng đang chạy, bảng tiến độ sinh bằng `python -m tools.merge_logs`). Chạy chính thức dùng tài khoản Kaggle của Nghĩa, ghi ở `config_json.kaggle_kernel` của từng dòng.** README phải luôn khớp với mã thật (mã không chạy lại được theo README bị trừ 15 điểm).
 
 ## Nhóm và phân công
 | Họ tên | MSSV | GitHub | Phụ trách | Đọc kỹ mã ở | Kiểm tra chéo bài của |
@@ -42,7 +42,7 @@ IT4653-Project9-AE-VAE-DCGAN/
 ├── docs/                        bien-ban-hop.md (biên bản, mới nhất trên cùng); HUONG_DAN_DOC_MA.md (ai đọc gì, phải giải thích gì)
 └── .github/                     mẫu issue và pull request
 ```
-Chưa có: notebook tái lập kết quả chính, `bao_cao/` và `slide/`.
+Chưa có: bản PDF báo cáo và slide (sẽ để ở `tai_lieu_nop/`). Script tái lập kết quả chính là `python -m src.runner` (xem mục Cài đặt và chạy lại).
 
 ## Cài đặt và chạy lại
 ```bash
@@ -73,7 +73,7 @@ python -m src.runner e2                           # bản đồ ẩn 2D + nội 
 - Chạy trên Kaggle: `python3 tools/make_kaggle_kernel.py --help`. Kernel tắt internet nên FID cần dataset chứa `inception_v3_google-0cc3c7bd.pth` (torchvision).
 - Chỉ số tương tự FID: **FID** (Inception-v3 của torchvision, không phải bản TensorFlow của FID gốc, chỉ so sánh tương đối trong bài này) và **FD-MNIST** (cùng công thức, đặc trưng của bộ phân loại tự huấn luyện trên chính tập dữ liệu đó; chỉ số riêng của nhóm, ghi ở cột `fid_clf`). Mô hình có điều kiện (E8) có thêm `cond_acc` trong `config_json`.
 
-**Gộp nhật ký của nhiều người** (mỗi người chạy trên tài khoản Kaggle của mình nên có file riêng): đặt file tải về vào `logs/<ten>.csv`, rồi người giữ vai C chạy
+**Gộp nhật ký của nhiều người** (mỗi người chạy trên tài khoản Kaggle của mình nên có file riêng): đặt file tải về vào `logs/<ten>.csv`, rồi Nghĩa chạy
 ```bash
 python -m tools.merge_logs logs/long.csv logs/tan.csv logs/tuoi.csv          # xem trước, không ghi
 python -m tools.merge_logs logs/long.csv logs/tan.csv logs/tuoi.csv --write  # ghi vào nhat_ky_thi_nghiem.csv
@@ -109,4 +109,5 @@ PDF yêu cầu mục này ở cuối báo cáo, nêu rõ công cụ nào dùng c
 |---|---|---|---|
 | Claude Code (Anthropic) | Đọc PDF đề bài; soạn kế hoạch thí nghiệm, kế hoạch công việc, bảng phân công (khung), quy trình nhóm, rubric tự chấm; dựng cấu trúc thư mục; soạn `README.md`, `requirements.txt`, `.gitignore`, mẫu issue/PR, `ke_hoach_lan_chay.csv`; viết và kiểm thử `src/run_log.py` | 22/11/2026 | Trương Tuấn Nghĩa |
 | Claude Code (Anthropic) | Viết mã AE, VAE, DCGAN, đánh giá (FID, FD-MNIST, mode collapse), bộ chạy, đóng gói Kaggle và kiểm thử trong `src/`, `tools/`, `tests/`; chạy kiểm chứng trên Kaggle | 24/11/2026 | Trương Tuấn Nghĩa |
+| Claude Code (Anthropic) | Viết công cụ gộp nhật ký (`tools/merge_logs.py`) và sinh bảng, hình (`tools/make_tables.py`); đóng gói và chạy các lượt chính thức trên Kaggle; soạn báo cáo và slide từ bộ mẫu của nhóm, điền số từ nhật ký | 25/11/2026 | Trương Tuấn Nghĩa |
 | (thêm các dòng khi nhóm dùng thêm công cụ AI) | | | |
