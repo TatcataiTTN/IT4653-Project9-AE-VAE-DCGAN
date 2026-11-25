@@ -4,15 +4,15 @@ Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa H
 
 **Trạng thái hiện tại (24/11/2026): mã AE, VAE, DCGAN, CVAE, CGAN, đánh giá (FID, FD-MNIST, mode collapse, AUROC bất thường) và bộ chạy cho E1 đến E8 đã viết và có kiểm thử trên dữ liệu giả; đã chạy kiểm chứng mã trên Kaggle (kết quả kiểm chứng KHÔNG nằm trong nhật ký chính thức). `nhat_ky_thi_nghiem.csv` vẫn chỉ có dòng tiêu đề: nhóm chưa chạy lượt chính thức nào.** README phải luôn khớp với mã thật (mã không chạy lại được theo README bị trừ 15 điểm).
 
-## Nhóm
-| Họ tên | MSSV |
-|---|---|
-| Trần Hoàng Long | 20251057M |
-| Nguyễn Thu Tươi | 20261230M |
-| Đào Duy Tân | 20251334M |
-| Trương Tuấn Nghĩa | 20251196M |
+## Nhóm và phân công
+| Họ tên | MSSV | GitHub | Vai | Việc chính | Review phần của |
+|---|---|---|---|---|---|
+| Trần Hoàng Long | 20251057M | `kirazero17` | A | AE, VAE: chạy E1, E2 (`src/ae_vae/`) | Tươi |
+| Đào Duy Tân | 20251334M | `daoduytan280501` | B | DCGAN: chạy E4 (`src/gan/`) | Long |
+| Trương Tuấn Nghĩa | 20251196M | `TatcataiTTN` | C | Repo, bộ chạy, nhật ký, E5 (`src/data.py`, `runner.py`, `tools/`) | Tân |
+| Nguyễn Thu Tươi | 20261230M | `tuoinguyen261230m` | D | FID, bộ phân loại, E6 đến E8, biên tập báo cáo và slide (`src/eval/`) | Nghĩa |
 
-Nhóm 4 người; phân vai và tỉ lệ đóng góp xem bảng phân công (sẽ chép vào `docs/` khi nộp).
+Phân vai là **đề xuất, chờ nhóm xác nhận** (muốn đổi thì nói trước khi chạy). Mỗi người chạy phần mình trên Kaggle của mình và đọc bảng câu hỏi của vai mình ở `docs/HUONG_DAN_DOC_MA.md`. Tỉ lệ đóng góp điền sau, theo bằng chứng.
 
 ## Mục tiêu
 So sánh Autoencoder, VAE và DCGAN trên cùng dữ liệu và cùng ngân sách tính toán, làm rõ đánh đổi giữa độ nét ảnh và tính ổn định khi huấn luyện. Kế hoạch thí nghiệm (E1–E8, 59 lần chạy dự kiến) nằm trong `ke_hoach_lan_chay.csv`; thiết kế, lý do và đối chiếu với yêu cầu của PDF sẽ chép vào `docs/KE_HOACH.md` khi nhóm duyệt (chưa có).
