@@ -5,14 +5,14 @@ Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa H
 **Trạng thái hiện tại (24/11/2026): mã AE, VAE, DCGAN, CVAE, CGAN, đánh giá (FID, FD-MNIST, mode collapse, AUROC bất thường) và bộ chạy cho E1 đến E8 đã viết và có kiểm thử trên dữ liệu giả; đã chạy kiểm chứng mã trên Kaggle (kết quả kiểm chứng KHÔNG nằm trong nhật ký chính thức). `nhat_ky_thi_nghiem.csv` vẫn chỉ có dòng tiêu đề: nhóm chưa chạy lượt chính thức nào.** README phải luôn khớp với mã thật (mã không chạy lại được theo README bị trừ 15 điểm).
 
 ## Nhóm và phân công
-| Họ tên | MSSV | GitHub | Vai | Việc chính | Review phần của |
+| Họ tên | MSSV | GitHub | Phụ trách | Đọc kỹ mã ở | Kiểm tra chéo bài của |
 |---|---|---|---|---|---|
-| Trần Hoàng Long | 20251057M | `kirazero17` | A | AE, VAE: chạy E1, E2 (`src/ae_vae/`) | Tươi |
-| Đào Duy Tân | 20251334M | `daoduytan280501` | B | DCGAN: chạy E4 (`src/gan/`) | Long |
-| Trương Tuấn Nghĩa | 20251196M | `TatcataiTTN` | C | Repo, bộ chạy, nhật ký, E5 (`src/data.py`, `runner.py`, `tools/`) | Tân |
-| Nguyễn Thu Tươi | 20261230M | `tuoinguyen261230m` | D | FID, bộ phân loại, E6 đến E8, biên tập báo cáo và slide (`src/eval/`) | Nghĩa |
+| Trần Hoàng Long | 20251057M | `kirazero17` | Autoencoder và VAE: huấn luyện, so sánh các chiều ẩn, nội suy giữa hai chữ số | `src/ae_vae/` | Tươi |
+| Đào Duy Tân | 20251334M | `daoduytan280501` | DCGAN: huấn luyện, thử 4 cách chỉnh, phân tích mode collapse | `src/gan/` | Long |
+| Trương Tuấn Nghĩa | 20251196M | `TatcataiTTN` | Repo, bộ chạy, nhật ký thí nghiệm, bảng và hình; thí nghiệm trên Fashion-MNIST | `src/runner.py`, `src/data.py`, `tools/` | Tân |
+| Nguyễn Thu Tươi | 20261230M | `tuoinguyen261230m` | Đo chất lượng ảnh sinh (FID, bộ phân loại); phần mở rộng (CelebA, phát hiện bất thường, sinh theo nhãn); biên tập báo cáo và slide | `src/eval/` | Nghĩa |
 
-Phân vai là **đề xuất, chờ nhóm xác nhận** (muốn đổi thì nói trước khi chạy). Mỗi người chạy phần mình trên Kaggle của mình và đọc bảng câu hỏi của vai mình ở `docs/HUONG_DAN_DOC_MA.md`. Tỉ lệ đóng góp điền sau, theo bằng chứng.
+Phân công là **đề xuất, chờ nhóm xác nhận** (muốn đổi thì nói trước khi chạy). Mỗi người chạy phần mình trên Kaggle của mình và đọc bảng câu hỏi của mình ở `docs/HUONG_DAN_DOC_MA.md`. Tỉ lệ đóng góp điền sau, theo bằng chứng.
 
 ## Mục tiêu
 So sánh Autoencoder, VAE và DCGAN trên cùng dữ liệu và cùng ngân sách tính toán, làm rõ đánh đổi giữa độ nét ảnh và tính ổn định khi huấn luyện. Kế hoạch thí nghiệm (E1–E8, 59 lần chạy dự kiến) nằm trong `ke_hoach_lan_chay.csv`; thiết kế, lý do và đối chiếu với yêu cầu của PDF sẽ chép vào `docs/KE_HOACH.md` khi nhóm duyệt (chưa có).
@@ -27,15 +27,15 @@ IT4653-Project9-AE-VAE-DCGAN/
 ├── nhat_ky_thi_nghiem.csv       NHẬT KÝ THẬT của mọi lượt chạy (hiện chỉ có dòng tiêu đề)
 ├── src/
 │   ├── run_log.py               đặt seed + ghi/đọc nhật ký
-│   ├── data.py                  nạp MNIST/Fashion-MNIST, chia train/val/test cố định          (vai C)
-│   ├── runner.py                bộ chạy theo kế hoạch: train / eval / e2 / list               (vai C)
+│   ├── data.py                  nạp MNIST/Fashion-MNIST, chia train/val/test cố định          (Nghĩa)
+│   ├── runner.py                bộ chạy theo kế hoạch: train / eval / e2 / list               (Nghĩa)
 │   ├── sampling.py, viz.py      lưu/nạp checkpoint, sinh ảnh, vẽ lưới ảnh
-│   ├── ae_vae/                  models.py (AE, VAE, CVAE, Decoder), train.py, latent.py (E2) (vai A)
-│   ├── gan/                     models.py (Generator, Discriminator), train.py (E4, E8 CGAN) (vai B)
-│   └── eval/                    classifier.py, fid.py, metrics.py, anomaly.py (E7)           (vai D)
+│   ├── ae_vae/                  models.py (AE, VAE, CVAE, Decoder), train.py, latent.py (E2) (Long)
+│   ├── gan/                     models.py (Generator, Discriminator), train.py (E4, E8 CGAN) (Tân)
+│   └── eval/                    classifier.py, fid.py, metrics.py, anomaly.py (E7)           (Tươi)
 ├── tools/make_kaggle_kernel.py  đóng gói repo thành một kernel Kaggle
-├── tools/merge_logs.py          gộp nhật ký của nhiều người vào nhat_ky_thi_nghiem.csv (vai C)
-├── tools/make_tables.py         sinh bảng (trung bình ± độ lệch chuẩn) và hình từ nhật ký, không gõ số tay (vai C)
+├── tools/merge_logs.py          gộp nhật ký của nhiều người vào nhat_ky_thi_nghiem.csv (Nghĩa)
+├── tools/make_tables.py         sinh bảng (trung bình ± độ lệch chuẩn) và hình từ nhật ký, không gõ số tay (Nghĩa)
 ├── logs/                        mỗi người đặt nhật ký tải về từ kernel của mình: logs/<ten>.csv, rồi mở PR
 ├── tests/                       pytest: mô hình, KL, reparameterization, FID, dữ liệu, nhật ký, runner, đóng gói
 ├── results/                     kết quả từng lượt: history.json, losses.csv, lưới ảnh (checkpoint .pt không commit)

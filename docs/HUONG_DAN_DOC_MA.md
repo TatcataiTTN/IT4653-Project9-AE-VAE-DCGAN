@@ -4,7 +4,7 @@ PDF đề bài: thành viên khai là đã làm mà không giải thích đượ
 
 Chạy kiểm thử trước khi đọc (khoảng 1 phút, CPU, dữ liệu giả, không tạo số liệu thật): `pytest tests -q`. Riêng `tests/test_refactor_regression.py` giữ bản gốc của các lớp mô hình đã chạy trên GPU để chứng minh bản khái quát hóa (arch, điều kiện nhãn) không đổi số liệu MNIST.
 
-## Vai A, AE và VAE: `src/ae_vae/models.py`, `train.py`, `latent.py`
+## Long, Autoencoder và VAE: `src/ae_vae/models.py`, `train.py`, `latent.py`
 | Hỏi | Chỉ vào đâu |
 |---|---|
 | Kích thước tensor sau từng lớp của encoder và decoder là bao nhiêu, tính thế nào? | Docstring đầu `models.py` (công thức H_out của Conv và ConvTranspose) |
@@ -18,7 +18,7 @@ Chạy kiểm thử trước khi đọc (khoảng 1 phút, CPU, dữ liệu gi�
 | CVAE (E8) khác VAE ở đâu; nhãn đi vào encoder và decoder bằng cách nào; khi sinh ảnh chọn nhãn thế nào? | `models.py::CVAE` (docstring đầu file), `label_planes`, `one_hot`; test `test_conditional_models_use_labels` |
 | Kiến trúc CelebA 64x64 (E6) khác MNIST ở đâu? | `ARCHS` trong `models.py`: 4 lớp stride 2 (64 -> 4), 3 kênh ảnh; loss BCE trên ảnh màu liên tục chỉ là hàm mất mát gần đúng (nêu trong docstring `train.py`) |
 
-## Vai B, DCGAN: `src/gan/models.py`, `train.py`
+## Tân, DCGAN: `src/gan/models.py`, `train.py`
 | Hỏi | Chỉ vào đâu |
 |---|---|
 | Generator và Discriminator có kiến trúc gì; vì sao Generator dùng lại Decoder của AE/VAE? | `gan/models.py` (docstring); thiết kế công bằng ở KE_HOACH 3.1 |
@@ -30,7 +30,7 @@ Chạy kiểm thử trước khi đọc (khoảng 1 phút, CPU, dữ liệu gi�
 | Vì sao mỗi bước D gọi D ba lần (thật, giả đã detach, giả cho G)? | Bước D cần gradient chỉ vào D nên dùng `fake.detach()`; bước G cần gradient đi qua D vào G |
 | CGAN (E8) khác DCGAN ở đâu; vì sao ảnh giả dùng chung nhãn với batch ảnh thật? | Docstring đầu `gan/train.py`, `gan/models.py` (n_classes): D phải học khớp cặp (ảnh, nhãn), không chỉ thật hay giả |
 
-## Vai C, hạ tầng: `src/data.py`, `src/run_log.py`, `src/runner.py`, `src/viz.py`, `tools/`
+## Nghĩa, hạ tầng: `src/data.py`, `src/run_log.py`, `src/runner.py`, `src/viz.py`, `tools/`
 | Hỏi | Chỉ vào đâu |
 |---|---|
 | Chia train, val, test thế nào; vì sao `SPLIT_SEED` không phụ thuộc seed lần chạy? | `data.py` (docstring đầu), test `test_split_is_fixed_and_disjoint` |
@@ -42,7 +42,7 @@ Chạy kiểm thử trước khi đọc (khoảng 1 phút, CPU, dữ liệu gi�
 | Bảng trung bình ± độ lệch chuẩn được tính thế nào; độ lệch chuẩn chia cho n-1 hay n; lượt GAN hỏng có vào trung bình không? | `tools/make_tables.py` (docstring đầu: dòng cuối của mỗi `run_id`, độ lệch chuẩn mẫu, `diverged` đếm riêng); `tests/test_make_tables.py` so với số tính độc lập |
 | Gộp nhật ký của bốn người thế nào; vì sao hai lần chạy cùng `run_id` mà số khác nhau thì KHÔNG được gộp tự động? | `tools/merge_logs.py` (docstring đầu: 5 quy tắc); `tests/test_merge_logs.py`. Lượt chạy lại trùng số là bằng chứng tái lập; lệch số nghĩa là mã khác, GPU khác hoặc số bị sửa nên phải có người xem |
 
-## Vai D, đánh giá: `src/eval/classifier.py`, `fid.py`, `metrics.py`
+## Tươi, đánh giá: `src/eval/classifier.py`, `fid.py`, `metrics.py`
 | Hỏi | Chỉ vào đâu |
 |---|---|
 | Công thức khoảng cách Fréchet; vì sao tính `Tr((S1 S2)^(1/2))` bằng cách đối xứng hóa? | `fid.py::frechet_distance`; test `test_matches_scipy_sqrtm` |
