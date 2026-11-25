@@ -9,8 +9,8 @@ Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa H
 |---|---|---|---|---|---|
 | Trần Hoàng Long | 20251057M | `kirazero17` | Autoencoder và VAE: huấn luyện, so sánh các chiều ẩn, nội suy giữa hai chữ số | `src/ae_vae/` | Tươi |
 | Đào Duy Tân | 20251334M | `daoduytan280501` | DCGAN: huấn luyện, thử 4 cách chỉnh, phân tích mode collapse | `src/gan/` | Long |
-| Trương Tuấn Nghĩa | 20251196M | `TatcataiTTN` | Repo, bộ chạy, nhật ký thí nghiệm, bảng và hình; thí nghiệm trên Fashion-MNIST | `src/runner.py`, `src/data.py`, `tools/` | Tân |
-| Nguyễn Thu Tươi | 20261230M | `tuoinguyen261230m` | Đo chất lượng ảnh sinh (FID, bộ phân loại); phần mở rộng (CelebA, phát hiện bất thường, sinh theo nhãn); biên tập báo cáo và slide | `src/eval/` | Nghĩa |
+| Trương Tuấn Nghĩa | 20251196M | `TatcataiTTN` | Repo, bộ chạy, nhật ký thí nghiệm, bảng và hình; thí nghiệm trên Fashion-MNIST; biên tập báo cáo và slide | `src/runner.py`, `src/data.py`, `tools/` | Tân |
+| Nguyễn Thu Tươi | 20261230M | `tuoinguyen261230m` | Đo chất lượng ảnh sinh (FID, bộ phân loại); phần mở rộng (CelebA, phát hiện bất thường, sinh theo nhãn) | `src/eval/` | Nghĩa |
 
 Phân công là **đề xuất, chờ nhóm xác nhận** (muốn đổi thì nói trước khi chạy). Mỗi người chạy phần mình trên Kaggle của mình và đọc bảng câu hỏi của mình ở `docs/HUONG_DAN_DOC_MA.md`. Tỉ lệ đóng góp điền sau, theo bằng chứng.
 
@@ -42,7 +42,7 @@ IT4653-Project9-AE-VAE-DCGAN/
 ├── docs/                        bien-ban-hop.md (biên bản, mới nhất trên cùng); HUONG_DAN_DOC_MA.md (ai đọc gì, phải giải thích gì)
 └── .github/                     mẫu issue và pull request
 ```
-Chưa có: bản PDF báo cáo và slide (sẽ để ở `tai_lieu_nop/`). Script tái lập kết quả chính là `python -m src.runner` (xem mục Cài đặt và chạy lại).
+Bản PDF báo cáo (nháp) và slide báo cáo tiến độ 26/11 ở `tai_lieu_nop/`. Script tái lập kết quả chính là `python -m src.runner` (xem mục Cài đặt và chạy lại).
 
 ## Cài đặt và chạy lại
 ```bash
