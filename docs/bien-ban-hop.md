@@ -4,6 +4,20 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 
 ---
 
+## CP-007 · 25/11/2026 · Đủ phần bắt buộc (36/36 lượt)
+
+**Đã kiểm chứng**
+- Kernel `nghiatruongtuan/btl-e1`: 24 lượt AE và VAE (z = 2, 8, 32, 128; seed 0, 1, 2), 6 lần đo FID ở z = 32 và 6 dòng nội suy; 36 dòng đều `ok`. Gộp bằng `tools/merge_logs.py` (không lệch, không từ chối); nhật ký chính thức có 60 dòng. Bảng ở `results/tong_hop/tong_hop.md`.
+- FID ở z = 32 (trung bình ± độ lệch, 3 seed): GAN 12,2 ± 0,8; VAE 38,2 ± 1,0; AE 69,6 ± 1,0.
+- Hai điểm sát nhiễu: ở z = 2 sai số tái tạo của AE và VAE gần như bằng nhau; độ tin cậy trung bình dọc đường nội suy của VAE (0,953 ± 0,003) nhỉnh hơn AE (0,948 ± 0,009) trong phạm vi độ lệch, còn độ tin cậy thấp nhất của VAE thấp hơn (0,631 so với 0,724).
+
+**Việc cần làm**
+| Việc | Người | Hạn |
+|---|---|---|
+| Đọc bảng của phần mình, kiểm tra số trong báo cáo và slide khớp nhật ký | Long (AE, VAE), Tân (GAN), Tươi (FID) | Ngày 5 |
+
+---
+
 ## CP-006 · 25/11/2026 · Kết quả chính thức đầu tiên (E4)
 
 **Ai tham gia:** Trương Tuấn Nghĩa (làm cùng trợ lý AI Claude Code). Chưa họp nhóm.
