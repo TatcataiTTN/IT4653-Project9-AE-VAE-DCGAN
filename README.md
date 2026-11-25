@@ -1,0 +1,100 @@
+# BTL Học sâu – Đề tài 9: Mô hình sinh (Autoencoder → VAE → GAN)
+
+Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội. Môn Học sâu.
+
+**Trạng thái hiện tại (24/11/2026): mã AE, VAE, DCGAN, CVAE, CGAN, đánh giá (FID, FD-MNIST, mode collapse, AUROC bất thường) và bộ chạy cho E1 đến E8 đã viết và có kiểm thử trên dữ liệu giả; đã chạy kiểm chứng mã trên Kaggle (kết quả kiểm chứng KHÔNG nằm trong nhật ký chính thức). `nhat_ky_thi_nghiem.csv` vẫn chỉ có dòng tiêu đề: nhóm chưa chạy lượt chính thức nào.** README phải luôn khớp với mã thật (mã không chạy lại được theo README bị trừ 15 điểm).
+
+## Nhóm
+| Họ tên | MSSV |
+|---|---|
+| Trần Hoàng Long | 20251057M |
+| Nguyễn Thu Tươi | 20261230M |
+| Đào Duy Tân | 20251334M |
+| Trương Tuấn Nghĩa | 20251196M |
+
+Nhóm 4 người; phân vai và tỉ lệ đóng góp xem bảng phân công (sẽ chép vào `docs/` khi nộp).
+
+## Mục tiêu
+So sánh Autoencoder, VAE và DCGAN trên cùng dữ liệu và cùng ngân sách tính toán, làm rõ đánh đổi giữa độ nét ảnh và tính ổn định khi huấn luyện. Kế hoạch thí nghiệm (E1–E8, 59 lần chạy dự kiến) nằm trong `ke_hoach_lan_chay.csv`; thiết kế, lý do và đối chiếu với yêu cầu của PDF sẽ chép vào `docs/KE_HOACH.md` khi nhóm duyệt (chưa có).
+
+## Cấu trúc thư mục
+```
+IT4653-Project9-AE-VAE-DCGAN/
+├── README.md                    file này
+├── requirements.txt             thư viện (chốt phiên bản bằng pip freeze ở cuối dự án)
+├── .gitignore                   chặn dữ liệu, trọng số, khóa; KHÔNG chặn file CSV nhật ký
+├── ke_hoach_lan_chay.csv        59 lần chạy dự kiến: 36 bắt buộc (E1, E4) + 23 nâng cao (E5–E8). Chỉ là kế hoạch.
+├── nhat_ky_thi_nghiem.csv       NHẬT KÝ THẬT của mọi lượt chạy (hiện chỉ có dòng tiêu đề)
+├── src/
+│   ├── run_log.py               đặt seed + ghi/đọc nhật ký
+│   ├── data.py                  nạp MNIST/Fashion-MNIST, chia train/val/test cố định          (vai C)
+│   ├── runner.py                bộ chạy theo kế hoạch: train / eval / e2 / list               (vai C)
+│   ├── sampling.py, viz.py      lưu/nạp checkpoint, sinh ảnh, vẽ lưới ảnh
+│   ├── ae_vae/                  models.py (AE, VAE, CVAE, Decoder), train.py, latent.py (E2) (vai A)
+│   ├── gan/                     models.py (Generator, Discriminator), train.py (E4, E8 CGAN) (vai B)
+│   └── eval/                    classifier.py, fid.py, metrics.py, anomaly.py (E7)           (vai D)
+├── tools/make_kaggle_kernel.py  đóng gói repo thành một kernel Kaggle
+├── tests/                       pytest: mô hình, KL, reparameterization, FID, dữ liệu, nhật ký, runner, đóng gói
+├── results/                     kết quả từng lượt: history.json, losses.csv, lưới ảnh (checkpoint .pt không commit)
+├── docs/                        bien-ban-hop.md (biên bản, mới nhất trên cùng); HUONG_DAN_DOC_MA.md (ai đọc gì, phải giải thích gì)
+└── .github/                     mẫu issue và pull request
+```
+Chưa có: notebook tái lập kết quả chính, `bao_cao/` và `slide/`.
+
+## Cài đặt và chạy lại
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pytest tests -q                                   # ~1 phút, CPU, dữ liệu giả (kiểm tra mã, không tạo số liệu)
+
+# Xem kế hoạch và lượt nào đã xong
+python -m src.runner list --experiment E1
+
+# Huấn luyện (cần GPU cho đủ 30 epoch; ví dụ trên Kaggle với dataset MNIST đã gắn)
+python -m src.runner train --experiment E1 --model VAE --seeds 0,1,2 --data-dir <thư mục chứa MNIST>
+python -m src.runner train --experiment E4 --seeds 0,1,2
+
+# Phần nâng cao: E5 (Fashion-MNIST), E6 (CelebA 64x64), E7 (bất thường, AUROC tính ngay khi huấn luyện), E8 (CVAE, CGAN)
+python -m src.runner train --experiment E7
+python -m src.runner train --experiment E8 && python -m src.runner eval --experiment E8 --no-fid
+
+# Đánh giá từ checkpoint: FD-MNIST + histogram nhãn (không cần trọng số), thêm FID nếu có trọng số Inception
+python -m src.runner eval --experiment E1 --z 32 --no-fid
+python -m src.runner eval --experiment E4 --inception-weights <inception_v3_google-0cc3c7bd.pth>
+python -m src.runner e2                           # bản đồ ẩn 2D + nội suy (E2)
+```
+- Lượt đã có kết quả trong nhật ký tự bị bỏ qua, nên chạy lại sau khi bị ngắt là an toàn. Mọi lượt (kể cả lỗi hoặc GAN hỏng) đều ghi một dòng qua `log_run`.
+- `--epochs` và `--fake-data` chỉ để chạy thử và **bị từ chối nếu ghi vào nhật ký chính thức**; phải kèm `--log <file khác>`.
+- Dữ liệu: `--data-dir` hoặc biến `BTL_DATA_DIR`; tự tìm trong `/kaggle/input`; nếu không có thì thử tải qua torchvision (cần internet). Trên Kaggle gắn `hojjatk/mnist-dataset` (MNIST), `zalando-research/fashionmnist` (E5), `jessicali9530/celeba-dataset` (E6).
+- **CelebA (E6):** chỉ cho nghiên cứu phi thương mại và không được sao chép hay phát hành lại bộ dữ liệu (theo trang gốc của MMLAB, CUHK): **không đưa ảnh CelebA lên repo**. E6 chỉ có FID (CelebA không có nhãn lớp nên không có bộ phân loại).
+- Chạy trên Kaggle: `python3 tools/make_kaggle_kernel.py --help`. Kernel tắt internet nên FID cần dataset chứa `inception_v3_google-0cc3c7bd.pth` (torchvision).
+- Chỉ số tương tự FID: **FID** (Inception-v3 của torchvision, không phải bản TensorFlow của FID gốc, chỉ so sánh tương đối trong bài này) và **FD-MNIST** (cùng công thức, đặc trưng của bộ phân loại tự huấn luyện trên chính tập dữ liệu đó; chỉ số riêng của nhóm, ghi ở cột `fid_clf`). Mô hình có điều kiện (E8) có thêm `cond_acc` trong `config_json`.
+
+Mọi script phải ghi nhật ký bằng `src/run_log.py`:
+```python
+from src.run_log import set_seed, log_run
+set_seed(0)                       # random + numpy + torch, bật chế độ tất định
+log_run(run_id="E1-VAE-z32-s0", experiment="E1", model="VAE", dataset="MNIST", latent_dim=32, seed=0,
+        epochs=30, batch_size=128, lr=1e-3, config_json={"beta": 1}, recon_mse=..., kl=..., status="ok")
+```
+Cột nào không có trong `LOG_COLUMNS` bị từ chối; siêu tham số khác đưa vào `config_json`. Nếu một `run_id` có nhiều dòng thì dòng cuối là kết quả mới nhất.
+
+## Nguồn tham khảo và phần nhóm tự viết
+Theo quy định của PDF: mọi mã tham khảo từ nguồn công khai phải được trích dẫn ở đây, kèm nêu rõ phần nào nhóm tự viết, phần nào kế thừa.
+| Phần | Tự viết / kế thừa | Nguồn |
+|---|---|---|
+| `src/run_log.py`, `data.py`, `runner.py`, `sampling.py`, `viz.py`, `tools/`, `tests/` | Viết cùng trợ lý AI (xem Khai báo AI); nhóm phải đọc và giải thích được | — |
+| `src/ae_vae/` | Viết cùng trợ lý AI; tuân theo Kingma & Welling 2014 (VAE), Burda et al. 2016 (active units) | arXiv:1312.6114, 1509.00519 |
+| `src/gan/` | Viết cùng trợ lý AI; tuân theo Goodfellow 2014, Radford 2016 (DCGAN), Salimans 2016, Mescheder 2018 (R1) | arXiv:1406.2661, 1511.06434, 1606.03498, 1801.04406 |
+| `src/eval/` | Viết cùng trợ lý AI; công thức FID theo Heusel et al. 2017, Inception-v3 dùng trọng số của torchvision | arXiv:1706.08500 |
+| Không sao chép mã của repo nào | Mọi hàm viết lại từ công thức trong bài báo; chưa đối chiếu đầu ra với cài đặt tham khảo nào (chỉ đối chiếu hàm Fréchet với `scipy` và `torch`) | — |
+
+Tài liệu khoa học chính (nhóm đã tải và kiểm chứng từng file): Kingma & Welling, *Auto-Encoding Variational Bayes* (ICLR 2014, arXiv:1312.6114); Goodfellow et al., *Generative Adversarial Nets* (NeurIPS 2014, arXiv:1406.2661); Radford et al., DCGAN (ICLR 2016, arXiv:1511.06434); Salimans et al., *Improved Techniques for Training GANs* (NeurIPS 2016, arXiv:1606.03498); Heusel et al., FID và TTUR (NeurIPS 2017, arXiv:1706.08500); Arjovsky et al., *Wasserstein GAN* (arXiv:1701.07875); Mescheder et al., *Which Training Methods for GANs do actually Converge?* (ICML 2018, arXiv:1801.04406); Lucic et al., *Are GANs Created Equal?* (NeurIPS 2018, arXiv:1711.10337); Higgins et al., β-VAE (ICLR 2017); Lucas et al., *Don't Blame the ELBO!* (NeurIPS 2019, arXiv:1911.02469); Huang et al., *The GAN is dead; long live the GAN!* (NeurIPS 2024, arXiv:2501.05441); Dufour et al., *The FID Lottery* (bản tiền in 2026, arXiv:2606.20536). Danh sách đầy đủ 87 bài và ghi chú nằm ở thư mục tài liệu của nhóm (không đẩy lên repo vì bản quyền PDF).
+
+## Khai báo sử dụng công cụ AI (BẢN NHÁP — nhóm phải cập nhật và chịu trách nhiệm về nội dung)
+PDF yêu cầu mục này ở cuối báo cáo, nêu rõ công cụ nào dùng cho việc gì, và mỗi thành viên phải giải thích được mọi dòng mã.
+| Công cụ | Dùng cho việc | Ngày | Ai dùng |
+|---|---|---|---|
+| Claude Code (Anthropic) | Đọc PDF đề bài; soạn kế hoạch thí nghiệm, kế hoạch công việc, bảng phân công (khung), quy trình nhóm, rubric tự chấm; dựng cấu trúc thư mục; soạn `README.md`, `requirements.txt`, `.gitignore`, mẫu issue/PR, `ke_hoach_lan_chay.csv`; viết và kiểm thử `src/run_log.py` | 22/11/2026 | Trương Tuấn Nghĩa |
+| Claude Code (Anthropic) | Viết mã AE, VAE, DCGAN, đánh giá (FID, FD-MNIST, mode collapse), bộ chạy, đóng gói Kaggle và kiểm thử trong `src/`, `tools/`, `tests/`; chạy kiểm chứng trên Kaggle | 24/11/2026 | Trương Tuấn Nghĩa |
+| (thêm các dòng khi nhóm dùng thêm công cụ AI) | | | |

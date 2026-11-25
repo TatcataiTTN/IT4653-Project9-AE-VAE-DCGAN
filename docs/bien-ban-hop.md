@@ -1,0 +1,73 @@
+# Biên bản họp và checkpoint
+
+Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần thêm tài liệu quan trọng hoặc họp nhóm: thêm một mục ở đầu, trong cùng commit. Mục "Đã kiểm chứng" chỉ ghi điều đã chạy hoặc đo thật; điều chưa kiểm chứng đưa vào "Việc cần làm" kèm người và hạn. Đây là bằng chứng cho bảng phân công (người × tuần × bằng chứng).
+
+---
+
+## CP-003 · 25/11/2026 · Mã thật cho E1 đến E8 và chạy kiểm chứng trên GPU
+
+**Ai tham gia:** Trương Tuấn Nghĩa (làm cùng trợ lý AI Claude Code, trợ lý viết mã). Ba thành viên còn lại chưa xem mã và chưa review; chưa có buổi họp nhóm.
+
+**Đã kiểm chứng**
+- Mã thật (`src/`) cho E1 đến E8 viết xong; 40 kiểm thử tự động qua trên CPU với dữ liệu giả (`pytest`, khoảng 2 phút).
+- Chạy trên Kaggle (GPU Tesla T4, PyTorch 2.11, chế độ tất định), **1 seed, không ghi vào nhật ký chính thức**: E1 đến E4 (24 lượt) và E5 đến E8 (4 kernel), tất cả trạng thái `ok`, không lỗi. Số liệu và nhận xét ở `11_Lam-viec/kaggle/KET_QUA_KIEM_CHUNG.md`.
+- Tái lập: cùng mã, cùng seed giữa các tài khoản Kaggle khác nhau cho kết quả trùng từng chữ số (kể cả DCGAN 30 epoch). Sau khi sửa mô hình để thêm E5 đến E8, chạy lại 3 lượt cũ trên GPU vẫn cho đúng số cũ (recon_mse 0.039896931800063776 và 0.006072403514628508, loss_d 0.8287376165390015).
+- Quan sát ở seed 0, **chưa là kết luận**: E2 nội suy VAE không mượt hơn AE (H2 chưa được ủng hộ); E7 AUROC dao động từ 0.11 (chữ số 1) đến 0.90 (chữ số 8); E5 hai thước đo (FID và FD-phân loại) xếp AE và VAE ngược nhau.
+
+**Điều chưa làm hoặc chưa biết**
+- Chưa chạy chính thức 3 seed; `nhat_ky_thi_nghiem.csv` vẫn chỉ có dòng tiêu đề.
+- Biến thể `r1_gp` (E4), cột `active_units`, độ đo FD-phân loại, thiết kế E6 (30 000 ảnh đầu, cắt 140 thu 64) và E7 (điểm = MSE) là đề xuất của trợ lý AI, **chờ nhóm duyệt**.
+- Ảnh CelebA không đưa lên repo (giấy phép CelebA). Hình sinh ra từ mô hình có đưa vào báo cáo hay không do nhóm quyết.
+- Mã chưa được người thứ hai đọc; xem `docs/HUONG_DAN_DOC_MA.md` để mỗi vai tự đọc và hỏi lại.
+
+**Việc cần làm**
+| Việc | Người | Hạn |
+|---|---|---|
+| Mỗi vai đọc phần mã của mình theo `HUONG_DAN_DOC_MA.md`, ghi câu chưa hiểu vào issue | (nhóm điền) | Ngày 1 |
+| Duyệt hoặc bỏ các đề xuất nêu trên; chốt ngưỡng "GAN hỏng" trước khi xem kết quả chính thức | (nhóm điền) | Ngày 1 |
+| Chạy chính thức theo `Chia-viec-theo-tai-khoan-Kaggle.md` (phần bắt buộc trước, E5 đến E8 sau) | từng vai | Ngày 2 đến 4 |
+
+---
+
+## CP-002 · 24/11/2026 · Tổng quan tài liệu và chạy thăm dò trên Kaggle
+
+**Ai tham gia:** Trương Tuấn Nghĩa (làm cùng trợ lý AI Claude Code). Ba thành viên còn lại chưa xem; chưa có buổi họp nhóm.
+
+**Đã kiểm chứng**
+- Đã tải 87 bài báo và kiểm từng file bằng `pdftotext` (tên bài, tác giả khớp); bắt được 1 ID arXiv ghi nhầm trước khi tải. 1 bài (β-VAE gốc) phải lấy từ bản sao ở máy chủ đại học vì OpenReview chặn tải tự động.
+- Chạy thăm dò (mã dùng một lần, 3 epoch, 1 seed) trên 3 tài khoản Kaggle, GPU Tesla T4, PyTorch 2.11: AE/VAE khoảng 2 giây mỗi epoch, DCGAN khoảng 8 đến 13 giây mỗi epoch, Inception-v3 178 giây cho 10 000 ảnh.
+- Cùng mã, cùng seed trên 3 tài khoản cho kết quả giống hệt đến từng chữ số khi bật chế độ tất định; không bật thì kết quả lệch giữa hai lần chạy.
+- Số liệu thăm dò **không phải kết quả thí nghiệm**, không ghi vào `nhat_ky_thi_nghiem.csv` (vẫn chỉ có dòng tiêu đề).
+
+**Quyết định chờ nhóm duyệt**
+- Thêm biến thể `r1_gp` vào E4 (12 lên 15 lượt), cột `active_units` vào nhật ký, và khoảng cách Fréchet trên đặc trưng bộ phân loại MNIST (gọi rõ là độ đo riêng của nhóm).
+- Mỗi người chạy phần của mình trên tài khoản Kaggle của chính mình; nhật ký ghi `kaggle_kernel`.
+
+**Việc cần làm**
+| Việc | Người | Hạn |
+|---|---|---|
+| Mỗi người xác nhận có tài khoản Kaggle, bật được GPU, xem hạn mức tuần | (nhóm điền) | Ngày 0 |
+| Tạo repo, mời Collaborator, mỗi người đặt `git config` đúng tài khoản | (nhóm điền) | Ngày 0 |
+| Tải trọng số Inception, tạo dataset `btl-eval-weights` | vai D | Ngày 1 |
+
+---
+
+## CP-001 · 22/11/2026 · Dựng khung thư mục và kế hoạch
+
+**Ai tham gia:** Trương Tuấn Nghĩa (làm cùng trợ lý AI Claude Code). Ba thành viên còn lại **chưa xem** các tài liệu này; chưa có buổi họp nhóm.
+
+**Đã kiểm chứng**
+- `src/run_log.py`: `set_seed` và `log_run` chạy được trên file CSV tạm; `nhat_ky_thi_nghiem.csv` thật chỉ có dòng tiêu đề (chưa có lần chạy nào).
+- `ke_hoach_lan_chay.csv`: 59 dòng (36 bắt buộc, 23 nâng cao). Đây là **kế hoạch**, không phải kết quả.
+
+**Đã rõ:** nhóm 4 người, mỗi người một vai A, B, C, D. Nguồn: Trương Tuấn Nghĩa nói lớp đông nên PDF là bản cũ, mỗi nhóm cần 4 người; chưa có văn bản của giảng viên.
+
+**Quyết định (chờ nhóm duyệt, chưa chốt)**
+- Đề tài 9; dữ liệu chính MNIST; seed {0,1,2}; 30 epoch; chiều ẩn {2, 8, 32, 128}.
+- Cách chia việc theo lát dọc (vai A, B, C, D) và review vòng tròn B←A, C←B, D←C, A←D.
+
+**Việc cần làm**
+| Việc | Người | Hạn |
+|---|---|---|
+| Hỏi giảng viên: các quy định của PDF cũ có đổi không (phạt nộp muộn, đề tài nhiều nhóm cùng chọn, số trang, số slide, thang hệ số); Đề tài 9 đã đăng ký; hạn nộp và ngày bảo vệ | (nhóm điền) | Ngày 0 |
+| Chốt tên repo, chủ sở hữu, nhận vai A/B/C/D | (nhóm điền) | Ngày 0 |

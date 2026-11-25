@@ -1,0 +1,44 @@
+# Môi trường
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# Bí mật: KHÔNG BAO GIỜ commit
+.env
+.env.*
+kaggle.json
+*.pem
+*.key
+keys/
+
+# Dữ liệu và trọng số lớn: để ở 11_Lam-viec/ hoặc Release/dataset Kaggle, không commit
+data/
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.zip
+*.tar.gz
+
+# File sinh ra khi dựng báo cáo/slide LaTeX
+*.aux
+*.log
+*.nav
+*.snm
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+_minted*/
+
+# GHI CHÚ QUAN TRỌNG: file *.csv KHÔNG bị chặn ở trên.
+# Repo Nhóm 16 (IT5427) chặn *.csv rồi cho phép lại từng thư mục. Ở BTL thiếu log bị -10 điểm,
+# nên hai file nhật ký dưới đây phải luôn lên repo. Hai dòng "!" giữ cho chúng không bị chặn
+# kể cả khi sau này ai đó thêm quy tắc chặn *.csv vào các dòng phía trên.
+!nhat_ky_thi_nghiem.csv
+!ke_hoach_lan_chay.csv

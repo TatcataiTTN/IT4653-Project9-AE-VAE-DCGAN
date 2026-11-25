@@ -1,0 +1,13 @@
+# Khung ban đầu: chặn dưới để cài được. Cuối dự án chạy `pip freeze` trong môi trường đã dùng để chốt phiên bản chính xác
+# (PDF yêu cầu README + requirements.txt để chạy lại được; mã không chạy lại được theo README bị trừ 15 điểm).
+torch>=2.0
+torchvision>=0.15
+numpy
+pandas
+matplotlib
+scikit-learn      # t-SNE/PCA, AUROC
+scipy
+tqdm
+torchmetrics      # FID
+torch-fidelity    # trọng số Inception cho FID trong torchmetrics
+# tùy chọn: gradio hoặc streamlit nếu làm bản demo web

@@ -1,0 +1,158 @@
+"""Huấn luyện và đo AE / VAE / CVAE (vai A).
+
+Hàm mất mát (ảnh x trong [0,1], decoder cho logit, mô hình Bernoulli theo từng pixel):
+    reconstruction  BCE(x, sigmoid(logit)) cộng trên mọi pixel (784 với MNIST, 12 288 với CelebA), trung bình theo batch
+    KL              KL( N(mu, sigma^2) || N(0, I) ) = -1/2 * sum_j (1 + logvar_j - mu_j^2 - exp(logvar_j)), trung bình theo batch
+    VAE / CVAE      loss = BCE + beta * KL           (beta = 1 là VAE chuẩn; -loss chính là ELBO)
+    AE              loss = BCE
+Lưu ý với CelebA: ảnh màu có giá trị liên tục trong [0,1], BCE với nhãn liên tục không phải log-likelihood đúng nghĩa
+(chỉ là một hàm mất mát tái tạo hợp lý, phổ biến trong các bài hướng dẫn VAE); nêu rõ điều này khi báo cáo E6.
+
+Chỉ số trên tập test (đo ở chế độ eval, không dùng dữ liệu test để chọn gì):
+    recon_mse     MSE trung bình trên pixel, giải mã từ z = mu (xác định, không ngẫu nhiên) -> so sánh được giữa AE và VAE
+    bce           BCE mỗi ảnh tại z được lấy mẫu từ q(z|x) (VAE) hoặc z = Enc(x) (AE).  bce + kl = -ELBO ước lượng (1 mẫu)
+    kl            KL mỗi ảnh (chỉ VAE, CVAE)
+    active_units  số chiều có Var_x[mu_j(x)] > 0.01 (Burda et al. 2016): chiều nào gần như không đổi theo x là chiều đã "sập"
+Mô hình CVAE nhận nhãn y ở cả encoder và decoder; AE/VAE bỏ qua y (giao diện chung).
+"""
+import json
+import os
+import time
+
+import torch
+import torch.nn.functional as F
+
+from src.ae_vae.models import VARIATIONAL, build_model, count_params
+from src.data import iterate_batches, make_generator
+from src.run_log import set_seed
+from src.sampling import fit_gaussian, generate, save_checkpoint
+from src.viz import save_grid
+
+SNAPSHOT_EPOCHS = (1, 5, 10, 20, 30)
+GRID_SEED = 2024          # cùng nhiễu cố định cho lưới ảnh của AE, VAE và GAN
+
+
+def bce_loss(logits, x):
+    """BCE cộng trên pixel, trung bình theo batch."""
+    return F.binary_cross_entropy_with_logits(logits, x, reduction="sum") / x.shape[0]
+
+
+def kl_divergence(mu, logvar):
+    """KL(q(z|x) || N(0,I)) cộng trên chiều ẩn, trung bình theo batch. Luôn >= 0."""
+    return -0.5 * (1 + logvar - mu.pow(2) - logvar.exp()).sum() / mu.shape[0]
+
+
+def vae_loss(logits, x, mu, logvar, beta: float = 1.0):
+    bce = bce_loss(logits, x)
+    kl = kl_divergence(mu, logvar)
+    return bce + beta * kl, bce, kl
+
+
+@torch.no_grad()
+def evaluate_recon(model, x: torch.Tensor, seed: int = 0, batch: int = 1000, y: torch.Tensor = None) -> dict:
+    """Đo chỉ số tái tạo trên tập x (xem docstring đầu file). `y`: nhãn, chỉ CVAE dùng."""
+    model.eval()
+    variational = model.kind in VARIATIONAL
+    gen = make_generator(seed, x.device)
+    n_pix = x[0].numel()
+    sq, bce, kl = 0.0, 0.0, 0.0
+    mus = []
+    for i in range(0, len(x), batch):
+        xb = x[i:i + batch]
+        yb = None if y is None else y[i:i + batch]
+        if variational:
+            mu, logvar = model.encode(xb, yb)
+            eps = torch.randn(mu.shape, generator=gen, device=x.device)
+            z_s = mu + torch.exp(0.5 * logvar) * eps
+            bce += F.binary_cross_entropy_with_logits(model.decode(z_s, yb), xb, reduction="sum").item()
+            kl += kl_divergence(mu, logvar).item() * len(xb)
+        else:
+            mu = model.encode(xb, yb)
+            bce += F.binary_cross_entropy_with_logits(model.decode(mu, yb), xb, reduction="sum").item()
+        sq += (torch.sigmoid(model.decode(mu, yb)) - xb).pow(2).sum().item()
+        mus.append(mu)
+    n = len(x)
+    mu_all = torch.cat(mus)
+    return {"recon_mse": sq / (n * n_pix), "bce": bce / n, "kl": (kl / n) if variational else None,
+            "active_units": int((mu_all.var(0) > 0.01).sum()), "n": n}
+
+
+@torch.no_grad()
+def _snapshot(model, z_dim, x_train, out_dir, epoch, device):
+    """Lưu lưới ảnh sinh ra với nhiễu cố định (cùng seed cho mọi mô hình) ở epoch hiện tại.
+    CVAE: lưới 10x10, mỗi HÀNG là một lớp 0..9."""
+    model.eval()
+    ck = {"z_dim": z_dim}
+    if model.kind == "AE":
+        mean, cov = fit_gaussian(torch.cat([model.encode(x_train[i:i + 5000]) for i in range(0, len(x_train), 5000)]))
+        ck.update(latent_mean=mean, latent_cov=cov)
+    if model.kind == "CVAE":
+        imgs = generate("CVAE", model, ck, 100, make_generator(GRID_SEED, device), device, labels=torch.arange(100, device=device) // 10)
+        save_grid(imgs, os.path.join(out_dir, f"samples_epoch{epoch:02d}.png"), f"CVAE z={z_dim} epoch {epoch} (mỗi hàng một lớp)", ncols=10)
+    else:
+        imgs = generate(model.kind, model, ck, 64, make_generator(GRID_SEED, device), device)
+        save_grid(imgs, os.path.join(out_dir, f"samples_epoch{epoch:02d}.png"), f"{model.kind} z={z_dim} epoch {epoch}")
+    model.train()
+
+
+def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch_size: int = 128, lr: float = 1e-3,
+                 beta: float = 1.0, device=None, out_dir: str = None, snapshot_epochs=SNAPSHOT_EPOCHS, log=print,
+                 arch: str = "mnist") -> dict:
+    """Huấn luyện một AE, VAE hoặc CVAE. Nếu có `out_dir`: lưu model.pt, history.json và lưới ảnh theo epoch."""
+    device = device or data.x_train.device
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)           # lưới ảnh theo epoch được ghi ngay trong lúc huấn luyện
+    set_seed(seed, deterministic=True)
+    model = build_model(kind, z_dim, arch).to(device)
+    variational = kind in VARIATIONAL
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
+    gen = make_generator(seed, device)
+    history, status, t0 = [], "ok", time.time()
+    for epoch in range(1, epochs + 1):
+        model.train()
+        t_ep = time.time()
+        sums, steps = torch.zeros(3, device=device), 0
+        for idx in iterate_batches(len(data.x_train), batch_size, gen, device):
+            x, y = data.x_train[idx], data.y_train[idx]
+            if variational:
+                logits, mu, logvar = model(x, y)
+                loss, bce, kl = vae_loss(logits, x, mu, logvar, beta)
+            else:
+                logits, _ = model(x, y)
+                bce = bce_loss(logits, x)
+                loss, kl = bce, torch.zeros((), device=device)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+            sums += torch.stack([loss.detach(), bce.detach(), kl.detach()])
+            steps += 1
+        tr = (sums / max(steps, 1)).tolist()
+        val = evaluate_recon(model, data.x_val, seed=0, y=data.y_val)
+        history.append({"epoch": epoch, "train_loss": tr[0], "train_bce": tr[1], "train_kl": tr[2], "val_bce": val["bce"],
+                        "val_kl": val["kl"], "val_mse": val["recon_mse"], "sec": time.time() - t_ep})
+        if not all(map(lambda v: v == v and abs(v) != float("inf"), tr)):       # NaN hoặc inf
+            status = "diverged"
+            log(f"  [{kind} z={z_dim} s={seed}] loss không hữu hạn ở epoch {epoch}, dừng")
+            break
+        if out_dir and snapshot_epochs and epoch in snapshot_epochs:
+            _snapshot(model, z_dim, data.x_train, out_dir, epoch, device)
+        if epoch == 1 or epoch % 10 == 0 or epoch == epochs:
+            log(f"  [{kind} z={z_dim} s={seed}] epoch {epoch:2d}/{epochs} loss={tr[0]:.2f} bce={tr[1]:.2f} kl={tr[2]:.2f} "
+                f"val_mse={val['recon_mse']:.5f} ({time.time() - t_ep:.1f}s)")
+    train_time = time.time() - t0
+    test = evaluate_recon(model, data.x_test, seed=0, y=data.y_test)
+    result = {"status": status, "train_time_s": train_time, "metrics": test, "history": history,
+              "n_params": count_params(model), "epochs_done": len(history)}
+    if out_dir:
+        stats = None
+        if kind == "AE" and status == "ok":
+            model.eval()
+            with torch.no_grad():
+                z_tr = torch.cat([model.encode(data.x_train[i:i + 5000]) for i in range(0, len(data.x_train), 5000)])
+            stats = fit_gaussian(z_tr)
+        save_checkpoint(os.path.join(out_dir, "model.pt"), model, kind, z_dim,
+                        {"seed": seed, "epochs": epochs, "batch_size": batch_size, "lr": lr, "beta": beta, "dataset": data.name, "arch": arch},
+                        latent_stats=stats)
+        json.dump({"history": history, "test": test, "train_time_s": train_time, "n_params": result["n_params"]},
+                  open(os.path.join(out_dir, "history.json"), "w"), indent=1)
+    return result

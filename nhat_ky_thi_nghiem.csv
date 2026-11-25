@@ -1,0 +1,1 @@
+run_id,timestamp_utc,experiment,model,dataset,latent_dim,seed,epochs,batch_size,lr,config_json,git_commit,device,torch_version,train_time_s,recon_mse,bce,kl,active_units,auroc,fid,fid_clf,loss_g_last,loss_d_last,status,notes
