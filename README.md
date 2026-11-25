@@ -34,6 +34,8 @@ IT4653-Project9-AE-VAE-DCGAN/
 │   ├── gan/                     models.py (Generator, Discriminator), train.py (E4, E8 CGAN) (vai B)
 │   └── eval/                    classifier.py, fid.py, metrics.py, anomaly.py (E7)           (vai D)
 ├── tools/make_kaggle_kernel.py  đóng gói repo thành một kernel Kaggle
+├── tools/merge_logs.py          gộp nhật ký của nhiều người vào nhat_ky_thi_nghiem.csv (vai C)
+├── logs/                        mỗi người đặt nhật ký tải về từ kernel của mình: logs/<ten>.csv, rồi mở PR
 ├── tests/                       pytest: mô hình, KL, reparameterization, FID, dữ liệu, nhật ký, runner, đóng gói
 ├── results/                     kết quả từng lượt: history.json, losses.csv, lưới ảnh (checkpoint .pt không commit)
 ├── docs/                        bien-ban-hop.md (biên bản, mới nhất trên cùng); HUONG_DAN_DOC_MA.md (ai đọc gì, phải giải thích gì)
@@ -69,6 +71,13 @@ python -m src.runner e2                           # bản đồ ẩn 2D + nội 
 - **CelebA (E6):** chỉ cho nghiên cứu phi thương mại và không được sao chép hay phát hành lại bộ dữ liệu (theo trang gốc của MMLAB, CUHK): **không đưa ảnh CelebA lên repo**. E6 chỉ có FID (CelebA không có nhãn lớp nên không có bộ phân loại).
 - Chạy trên Kaggle: `python3 tools/make_kaggle_kernel.py --help`. Kernel tắt internet nên FID cần dataset chứa `inception_v3_google-0cc3c7bd.pth` (torchvision).
 - Chỉ số tương tự FID: **FID** (Inception-v3 của torchvision, không phải bản TensorFlow của FID gốc, chỉ so sánh tương đối trong bài này) và **FD-MNIST** (cùng công thức, đặc trưng của bộ phân loại tự huấn luyện trên chính tập dữ liệu đó; chỉ số riêng của nhóm, ghi ở cột `fid_clf`). Mô hình có điều kiện (E8) có thêm `cond_acc` trong `config_json`.
+
+**Gộp nhật ký của nhiều người** (mỗi người chạy trên tài khoản Kaggle của mình nên có file riêng): đặt file tải về vào `logs/<ten>.csv`, rồi người giữ vai C chạy
+```bash
+python -m tools.merge_logs logs/long.csv logs/tan.csv logs/tuoi.csv          # xem trước, không ghi
+python -m tools.merge_logs logs/long.csv logs/tan.csv logs/tuoi.csv --write  # ghi vào nhat_ky_thi_nghiem.csv
+```
+Công cụ chỉ thêm dòng (không sửa, không xóa), từ chối `run_id` ngoài kế hoạch và lượt chạy thử (`epochs` khác kế hoạch), cho biết mỗi thí nghiệm xong bao nhiêu lượt, và **không ghi gì cả** nếu hai lần chạy cùng `run_id` cho số liệu khác nhau (mã thoát 2). Lượt chạy lại giống số cũ (người review chạy lại trên tài khoản của mình) được giữ làm bằng chứng.
 
 Mọi script phải ghi nhật ký bằng `src/run_log.py`:
 ```python

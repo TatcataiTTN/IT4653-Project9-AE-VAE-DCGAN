@@ -4,6 +4,27 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 
 ---
 
+## CP-005 · 25/11/2026 · Công cụ gộp nhật ký
+
+**Ai tham gia:** Trương Tuấn Nghĩa (làm cùng trợ lý AI Claude Code). Chưa họp nhóm.
+
+**Đã kiểm chứng**
+- Thêm `tools/merge_logs.py` (gộp nhật ký của nhiều người vào `nhat_ky_thi_nghiem.csv`) và `tests/test_merge_logs.py`. Toàn bộ bộ kiểm thử: **52 qua** (40 cũ và 12 mới), CPU, dữ liệu giả, 146 giây.
+- Thử trên 7 file nhật ký kiểm chứng thật (E1 đến E8, 51 dòng; ghi vào file tạm, **không** vào nhật ký chính thức, vẫn chỉ có dòng tiêu đề). 7 lượt chạy lại ở tài khoản khác đều được xác nhận trùng số (sai số tương đối 1e-9), kể cả 3 lượt chạy bằng mã mới sau khi sửa mô hình. Công cụ ban đầu báo lệch nhầm vì mã mới ghi thêm khóa `arch` trong `config_json`; đã sửa quy tắc (khóa chỉ có ở một bên chỉ ghi chú).
+- Trạng thái lời mời GitHub lúc ghi: đã vào repo: `kirazero17` (Long), `tuoinguyen261230m` (Tươi); còn chờ chấp nhận: `daoduytan280501` (Tân).
+
+**Điều chưa làm hoặc chưa biết**
+- Công cụ mới thử trên log kiểm chứng của một người; chưa thử với log thật của từng bạn.
+- Chưa có script sinh bảng và hình từ nhật ký (việc C4).
+
+**Việc cần làm**
+| Việc | Người | Hạn |
+|---|---|---|
+| Mỗi người sau khi chạy: tải `nhat_ky_thi_nghiem.csv` của kernel, đặt vào `logs/<ten>.csv`, mở PR | Long, Tân, Tươi, Nghĩa | Ngày 2 đến 4 |
+| Chạy `python -m tools.merge_logs logs/*.csv` (xem trước), xử lý mọi dòng "LỆCH" hoặc "TỪ CHỐI", rồi `--write` | Nghĩa | Ngày 4 |
+
+---
+
 ## CP-004 · 25/11/2026 · Tạo repo, đẩy mã lên và mời nhóm
 
 **Ai tham gia:** Trương Tuấn Nghĩa (làm cùng trợ lý AI Claude Code). Ba thành viên còn lại gửi tên GitHub trong chat nhóm sáng 25/11; chưa họp.
