@@ -1,0 +1,3 @@
+fid_mean,fid_std,model,n_chay,n_ok,n_seed,recon_mse_mean,recon_mse_std
+118.75249298305067,,VAE,1,1,1,0.007055290031433106,
+92.45446714595357,,DCGAN,1,1,1,,

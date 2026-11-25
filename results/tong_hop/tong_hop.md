@@ -1,10 +1,8 @@
 # Bảng tổng hợp sinh tự động từ nhật ký
 
-Nguồn: `nhat_ky_thi_nghiem.csv`; 60 dòng nhật ký, mã (git) c0576a8.
+Nguồn: `nhat_ky_thi_nghiem.csv`; 132 dòng nhật ký, mã (git) 82fef1f, c0576a8, f942450.
 
-> **BẢN NHÁP: nhật ký chưa đủ kế hoạch** (E1 24/24, E4 12/12, E5 0/9, E6 0/2, E7 0/10, E8 0/2). Số liệu dưới đây chưa phải kết quả cuối của báo cáo.
-
-Kernel đã chạy: nghiatruongtuan/btl-e1 (36 dòng), nghiatruongtuan/btl-e4-a (12 dòng), trngtunngha/btl-e4-b (12 dòng)
+Kernel đã chạy: nghiatruongtuan/btl-e1 (36 dòng), nghiatruongtuan/btl-e4-a (12 dòng), nghiatruongtuan/btl-ext2 (36 dòng), trngtunngha/btl-e4-b (12 dòng), trngtunngha/btl-ext (36 dòng)
 
 ## E1: sai số tái tạo theo chiều ẩn z (tập test)
 
@@ -51,11 +49,58 @@ FID dùng Inception-v3 của torchvision, không phải bản TensorFlow của F
 
 Cột 'đạt' = số lượt hoàn thành trên tổng số lượt chạy của biến thể; lượt GAN hỏng (diverged) được đếm ở đây, không bị loại lặng lẽ. Ngưỡng 'GAN hỏng' do nhóm chốt; bảng chỉ ghi số đo.
 
+## E5: Fashion-MNIST (z=32)
+
+| Mô hình | n seed | đạt | recon_mse | FID | FD-phân loại | số lớp có mặt (nhỏ nhất) | entropy nhãn (bit) |
+|---|---|---|---|---|---|---|---|
+| AE | 3 | 3/3 | 0.00672 ± 0.00004 | 86.6 ± 1.3 | 72.0 ± 2.7 | 10 | 3.28 ± 0.00 |
+| VAE | 3 | 3/3 | 0.0108 ± 0.0001 | 70.7 ± 1.0 | 124 ± 1 | 10 | 3.17 ± 0.02 |
+| DCGAN | 3 | 3/3 | — | 22.6 ± 0.6 | 11.1 ± 0.7 | 10 | 3.29 ± 0.00 |
+
+Hai thước đo (FID và FD-phân loại) có thể xếp mô hình ngược nhau; báo cáo cả hai.
+
+## E6: CelebA 64×64 (chỉ FID; không có nhãn lớp)
+
+| Mô hình | n seed | đạt | recon_mse | FID |
+|---|---|---|---|---|
+| VAE | 1 | 1/1 | 0.00706 (n=1) | 119 (n=1) |
+| DCGAN | 1 | 1/1 | — | 92.5 (n=1) |
+
+BCE trên ảnh màu liên tục chỉ là hàm mất mát tái tạo gần đúng. Ảnh CelebA không được đưa vào repo (giấy phép).
+
+## E7: phát hiện bất thường bằng sai số tái tạo, theo chữ số bị loại (AE z=32)
+
+| Biến thể | n seed | đạt | AUROC |
+|---|---|---|---|
+| heldout_0 | 1 | 1/1 | 0.827 (n=1) |
+| heldout_1 | 1 | 1/1 | 0.109 (n=1) |
+| heldout_2 | 1 | 1/1 | 0.899 (n=1) |
+| heldout_3 | 1 | 1/1 | 0.800 (n=1) |
+| heldout_4 | 1 | 1/1 | 0.725 (n=1) |
+| heldout_5 | 1 | 1/1 | 0.838 (n=1) |
+| heldout_6 | 1 | 1/1 | 0.846 (n=1) |
+| heldout_7 | 1 | 1/1 | 0.530 (n=1) |
+| heldout_8 | 1 | 1/1 | 0.904 (n=1) |
+| heldout_9 | 1 | 1/1 | 0.559 (n=1) |
+| trung bình các chữ số |  | 10/10 | 0.704 ± 0.246 |
+
+AUROC dưới 0,5 nghĩa là chữ số 'bất thường' được tái tạo TỐT hơn chữ số bình thường (đã gặp ở chữ số 1). Dòng cuối là trung bình và độ lệch chuẩn GIỮA CÁC CHỮ SỐ (không phải giữa các seed).
+
+## E8: mô hình có điều kiện nhãn (z=32, nhãn cân bằng)
+
+| Mô hình | n seed | đạt | recon_mse | FID | FD-MNIST | cond_acc |
+|---|---|---|---|---|---|---|
+| CVAE | 1 | 1/1 | 0.00636 (n=1) | 29.4 (n=1) | 57.7 (n=1) | 0.967 (n=1) |
+| CGAN | 1 | 1/1 | — | 6.47 (n=1) | 6.16 (n=1) | 0.992 (n=1) |
+
+cond_acc = tỉ lệ ảnh sinh theo nhãn y mà bộ phân loại gán đúng y; bị chặn trên bởi độ chính xác của chính bộ phân loại.
+
 ## Hình
 
 - `E1_tai_tao_theo_z.png`
 - `E3_fid.png`
 - `E4_fid_bien_the.png`
 - `E4_phan_bo_nhan.png`
+- `E7_auroc.png`
 - `E4_duong_loss.png`
 

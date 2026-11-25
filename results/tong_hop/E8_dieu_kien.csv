@@ -1,0 +1,3 @@
+cond_acc_mean,cond_acc_std,fid_clf_mean,fid_clf_std,fid_mean,fid_std,model,n_chay,n_ok,n_seed,recon_mse_mean,recon_mse_std
+0.967199981212616,,57.68574778510333,,29.38664325678411,,CVAE,1,1,1,0.006355675584442761,
+0.9924999475479126,,6.156637693487937,,6.4672140772325974,,CGAN,1,1,1,,
