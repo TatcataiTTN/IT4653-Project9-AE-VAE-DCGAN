@@ -39,6 +39,7 @@ Chạy kiểm thử trước khi đọc (khoảng 1 phút, CPU, dữ liệu gi�
 | `set_seed` làm gì; vì sao cùng seed trên GPU vẫn có thể ra số khác nếu không bật cờ? | `run_log.set_seed`; số đo ở `11_Lam-viec/kaggle/pilot/KET_QUA.md` |
 | Bằng chứng ai chạy lượt nào nằm ở đâu? | Cột `config_json.kaggle_kernel`, `git_commit`, `device` |
 | Đóng gói kernel Kaggle làm gì? | `tools/make_kaggle_kernel.py` (docstring đầu) |
+| Bảng trung bình ± độ lệch chuẩn được tính thế nào; độ lệch chuẩn chia cho n-1 hay n; lượt GAN hỏng có vào trung bình không? | `tools/make_tables.py` (docstring đầu: dòng cuối của mỗi `run_id`, độ lệch chuẩn mẫu, `diverged` đếm riêng); `tests/test_make_tables.py` so với số tính độc lập |
 | Gộp nhật ký của bốn người thế nào; vì sao hai lần chạy cùng `run_id` mà số khác nhau thì KHÔNG được gộp tự động? | `tools/merge_logs.py` (docstring đầu: 5 quy tắc); `tests/test_merge_logs.py`. Lượt chạy lại trùng số là bằng chứng tái lập; lệch số nghĩa là mã khác, GPU khác hoặc số bị sửa nên phải có người xem |
 
 ## Vai D, đánh giá: `src/eval/classifier.py`, `fid.py`, `metrics.py`

@@ -35,6 +35,7 @@ IT4653-Project9-AE-VAE-DCGAN/
 │   └── eval/                    classifier.py, fid.py, metrics.py, anomaly.py (E7)           (vai D)
 ├── tools/make_kaggle_kernel.py  đóng gói repo thành một kernel Kaggle
 ├── tools/merge_logs.py          gộp nhật ký của nhiều người vào nhat_ky_thi_nghiem.csv (vai C)
+├── tools/make_tables.py         sinh bảng (trung bình ± độ lệch chuẩn) và hình từ nhật ký, không gõ số tay (vai C)
 ├── logs/                        mỗi người đặt nhật ký tải về từ kernel của mình: logs/<ten>.csv, rồi mở PR
 ├── tests/                       pytest: mô hình, KL, reparameterization, FID, dữ liệu, nhật ký, runner, đóng gói
 ├── results/                     kết quả từng lượt: history.json, losses.csv, lưới ảnh (checkpoint .pt không commit)
@@ -78,6 +79,8 @@ python -m tools.merge_logs logs/long.csv logs/tan.csv logs/tuoi.csv          # x
 python -m tools.merge_logs logs/long.csv logs/tan.csv logs/tuoi.csv --write  # ghi vào nhat_ky_thi_nghiem.csv
 ```
 Công cụ chỉ thêm dòng (không sửa, không xóa), từ chối `run_id` ngoài kế hoạch và lượt chạy thử (`epochs` khác kế hoạch), cho biết mỗi thí nghiệm xong bao nhiêu lượt, và **không ghi gì cả** nếu hai lần chạy cùng `run_id` cho số liệu khác nhau (mã thoát 2). Lượt chạy lại giống số cũ (người review chạy lại trên tài khoản của mình) được giữ làm bằng chứng.
+
+**Sinh bảng và hình từ nhật ký** (không gõ số tay): `python -m tools.make_tables` đọc `nhat_ky_thi_nghiem.csv` và ghi vào `results/tong_hop/`: `tong_hop.md` (mọi bảng E1 đến E8, kèm tiến độ so với kế hoạch), mỗi bảng một file `.csv`, và các hình `.png` (sai số tái tạo theo z, FID của AE/VAE/GAN, FID và phân bố nhãn theo biến thể GAN, đường loss GAN, AUROC E7). Mỗi nhóm ghi số seed `n`, lượt GAN hỏng được đếm riêng, và đầu file có dòng **BẢN NHÁP** nếu nhật ký chưa đủ kế hoạch hoặc chưa đủ 3 seed. Chạy lại cùng nhật ký cho đúng cùng bảng.
 
 Mọi script phải ghi nhật ký bằng `src/run_log.py`:
 ```python
