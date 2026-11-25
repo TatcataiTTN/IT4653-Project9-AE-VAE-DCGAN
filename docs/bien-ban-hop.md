@@ -4,6 +4,28 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 
 ---
 
+## CP-004 · 25/11/2026 · Tạo repo, đẩy mã lên và mời nhóm
+
+**Ai tham gia:** Trương Tuấn Nghĩa (làm cùng trợ lý AI Claude Code). Ba thành viên còn lại gửi tên GitHub trong chat nhóm sáng 25/11; chưa họp.
+
+**Đã kiểm chứng**
+- Nghĩa tạo repo rỗng (private) `TatcataiTTN/IT4653-Project9-AE-VAE-DCGAN`. Commit đầu `ccf568b` gồm 38 file (khung repo, mã E1 đến E8, 40 kiểm thử, tài liệu), `git push` thành công, nhánh `main` khớp `origin/main`.
+- Trước khi đẩy đã quét: không có khóa API, không có ảnh, không có checkpoint hay dữ liệu CelebA trong file được commit.
+- Đã gửi lời mời Collaborator quyền ghi cho `tuoinguyen261230m`, `daoduytan280501`, `kirazero17`; cả ba tài khoản tồn tại. Danh sách lời mời đang chờ liệt kê đủ ba người: **chưa ai chấp nhận**.
+- Commit đầu dùng email dạng noreply của GitHub (không dùng email cá nhân).
+
+**Quyết định chờ nhóm duyệt**
+- Cách gán vai A, B, C, D (đề xuất theo thứ tự MSSV, chưa theo năng lực) và việc Nghĩa kiêm trưởng nhóm.
+
+**Việc cần làm**
+| Việc | Người | Hạn |
+|---|---|---|
+| Chấp nhận lời mời GitHub (email hoặc trang GitHub), `git clone`, đặt `git config user.name` và `user.email` đúng tài khoản của mình, chạy `pytest tests -q` | Long, Tân, Tươi | Ngày 0 |
+| Gửi tên người dùng Kaggle cho Nghĩa | Long, Tân, Tươi | Ngày 1 |
+| Xác nhận từng người đã chấp nhận lời mời và push được một nhánh thử | Nghĩa | Ngày 1 |
+
+---
+
 ## CP-003 · 25/11/2026 · Mã thật cho E1 đến E8 và chạy kiểm chứng trên GPU
 
 **Ai tham gia:** Trương Tuấn Nghĩa (làm cùng trợ lý AI Claude Code, trợ lý viết mã). Ba thành viên còn lại chưa xem mã và chưa review; chưa có buổi họp nhóm.
