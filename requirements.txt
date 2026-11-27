@@ -1,13 +1,12 @@
-# Khung ban đầu: chặn dưới để cài được. Cuối dự án chạy `pip freeze` trong môi trường đã dùng để chốt phiên bản chính xác
-# (PDF yêu cầu README + requirements.txt để chạy lại được; mã không chạy lại được theo README bị trừ 15 điểm).
+# Thư viện mã thật sự import (src/, tools/, tests/). Phiên bản đã kiểm:
+#   chạy chính thức trên Kaggle: GPU Tesla T4, PyTorch 2.11.0+cu130 (ghi ở cột torch_version của nhật ký)
+#   kiểm thử trên CPU: Python 3.12.9, torch 2.9.1, torchvision 0.24.1, numpy 2.2.6, matplotlib 3.10.9,
+#   pillow 12.2.0, scipy 1.13.1, scikit-learn 1.9.0, pytest 9.0.2
 torch>=2.0
 torchvision>=0.15
 numpy
-pandas
 matplotlib
-scikit-learn      # t-SNE/PCA, AUROC
-scipy
-tqdm
-torchmetrics      # FID
-torch-fidelity    # trọng số Inception cho FID trong torchmetrics
-# tùy chọn: gradio hoặc streamlit nếu làm bản demo web
+pillow            # đọc ảnh CelebA (E6)
+scipy             # kiểm thử: đối chiếu hàm Fréchet với scipy.linalg.sqrtm
+scikit-learn      # kiểm thử: đối chiếu AUROC với sklearn
+pytest

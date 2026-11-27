@@ -2,7 +2,7 @@
 
 Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội. Môn Học sâu.
 
-**Trạng thái (25/11/2026): mã AE, VAE, DCGAN, CVAE, CGAN, đánh giá (FID, FD-MNIST, mode collapse, AUROC bất thường) và bộ chạy cho các thí nghiệm E1 đến E8 đã xong, có 52 kiểm thử. Các lượt chạy chính thức đang được ghi vào `nhat_ky_thi_nghiem.csv` (phần bắt buộc đủ 36/36 lượt: khảo sát chiều ẩn 24/24, bốn biến thể GAN 12/12, kèm đo FID và nội suy; phần mở rộng 23/23 lượt. Bảng tổng hợp ở `results/tong_hop/tong_hop.md`). Chạy chính thức dùng tài khoản Kaggle của Nghĩa, ghi ở `config_json.kaggle_kernel` của từng dòng.** README phải luôn khớp với mã thật (mã không chạy lại được theo README bị trừ 15 điểm).
+**Trạng thái (25/11/2026): mã AE, VAE, DCGAN, CVAE, CGAN, đánh giá (FID, FD-MNIST, mode collapse, AUROC bất thường) và bộ chạy cho các thí nghiệm E1 đến E8 đã xong, có 60 kiểm thử. Các lượt chạy chính thức đang được ghi vào `nhat_ky_thi_nghiem.csv` (phần bắt buộc đủ 36/36 lượt: khảo sát chiều ẩn 24/24, bốn biến thể GAN 12/12, kèm đo FID và nội suy; phần mở rộng 23/23 lượt. Bảng tổng hợp ở `results/tong_hop/tong_hop.md`). Chạy chính thức dùng tài khoản Kaggle của Nghĩa, ghi ở `config_json.kaggle_kernel` của từng dòng.** README phải luôn khớp với mã thật (mã không chạy lại được theo README bị trừ 15 điểm).
 
 ## Nhóm và phân công
 | Họ tên | MSSV | GitHub | Phụ trách | Đọc kỹ mã ở | Kiểm tra chéo bài của |
@@ -42,13 +42,16 @@ IT4653-Project9-AE-VAE-DCGAN/
 ├── docs/                        bien-ban-hop.md (biên bản, mới nhất trên cùng); HUONG_DAN_DOC_MA.md (ai đọc gì, phải giải thích gì)
 └── .github/                     mẫu issue và pull request
 ```
-Bản PDF báo cáo (nháp) và slide báo cáo tiến độ 26/11 ở `tai_lieu_nop/`. Script tái lập kết quả chính là `python -m src.runner` (xem mục Cài đặt và chạy lại).
+Bản PDF báo cáo, slide bảo vệ, slide báo cáo tiến độ 26/11 và kịch bản ở `tai_lieu_nop/`; câu hỏi tập bảo vệ ở `docs/cau-hoi-bao-ve.md`. Script tái lập kết quả chính là `python -m src.runner` (xem mục Cài đặt và chạy lại).
 
 ## Cài đặt và chạy lại
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-pytest tests -q                                   # ~1 phút, CPU, dữ liệu giả (kiểm tra mã, không tạo số liệu)
+pytest tests -q                                   # ~2 phút, CPU, dữ liệu giả, 60 kiểm thử (kiểm tra mã, không tạo số liệu)
+
+# Thử nhanh không cần GPU và không cần tải dữ liệu (dữ liệu giả, 1 epoch, ghi vào nhật ký tạm, KHÔNG vào nhật ký chính thức)
+python -m src.runner train --ids E1-AE-z2-s0 --fake-data --epochs 1 --cpu --log /tmp/thu_log.csv --results /tmp/thu_results
 
 # Xem kế hoạch và lượt nào đã xong
 python -m src.runner list --experiment E1

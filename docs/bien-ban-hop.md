@@ -4,6 +4,25 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 
 ---
 
+## CP-008 · 27/11/2026 · Đủ 59/59 lượt, báo cáo và slide đủ nội dung
+
+**Ai tham gia:** Trương Tuấn Nghĩa (biên tập báo cáo và slide, làm cùng trợ lý AI Claude Code).
+
+**Đã kiểm chứng**
+- Nhật ký chính thức 132 dòng, đủ 59/59 lượt kế hoạch (36 bắt buộc, 23 mở rộng), không lượt nào lỗi hay hỏng. Phần mở rộng chạy lại ở tài khoản Kaggle thứ hai: 36 dòng trùng số; một FID (CelebA, VAE) lệch tương đối 3·10⁻⁹, gộp với sai số cho phép 1e-8.
+- Clone sạch từ GitHub: 60 kiểm thử qua, lệnh thử nhanh trong README chạy được trên CPU, `merge_logs` cho đủ 59/59. `requirements.txt` sửa theo các thư viện mã thật sự dùng. Chưa kiểm cài đặt từ đầu trong môi trường mới.
+- Báo cáo theo mẫu, thân bài 12 trang, biên dịch không lỗi; 4 trên 5 mục tiêu đạt (M1 không đạt vì ở z = 2 AE và VAE bằng nhau trong nhiễu). Slide bảo vệ 12 slide và slide tiến độ 13 slide, kiểm tra tự động không báo lỗi.
+
+**Việc cần làm**
+| Việc | Người | Hạn |
+|---|---|---|
+| Đọc phần của mình trong báo cáo và slide, báo chỗ sai | Long, Tân, Tươi | trước buổi bảo vệ |
+| Tập bảo vệ chéo theo `docs/cau-hoi-bao-ve.md` | cả nhóm | trước buổi bảo vệ |
+| Điền tỉ lệ đóng góp (Phụ lục B của báo cáo) | cả nhóm | trước khi nộp |
+| Chuyển kho mã sang công khai hoặc mời giảng viên; thử clone khi chưa đăng nhập | Nghĩa | trước khi nộp |
+
+---
+
 ## CP-007 · 25/11/2026 · Đủ phần bắt buộc (36/36 lượt)
 
 **Đã kiểm chứng**
