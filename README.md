@@ -44,7 +44,7 @@ IT4653-Project9-AE-VAE-DCGAN/
 ├── docs/                        bien-ban-hop.md (biên bản, mới nhất trên cùng); HUONG_DAN_DOC_MA.md (ai đọc gì, phải giải thích gì)
 └── .github/                     mẫu issue và pull request
 ```
-Bản PDF báo cáo, slide bảo vệ, slide báo cáo tiến độ 26/11 và kịch bản ở `tai_lieu_nop/`; câu hỏi tập bảo vệ ở `docs/cau-hoi-bao-ve.md`. Script tái lập kết quả chính là `python -m src.runner` (xem mục Cài đặt và chạy lại).
+Bản PDF báo cáo, slide bảo vệ, slide báo cáo tiến độ 26/11 và kịch bản ở `tai_lieu_nop/`; câu hỏi tập bảo vệ ở `docs/cau-hoi-bao-ve.md`; slide tự học của từng người ở [`tai_lieu_tu_hoc/`](tai_lieu_tu_hoc/). Script tái lập kết quả chính là `python -m src.runner` (xem mục Cài đặt và chạy lại).
 
 ## Cài đặt và chạy lại
 ```bash
