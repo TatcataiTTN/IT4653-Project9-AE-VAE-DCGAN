@@ -52,7 +52,7 @@ Chạy kiểm thử trước khi đọc (khoảng 1 phút, CPU, dữ liệu gi�
 | Mode collapse đo bằng gì, và hạn chế của cách đo? | Docstring đầu `metrics.py`: bộ phân loại vẫn gán nhãn cho ảnh rác; cần xem lưới ảnh |
 | Bộ phân loại huấn luyện thế nào, độ chính xác bao nhiêu, ghi ở đâu? | `classifier.py`; `config_json.classifier_test_acc` của mỗi dòng eval |
 | E7: điểm bất thường là gì, vì sao AUROC có thể dưới 0,5, vì sao bỏ chữ số khỏi cả train, val và test-bình-thường? | Docstring đầu `anomaly.py`; Nalisnick et al. 2019 (thư mục tài liệu C12); test `test_auroc_matches_sklearn_including_ties` |
-| `cond_acc` (E8) đo gì và chặn trên là bao nhiêu? | `metrics.py::label_stats`: tỉ lệ ảnh sinh theo nhãn y mà bộ phân loại gán đúng y; không thể vượt độ chính xác của chính bộ phân loại |
+| `cond_acc` (E8) đo gì, có bị chặn bởi độ chính xác bộ phân loại không? | `metrics.py::label_stats`: tỉ lệ ảnh sinh theo nhãn y mà bộ phân loại gán đúng y. Không bị chặn cứng: ảnh sinh có thể điển hình hơn ảnh test, nên CGAN đạt 0,9925 dù bộ phân loại chỉ đúng 0,9888 trên test. Chỉ số cho biết bộ phân loại đồng ý với nhãn, không bảo đảm ảnh đúng |
 | Vì sao CelebA chỉ có FID, không có FD-clf hay histogram nhãn? | CelebA không có nhãn lớp để huấn luyện bộ phân loại (`runner.cmd_eval`) |
 
 ## Điều mã này CHƯA làm hoặc nhóm phải tự quyết

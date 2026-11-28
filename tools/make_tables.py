@@ -194,7 +194,7 @@ def make_tables(recs: list, e2: list) -> list:
         t.append(table("E8: mô hình có điều kiện nhãn (z=32, nhãn cân bằng)", "E8_dieu_kien", ["model"], e8,
                        [("recon_mse", "recon_mse", "ms"), ("FID", "fid", "ms"), ("FD-MNIST", "fid_clf", "ms"), ("cond_acc", "cond_acc", "ms")],
                        key_order=lambda k: _order(k[0], MODEL_ORDER), full_seeds=1,
-                       note="cond_acc = tỉ lệ ảnh sinh theo nhãn y mà bộ phân loại gán đúng y; bị chặn trên bởi độ chính xác của chính bộ phân loại."))
+                       note="cond_acc = tỉ lệ ảnh sinh theo nhãn y mà bộ phân loại gán đúng y; không bị chặn cứng bởi độ chính xác test của bộ phân loại: ảnh sinh có thể rõ nét, điển hình hơn ảnh test; chỉ số chỉ cho biết bộ phân loại đồng ý với nhãn, không bảo đảm ảnh đúng."))
     t += e9_tables(recs)
     return t
 

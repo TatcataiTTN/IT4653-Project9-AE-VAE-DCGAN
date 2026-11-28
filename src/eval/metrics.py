@@ -24,7 +24,7 @@ EVAL_SEED = 777         # cùng nhiễu lấy mẫu cho mọi mô hình
 @torch.no_grad()
 def label_stats(clf, imgs01: torch.Tensor, batch: int = 2000, labels: torch.Tensor = None) -> dict:
     """Thống kê nhãn do bộ phân loại gán. `labels` (chỉ mô hình có điều kiện, E8): thêm `cond_acc` = tỉ lệ ảnh được phân loại
-    ĐÚNG nhãn đã yêu cầu khi sinh (tối đa 1; bị chặn trên bởi độ chính xác của chính bộ phân loại)."""
+    ĐÚNG nhãn đã yêu cầu khi sinh (tối đa 1; không bị chặn bởi độ chính xác test của bộ phân loại, vì ảnh sinh có thể điển hình hơn ảnh test)."""
     clf.eval()
     probs = torch.cat([torch.softmax(clf(imgs01[i:i + batch]), 1) for i in range(0, len(imgs01), batch)])
     pred = probs.argmax(1)

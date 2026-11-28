@@ -95,7 +95,7 @@ AUROC dưới 0,5 nghĩa là chữ số 'bất thường' được tái tạo T�
 | CVAE | 1 | 1/1 | 0.00636 (n=1) | 29.4 (n=1) | 57.7 (n=1) | 0.967 (n=1) |
 | CGAN | 1 | 1/1 | — | 6.47 (n=1) | 6.16 (n=1) | 0.992 (n=1) |
 
-cond_acc = tỉ lệ ảnh sinh theo nhãn y mà bộ phân loại gán đúng y; bị chặn trên bởi độ chính xác của chính bộ phân loại.
+cond_acc = tỉ lệ ảnh sinh theo nhãn y mà bộ phân loại gán đúng y; không bị chặn cứng bởi độ chính xác test của bộ phân loại: ảnh sinh có thể rõ nét, điển hình hơn ảnh test; chỉ số chỉ cho biết bộ phân loại đồng ý với nhãn, không bảo đảm ảnh đúng.
 
 ## Hình
 
