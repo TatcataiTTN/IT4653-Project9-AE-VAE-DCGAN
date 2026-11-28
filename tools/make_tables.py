@@ -16,6 +16,7 @@ Quy ước:
   * Hình loss GAN đọc `<results>/<run_id>/losses.csv` nếu có (file này nằm ở `results/`, không nằm trong nhật ký).
 """
 import argparse
+import re
 import csv
 import math
 import os
@@ -29,7 +30,8 @@ from tools.merge_logs import PLAN_PATH, _config, coverage, read_csv_strict, read
 
 MODEL_ORDER = ["AE", "VAE", "CVAE", "DCGAN", "CGAN"]
 VARIANT_ORDER = ["baseline", "no_bn", "lr_d_1e-3", "label_smooth_0.9"]
-EVAL_KEYS = ("n_classes", "entropy_bits", "mean_conf", "cond_acc", "hist")
+EVAL_KEYS = ("n_classes", "entropy_bits", "mean_conf", "cond_acc", "hist", "fid_val", "fid_clf_val")
+VAL_KEYS = ("val_mse", "val_neg_elbo")
 FULL_SEEDS = 3
 
 
@@ -50,7 +52,7 @@ def build_records(rows: list):
         last[r["run_id"]] = r
     recs, e2 = [], []
     for rid, r in last.items():
-        if rid.endswith("-eval"):
+        if rid.endswith("-eval") or re.search(r"-fidn\d+$", rid):
             continue
         cfg = _config(r)
         if r["experiment"] == "E2":
@@ -61,6 +63,8 @@ def build_records(rows: list):
                "latent_dim": int(r["latent_dim"]), "variant": cfg.get("variant", ""), "status": r["status"]}
         for c in ("recon_mse", "bce", "kl", "active_units", "auroc", "loss_g_last", "loss_d_last", "train_time_s"):
             rec[c] = _f(r[c])
+        for k in VAL_KEYS:
+            rec[k] = cfg.get(k)
         ev = last.get(rid + "-eval")
         rec["fid"] = rec["fid_clf"] = None
         for k in EVAL_KEYS:
@@ -191,7 +195,53 @@ def make_tables(recs: list, e2: list) -> list:
                        [("recon_mse", "recon_mse", "ms"), ("FID", "fid", "ms"), ("FD-MNIST", "fid_clf", "ms"), ("cond_acc", "cond_acc", "ms")],
                        key_order=lambda k: _order(k[0], MODEL_ORDER), full_seeds=1,
                        note="cond_acc = tỉ lệ ảnh sinh theo nhãn y mà bộ phân loại gán đúng y; bị chặn trên bởi độ chính xác của chính bộ phân loại."))
+    t += e9_tables(recs)
     return t
+
+
+def fidn_records(rows: list) -> list:
+    """Dòng `<run_id>-fidn<n>` của lệnh `runner fidn` (E9): FID của một checkpoint theo số ảnh sinh n."""
+    last = OrderedDict((r["run_id"], r) for r in rows)
+    out = []
+    for rid, r in last.items():
+        m = re.search(r"^(.+)-fidn(\d+)$", rid)
+        if m and r["status"] == "ok":
+            out.append({"source": m.group(1), "n": int(m.group(2)), "fid": _f(r["fid"]), "fid_clf": _f(r["fid_clf"])})
+    return out
+
+
+def e9_tables(recs: list) -> list:
+    """Khảo sát siêu tham số (E9). Cấu hình gốc lấy từ E1 (AE, VAE z=32) và E4 baseline (GAN) để so cùng bảng.
+    Cột chọn cấu hình là chỉ số trên tập KIỂM ĐỊNH (val_mse, val_neg_elbo, fid_val); số trên tập test chỉ để báo cáo."""
+    out = []
+    e9 = [r for r in recs if r["experiment"] == "E9"]
+    if not e9:
+        return out
+    def base(model):
+        if model == "DCGAN":
+            return [dict(r, variant="(gốc) baseline") for r in recs if r["experiment"] == "E4" and r["variant"] == "baseline"]
+        return [dict(r, variant="(gốc) Adam 1e-3, batch 128, beta 1") for r in recs if r["experiment"] == "E1" and r["model"] == model and r["latent_dim"] == 32]
+    order = lambda k: (0 if str(k[0]).startswith("(gốc)") else 1, str(k[0]))                                       # noqa: E731
+    for model, title, metrics in (
+            ("VAE", "E9: khảo sát siêu tham số của VAE (z=32). Chọn theo val_neg_elbo (−ELBO trên tập kiểm định, beta = 1)",
+             [("val_neg_elbo (chọn)", "val_neg_elbo", "ms"), ("val_mse", "val_mse", "ms"), ("recon_mse test", "recon_mse", "ms"),
+              ("KL", "kl", "ms"), ("chiều hoạt động", "active_units", "ms"), ("FID val", "fid_val", "ms")]),
+            ("AE", "E9: khảo sát tốc độ học của AE (z=32). Chọn theo val_mse",
+             [("val_mse (chọn)", "val_mse", "ms"), ("recon_mse test", "recon_mse", "ms")]),
+            ("DCGAN", "E9: khảo sát siêu tham số của GAN (z=32 trừ dòng z_100). Chọn theo FID trên tập kiểm định",
+             [("FID val (chọn)", "fid_val", "ms"), ("FID test", "fid", "ms"), ("FD-MNIST", "fid_clf", "ms"), ("số lớp", "n_classes", "min"),
+              ("loss D cuối", "loss_d_last", "ms")])):
+        rows = [r for r in e9 if r["model"] == model and not str(r["variant"]).startswith("heldout")]
+        if rows:
+            out.append(table(title, f"E9_{model}", ["variant"], base(model) + rows, metrics, key_order=order,
+                             note="Mỗi biến thể đổi một thứ so với cấu hình gốc. Chênh lệch nhỏ hơn độ lệch chuẩn giữa các seed thì không kết luận."))
+    e7z = [r for r in e9 if str(r["variant"]).startswith("heldout")]
+    if e7z:
+        rows = e7z + [r for r in recs if r["experiment"] == "E7"]
+        out.append(table("E9: AUROC phát hiện bất thường theo chiều ẩn (trung bình trên các chữ số)", "E9_bat_thuong_z", ["latent_dim"], rows,
+                         [("AUROC", "auroc", "ms")], key_order=lambda k: k[0], full_seeds=1,
+                         note="Độ lệch chuẩn tính giữa các chữ số bị loại, không phải giữa các seed."))
+    return out
 
 
 # ------------------------------------------------------------------ hình
@@ -323,7 +373,15 @@ def write_all(rows: list, out: str, plan: dict, results_dir: str = None, source:
     os.makedirs(out, exist_ok=True)
     recs, e2 = build_records(rows)
     tables = make_tables(recs, e2)
-    cov = coverage(rows, plan)
+    fn = fidn_records(rows)
+    if fn:
+        tables.append(table("E9: FID theo số ảnh sinh n (cùng checkpoint)", "E9_fid_theo_n", ["source", "n"],
+                            [dict(r, status="ok", seed=0) for r in fn], [("FID", "fid", "ms"), ("FD-MNIST", "fid_clf", "ms")],
+                            key_order=lambda k: (k[0], k[1]), full_seeds=1,
+                            note="FID thiên lệch theo số mẫu (Chong và Forsyth 2020): các bảng chính dùng cùng n = 10 000."))
+    survey = {k for k, r in plan.items() if r.get("loai") == "khao_sat"}          # E9: khảo sát siêu tham số, không thuộc kế hoạch chính
+    cov = coverage(rows, {k: r for k, r in plan.items() if k not in survey})
+    cov_survey = coverage(rows, {k: r for k, r in plan.items() if k in survey}) if survey else {}
     kernels = Counter(_config(r).get("kaggle_kernel", "(không ghi)") for r in rows)
     commits = sorted({r["git_commit"] for r in rows if r["git_commit"]})
     incomplete = [e for e, d in sorted(cov.items()) if d["done"] < d["total"]]
@@ -335,6 +393,9 @@ def write_all(rows: list, out: str, plan: dict, results_dir: str = None, source:
     elif not all_done:
         prog = ", ".join(f"{e} {d['done']}/{d['total']}" for e, d in sorted(cov.items()))
         lines += [f"> **BẢN NHÁP: nhật ký chưa đủ kế hoạch** ({prog}). Số liệu dưới đây chưa phải kết quả cuối của báo cáo.", ""]
+    if cov_survey:
+        lines += ["Khảo sát siêu tham số (ngoài kế hoạch chính, `docs/sieu-tham-so.md`): "
+                  + ", ".join(f"{e} {d['done']}/{d['total']}" for e, d in sorted(cov_survey.items())) + ".", ""]
     lines += ["Kernel đã chạy: " + ", ".join(f"{k} ({n} dòng)" for k, n in sorted(kernels.items())), ""]
     for tb in tables:
         lines += [f"## {tb['title']}", "", "| " + " | ".join(tb["header"]) + " |", "|" + "---|" * len(tb["header"])]

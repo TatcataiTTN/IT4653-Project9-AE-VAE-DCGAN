@@ -12,6 +12,8 @@ Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa H
 | Trương Tuấn Nghĩa | 20251196M | `TatcataiTTN` | Repo, bộ chạy, nhật ký thí nghiệm, bảng và hình; thí nghiệm trên Fashion-MNIST; biên tập báo cáo và slide | `src/runner.py`, `src/data.py`, `tools/` | Tân |
 | Nguyễn Thu Tươi | 20261230M | `tuoinguyen261230m` | Đo chất lượng ảnh sinh (FID, bộ phân loại); phần mở rộng (CelebA, phát hiện bất thường, sinh theo nhãn) | `src/eval/` | Nghĩa |
 
+Khảo sát siêu tham số (thí nghiệm E9, 104 lượt, mỗi người chạy phần của mình bằng `--nguoi <Tên>`): xem `docs/sieu-tham-so.md`.
+
 Phân công là **đề xuất, chờ nhóm xác nhận** (muốn đổi thì nói trước khi chạy). Mỗi người chạy phần mình trên Kaggle của mình và đọc bảng câu hỏi của mình ở `docs/HUONG_DAN_DOC_MA.md`. Tỉ lệ đóng góp điền sau, theo bằng chứng.
 
 ## Mục tiêu

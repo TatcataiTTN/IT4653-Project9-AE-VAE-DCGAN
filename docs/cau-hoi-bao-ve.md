@@ -51,3 +51,16 @@
 | Chia tập dữ liệu thế nào? | MNIST: 60 000 ảnh gốc thành 55 000 huấn luyện và 5 000 kiểm định bằng hoán vị cố định; 10 000 ảnh test chỉ dùng để đo. |
 | Bao nhiêu mục tiêu đạt? | 4 trên 5. M1 (AE tái tạo tốt hơn VAE ở mọi z) không đạt vì ở z = 2 hai mô hình bằng nhau trong nhiễu. |
 | Nhóm dùng công cụ AI thế nào? | Claude Code hỗ trợ viết mã, chạy thí nghiệm, soạn báo cáo và slide; đã khai trong README và phụ lục báo cáo. Mỗi người phải giải thích được phần mã của mình. |
+
+## Cả nhóm: siêu tham số (thầy hay hỏi)
+
+Bảng đủ từng siêu tham số, lý do chọn và kế hoạch khảo sát ở `docs/sieu-tham-so.md`. Mỗi người thuộc ít nhất các câu dưới đây.
+
+| Câu hỏi | Trả lời ngắn |
+|---|---|
+| Siêu tham số chọn thế nào, có chỉnh trên tập test không? | Đặt trước mọi lượt chạy theo bài gốc (VAE: Kingma và Welling; DCGAN: Radford et al.) và mặc định của Adam. Tập test chỉ để báo cáo; khảo sát E9 chọn theo tập kiểm định 5 000 ảnh. |
+| Vì sao lr 10⁻³ cho VAE nhưng 2·10⁻⁴ và β₁ = 0,5 cho GAN? | VAE cực tiểu một hàm mất mát cố định nên dùng mặc định của Adam. Bài DCGAN báo lr 10⁻³ quá lớn và β₁ = 0,9 làm huấn luyện dao động. |
+| Vì sao Adam mà không SGD? | Adam tự chuẩn hóa theo độ lớn gradient. Lần chạy thử cho thấy SGD lr 10⁻² phân kỳ ngay epoch đầu vì loss cộng trên 784 pixel; E9 thử SGD ở 10⁻³ và 10⁻⁴, AdamW, RMSprop. |
+| 30 epoch đã đủ chưa? | VAE z = 32 chỉ giảm thêm 0,3% sai số kiểm định từ epoch 20 đến 30; AE z = 32 còn giảm 4,2%, nên E9 chạy thêm bản 60 epoch cho AE, VAE, GAN. |
+| Batch 128 và β = 1 có phải tốt nhất? | Không khẳng định được; đó là giá trị chuẩn (batch của DCGAN, β = 1 cho đúng ELBO). E9 thử batch 64, 256 và β 0,5; 2; 4. |
+| Vì sao không tìm lưới toàn bộ? | Ngân sách GPU: đổi từng tham số quanh cấu hình gốc, mỗi biến thể 3 seed, tổng 104 lượt. Hạn chế: không thấy tương tác giữa các tham số. |

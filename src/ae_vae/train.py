@@ -24,6 +24,7 @@ import torch.nn.functional as F
 
 from src.ae_vae.models import VARIATIONAL, build_model, count_params
 from src.data import iterate_batches, make_generator
+from src.hparams import make_optimizer, set_epoch_lr
 from src.run_log import set_seed
 from src.sampling import fit_gaussian, generate, save_checkpoint
 from src.viz import save_grid
@@ -97,19 +98,22 @@ def _snapshot(model, z_dim, x_train, out_dir, epoch, device):
 
 def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch_size: int = 128, lr: float = 1e-3,
                  beta: float = 1.0, device=None, out_dir: str = None, snapshot_epochs=SNAPSHOT_EPOCHS, log=print,
-                 arch: str = "mnist") -> dict:
-    """Huấn luyện một AE, VAE hoặc CVAE. Nếu có `out_dir`: lưu model.pt, history.json và lưới ảnh theo epoch."""
+                 arch: str = "mnist", optimizer: str = "adam", beta1: float = 0.9, weight_decay: float = 0.0, sched: str = None) -> dict:
+    """Huấn luyện một AE, VAE hoặc CVAE. Nếu có `out_dir`: lưu model.pt, history.json và lưới ảnh theo epoch.
+    `optimizer`, `beta1`, `weight_decay`, `sched` (E9): mặc định cho đúng Adam(lr) như E1, xem src/hparams.py."""
     device = device or data.x_train.device
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)           # lưới ảnh theo epoch được ghi ngay trong lúc huấn luyện
     set_seed(seed, deterministic=True)
     model = build_model(kind, z_dim, arch).to(device)
     variational = kind in VARIATIONAL
-    opt = torch.optim.Adam(model.parameters(), lr=lr)
+    opt = make_optimizer(model.parameters(), optimizer, lr, beta1, weight_decay)
     gen = make_generator(seed, device)
     history, status, t0 = [], "ok", time.time()
     for epoch in range(1, epochs + 1):
         model.train()
+        if sched:
+            set_epoch_lr(opt, lr, epoch, epochs, sched)
         t_ep = time.time()
         sums, steps = torch.zeros(3, device=device), 0
         for idx in iterate_batches(len(data.x_train), batch_size, gen, device):
@@ -151,7 +155,8 @@ def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch
                 z_tr = torch.cat([model.encode(data.x_train[i:i + 5000]) for i in range(0, len(data.x_train), 5000)])
             stats = fit_gaussian(z_tr)
         save_checkpoint(os.path.join(out_dir, "model.pt"), model, kind, z_dim,
-                        {"seed": seed, "epochs": epochs, "batch_size": batch_size, "lr": lr, "beta": beta, "dataset": data.name, "arch": arch},
+                        {"seed": seed, "epochs": epochs, "batch_size": batch_size, "lr": lr, "beta": beta, "dataset": data.name, "arch": arch,
+                         "optimizer": optimizer, "beta1": beta1, "weight_decay": weight_decay, "sched": sched},
                         latent_stats=stats)
         json.dump({"history": history, "test": test, "train_time_s": train_time, "n_params": result["n_params"]},
                   open(os.path.join(out_dir, "history.json"), "w"), indent=1)

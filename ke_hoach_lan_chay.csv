@@ -58,3 +58,107 @@ E7-AE-z32-heldout_8-s0,E7,AE,MNIST,32,heldout_8,0,30,nang_cao,ke_hoach,"huấn l
 E7-AE-z32-heldout_9-s0,E7,AE,MNIST,32,heldout_9,0,30,nang_cao,ke_hoach,"huấn luyện 9 chữ số, kiểm thử chữ số bị loại"
 E8-CVAE-z32-s0,E8,CVAE,MNIST,32,,0,30,nang_cao,ke_hoach,
 E8-CGAN-z32-s0,E8,CGAN,MNIST,32,,0,30,nang_cao,ke_hoach,
+E9-VAE-z32-lr_3e-4-s0,E9,VAE,MNIST,32,lr_3e-4,0,30,khao_sat,ke_hoach,Long; tốc độ học nhỏ hơn 3 lần
+E9-VAE-z32-lr_3e-4-s1,E9,VAE,MNIST,32,lr_3e-4,1,30,khao_sat,ke_hoach,Long; tốc độ học nhỏ hơn 3 lần
+E9-VAE-z32-lr_3e-4-s2,E9,VAE,MNIST,32,lr_3e-4,2,30,khao_sat,ke_hoach,Long; tốc độ học nhỏ hơn 3 lần
+E9-VAE-z32-lr_3e-3-s0,E9,VAE,MNIST,32,lr_3e-3,0,30,khao_sat,ke_hoach,Long; tốc độ học lớn hơn 3 lần
+E9-VAE-z32-lr_3e-3-s1,E9,VAE,MNIST,32,lr_3e-3,1,30,khao_sat,ke_hoach,Long; tốc độ học lớn hơn 3 lần
+E9-VAE-z32-lr_3e-3-s2,E9,VAE,MNIST,32,lr_3e-3,2,30,khao_sat,ke_hoach,Long; tốc độ học lớn hơn 3 lần
+E9-VAE-z32-bs_64-s0,E9,VAE,MNIST,32,bs_64,0,30,khao_sat,ke_hoach,Long; batch nhỏ hơn
+E9-VAE-z32-bs_64-s1,E9,VAE,MNIST,32,bs_64,1,30,khao_sat,ke_hoach,Long; batch nhỏ hơn
+E9-VAE-z32-bs_64-s2,E9,VAE,MNIST,32,bs_64,2,30,khao_sat,ke_hoach,Long; batch nhỏ hơn
+E9-VAE-z32-bs_256-s0,E9,VAE,MNIST,32,bs_256,0,30,khao_sat,ke_hoach,Long; batch lớn hơn
+E9-VAE-z32-bs_256-s1,E9,VAE,MNIST,32,bs_256,1,30,khao_sat,ke_hoach,Long; batch lớn hơn
+E9-VAE-z32-bs_256-s2,E9,VAE,MNIST,32,bs_256,2,30,khao_sat,ke_hoach,Long; batch lớn hơn
+E9-VAE-z32-beta_0.5-s0,E9,VAE,MNIST,32,beta_0.5,0,30,khao_sat,ke_hoach,"Long; beta-VAE, KL nhẹ hơn"
+E9-VAE-z32-beta_0.5-s1,E9,VAE,MNIST,32,beta_0.5,1,30,khao_sat,ke_hoach,"Long; beta-VAE, KL nhẹ hơn"
+E9-VAE-z32-beta_0.5-s2,E9,VAE,MNIST,32,beta_0.5,2,30,khao_sat,ke_hoach,"Long; beta-VAE, KL nhẹ hơn"
+E9-VAE-z32-beta_2-s0,E9,VAE,MNIST,32,beta_2,0,30,khao_sat,ke_hoach,Long; beta-VAE
+E9-VAE-z32-beta_2-s1,E9,VAE,MNIST,32,beta_2,1,30,khao_sat,ke_hoach,Long; beta-VAE
+E9-VAE-z32-beta_2-s2,E9,VAE,MNIST,32,beta_2,2,30,khao_sat,ke_hoach,Long; beta-VAE
+E9-VAE-z32-beta_4-s0,E9,VAE,MNIST,32,beta_4,0,30,khao_sat,ke_hoach,"Long; beta-VAE, KL nặng hơn"
+E9-VAE-z32-beta_4-s1,E9,VAE,MNIST,32,beta_4,1,30,khao_sat,ke_hoach,"Long; beta-VAE, KL nặng hơn"
+E9-VAE-z32-beta_4-s2,E9,VAE,MNIST,32,beta_4,2,30,khao_sat,ke_hoach,"Long; beta-VAE, KL nặng hơn"
+E9-VAE-z32-opt_adamw-s0,E9,VAE,MNIST,32,opt_adamw,0,30,khao_sat,ke_hoach,"Long; AdamW, weight decay 1e-2"
+E9-VAE-z32-opt_adamw-s1,E9,VAE,MNIST,32,opt_adamw,1,30,khao_sat,ke_hoach,"Long; AdamW, weight decay 1e-2"
+E9-VAE-z32-opt_adamw-s2,E9,VAE,MNIST,32,opt_adamw,2,30,khao_sat,ke_hoach,"Long; AdamW, weight decay 1e-2"
+E9-VAE-z32-opt_sgd+lr_1e-2-s0,E9,VAE,MNIST,32,opt_sgd+lr_1e-2,0,30,khao_sat,ke_hoach,"Long; SGD momentum 0,9; SGD cần lr lớn hơn Adam"
+E9-VAE-z32-opt_sgd+lr_1e-2-s1,E9,VAE,MNIST,32,opt_sgd+lr_1e-2,1,30,khao_sat,ke_hoach,"Long; SGD momentum 0,9; SGD cần lr lớn hơn Adam"
+E9-VAE-z32-opt_sgd+lr_1e-2-s2,E9,VAE,MNIST,32,opt_sgd+lr_1e-2,2,30,khao_sat,ke_hoach,"Long; SGD momentum 0,9; SGD cần lr lớn hơn Adam"
+E9-VAE-z32-opt_sgd+lr_1e-3-s0,E9,VAE,MNIST,32,opt_sgd+lr_1e-3,0,30,khao_sat,ke_hoach,"Long; SGD momentum 0,9 với bước nhỏ hơn (lr 1e-2 phân kỳ ở lần chạy thử)"
+E9-VAE-z32-opt_sgd+lr_1e-3-s1,E9,VAE,MNIST,32,opt_sgd+lr_1e-3,1,30,khao_sat,ke_hoach,"Long; SGD momentum 0,9 với bước nhỏ hơn (lr 1e-2 phân kỳ ở lần chạy thử)"
+E9-VAE-z32-opt_sgd+lr_1e-3-s2,E9,VAE,MNIST,32,opt_sgd+lr_1e-3,2,30,khao_sat,ke_hoach,"Long; SGD momentum 0,9 với bước nhỏ hơn (lr 1e-2 phân kỳ ở lần chạy thử)"
+E9-VAE-z32-opt_sgd+lr_1e-4-s0,E9,VAE,MNIST,32,opt_sgd+lr_1e-4,0,30,khao_sat,ke_hoach,"Long; SGD momentum 0,9 với bước nhỏ hơn (lr 1e-2 phân kỳ ở lần chạy thử)"
+E9-VAE-z32-opt_sgd+lr_1e-4-s1,E9,VAE,MNIST,32,opt_sgd+lr_1e-4,1,30,khao_sat,ke_hoach,"Long; SGD momentum 0,9 với bước nhỏ hơn (lr 1e-2 phân kỳ ở lần chạy thử)"
+E9-VAE-z32-opt_sgd+lr_1e-4-s2,E9,VAE,MNIST,32,opt_sgd+lr_1e-4,2,30,khao_sat,ke_hoach,"Long; SGD momentum 0,9 với bước nhỏ hơn (lr 1e-2 phân kỳ ở lần chạy thử)"
+E9-VAE-z32-opt_rmsprop-s0,E9,VAE,MNIST,32,opt_rmsprop,0,30,khao_sat,ke_hoach,Long; RMSprop
+E9-VAE-z32-opt_rmsprop-s1,E9,VAE,MNIST,32,opt_rmsprop,1,30,khao_sat,ke_hoach,Long; RMSprop
+E9-VAE-z32-opt_rmsprop-s2,E9,VAE,MNIST,32,opt_rmsprop,2,30,khao_sat,ke_hoach,Long; RMSprop
+E9-AE-z32-lr_3e-4-s0,E9,AE,MNIST,32,lr_3e-4,0,30,khao_sat,ke_hoach,Long
+E9-AE-z32-lr_3e-4-s1,E9,AE,MNIST,32,lr_3e-4,1,30,khao_sat,ke_hoach,Long
+E9-AE-z32-lr_3e-4-s2,E9,AE,MNIST,32,lr_3e-4,2,30,khao_sat,ke_hoach,Long
+E9-AE-z32-lr_3e-3-s0,E9,AE,MNIST,32,lr_3e-3,0,30,khao_sat,ke_hoach,Long
+E9-AE-z32-lr_3e-3-s1,E9,AE,MNIST,32,lr_3e-3,1,30,khao_sat,ke_hoach,Long
+E9-AE-z32-lr_3e-3-s2,E9,AE,MNIST,32,lr_3e-3,2,30,khao_sat,ke_hoach,Long
+E9-DCGAN-z32-lr_1e-4-s0,E9,DCGAN,MNIST,32,lr_1e-4,0,30,khao_sat,ke_hoach,Tân; lr của G và D cùng giảm 2 lần
+E9-DCGAN-z32-lr_1e-4-s1,E9,DCGAN,MNIST,32,lr_1e-4,1,30,khao_sat,ke_hoach,Tân; lr của G và D cùng giảm 2 lần
+E9-DCGAN-z32-lr_1e-4-s2,E9,DCGAN,MNIST,32,lr_1e-4,2,30,khao_sat,ke_hoach,Tân; lr của G và D cùng giảm 2 lần
+E9-DCGAN-z32-lr_4e-4-s0,E9,DCGAN,MNIST,32,lr_4e-4,0,30,khao_sat,ke_hoach,Tân; lr của G và D cùng tăng 2 lần
+E9-DCGAN-z32-lr_4e-4-s1,E9,DCGAN,MNIST,32,lr_4e-4,1,30,khao_sat,ke_hoach,Tân; lr của G và D cùng tăng 2 lần
+E9-DCGAN-z32-lr_4e-4-s2,E9,DCGAN,MNIST,32,lr_4e-4,2,30,khao_sat,ke_hoach,Tân; lr của G và D cùng tăng 2 lần
+E9-DCGAN-z32-b1_0.9-s0,E9,DCGAN,MNIST,32,b1_0.9,0,30,khao_sat,ke_hoach,Tân; beta1 mặc định của Adam
+E9-DCGAN-z32-b1_0.9-s1,E9,DCGAN,MNIST,32,b1_0.9,1,30,khao_sat,ke_hoach,Tân; beta1 mặc định của Adam
+E9-DCGAN-z32-b1_0.9-s2,E9,DCGAN,MNIST,32,b1_0.9,2,30,khao_sat,ke_hoach,Tân; beta1 mặc định của Adam
+E9-DCGAN-z32-b1_0.0-s0,E9,DCGAN,MNIST,32,b1_0.0,0,30,khao_sat,ke_hoach,Tân; beta1 = 0 như nhiều GAN hiện đại
+E9-DCGAN-z32-b1_0.0-s1,E9,DCGAN,MNIST,32,b1_0.0,1,30,khao_sat,ke_hoach,Tân; beta1 = 0 như nhiều GAN hiện đại
+E9-DCGAN-z32-b1_0.0-s2,E9,DCGAN,MNIST,32,b1_0.0,2,30,khao_sat,ke_hoach,Tân; beta1 = 0 như nhiều GAN hiện đại
+E9-DCGAN-z32-lrg_1e-4+lrd_4e-4-s0,E9,DCGAN,MNIST,32,lrg_1e-4+lrd_4e-4,0,30,khao_sat,ke_hoach,Tân; TTUR (Heusel 2017)
+E9-DCGAN-z32-lrg_1e-4+lrd_4e-4-s1,E9,DCGAN,MNIST,32,lrg_1e-4+lrd_4e-4,1,30,khao_sat,ke_hoach,Tân; TTUR (Heusel 2017)
+E9-DCGAN-z32-lrg_1e-4+lrd_4e-4-s2,E9,DCGAN,MNIST,32,lrg_1e-4+lrd_4e-4,2,30,khao_sat,ke_hoach,Tân; TTUR (Heusel 2017)
+E9-DCGAN-z32-bs_64-s0,E9,DCGAN,MNIST,32,bs_64,0,30,khao_sat,ke_hoach,Tân; batch nhỏ hơn
+E9-DCGAN-z32-bs_64-s1,E9,DCGAN,MNIST,32,bs_64,1,30,khao_sat,ke_hoach,Tân; batch nhỏ hơn
+E9-DCGAN-z32-bs_64-s2,E9,DCGAN,MNIST,32,bs_64,2,30,khao_sat,ke_hoach,Tân; batch nhỏ hơn
+E9-DCGAN-z32-bs_256-s0,E9,DCGAN,MNIST,32,bs_256,0,30,khao_sat,ke_hoach,Tân; batch lớn hơn
+E9-DCGAN-z32-bs_256-s1,E9,DCGAN,MNIST,32,bs_256,1,30,khao_sat,ke_hoach,Tân; batch lớn hơn
+E9-DCGAN-z32-bs_256-s2,E9,DCGAN,MNIST,32,bs_256,2,30,khao_sat,ke_hoach,Tân; batch lớn hơn
+E9-DCGAN-z32-opt_rmsprop-s0,E9,DCGAN,MNIST,32,opt_rmsprop,0,30,khao_sat,ke_hoach,Tân; RMSprop cho cả G và D
+E9-DCGAN-z32-opt_rmsprop-s1,E9,DCGAN,MNIST,32,opt_rmsprop,1,30,khao_sat,ke_hoach,Tân; RMSprop cho cả G và D
+E9-DCGAN-z32-opt_rmsprop-s2,E9,DCGAN,MNIST,32,opt_rmsprop,2,30,khao_sat,ke_hoach,Tân; RMSprop cho cả G và D
+E9-DCGAN-z100-z_100-s0,E9,DCGAN,MNIST,100,z_100,0,30,khao_sat,ke_hoach,Tân; chiều ẩn 100 như bài DCGAN
+E9-DCGAN-z100-z_100-s1,E9,DCGAN,MNIST,100,z_100,1,30,khao_sat,ke_hoach,Tân; chiều ẩn 100 như bài DCGAN
+E9-DCGAN-z100-z_100-s2,E9,DCGAN,MNIST,100,z_100,2,30,khao_sat,ke_hoach,Tân; chiều ẩn 100 như bài DCGAN
+E9-VAE-z32-ep_60-s0,E9,VAE,MNIST,32,ep_60,0,60,khao_sat,ke_hoach,Nghĩa; kiểm 30 epoch đã đủ chưa
+E9-VAE-z32-ep_60-s1,E9,VAE,MNIST,32,ep_60,1,60,khao_sat,ke_hoach,Nghĩa; kiểm 30 epoch đã đủ chưa
+E9-VAE-z32-ep_60-s2,E9,VAE,MNIST,32,ep_60,2,60,khao_sat,ke_hoach,Nghĩa; kiểm 30 epoch đã đủ chưa
+E9-AE-z32-ep_60-s0,E9,AE,MNIST,32,ep_60,0,60,khao_sat,ke_hoach,"Nghĩa; AE chưa hội tụ hẳn ở 30 epoch (giảm 4,2% từ epoch 20 đến 30)"
+E9-AE-z32-ep_60-s1,E9,AE,MNIST,32,ep_60,1,60,khao_sat,ke_hoach,"Nghĩa; AE chưa hội tụ hẳn ở 30 epoch (giảm 4,2% từ epoch 20 đến 30)"
+E9-AE-z32-ep_60-s2,E9,AE,MNIST,32,ep_60,2,60,khao_sat,ke_hoach,"Nghĩa; AE chưa hội tụ hẳn ở 30 epoch (giảm 4,2% từ epoch 20 đến 30)"
+E9-VAE-z32-sched_cos-s0,E9,VAE,MNIST,32,sched_cos,0,30,khao_sat,ke_hoach,Nghĩa; lịch cosine
+E9-VAE-z32-sched_cos-s1,E9,VAE,MNIST,32,sched_cos,1,30,khao_sat,ke_hoach,Nghĩa; lịch cosine
+E9-VAE-z32-sched_cos-s2,E9,VAE,MNIST,32,sched_cos,2,30,khao_sat,ke_hoach,Nghĩa; lịch cosine
+E9-DCGAN-z32-ep_60-s0,E9,DCGAN,MNIST,32,ep_60,0,60,khao_sat,ke_hoach,Nghĩa; kiểm 30 epoch đã đủ chưa
+E9-DCGAN-z32-ep_60-s1,E9,DCGAN,MNIST,32,ep_60,1,60,khao_sat,ke_hoach,Nghĩa; kiểm 30 epoch đã đủ chưa
+E9-DCGAN-z32-ep_60-s2,E9,DCGAN,MNIST,32,ep_60,2,60,khao_sat,ke_hoach,Nghĩa; kiểm 30 epoch đã đủ chưa
+E9-DCGAN-z32-sched_cos-s0,E9,DCGAN,MNIST,32,sched_cos,0,30,khao_sat,ke_hoach,Nghĩa; lịch cosine
+E9-DCGAN-z32-sched_cos-s1,E9,DCGAN,MNIST,32,sched_cos,1,30,khao_sat,ke_hoach,Nghĩa; lịch cosine
+E9-DCGAN-z32-sched_cos-s2,E9,DCGAN,MNIST,32,sched_cos,2,30,khao_sat,ke_hoach,Nghĩa; lịch cosine
+E9-AE-z8-heldout_0-s0,E9,AE,MNIST,8,heldout_0,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z8-heldout_1-s0,E9,AE,MNIST,8,heldout_1,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z8-heldout_2-s0,E9,AE,MNIST,8,heldout_2,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z8-heldout_3-s0,E9,AE,MNIST,8,heldout_3,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z8-heldout_4-s0,E9,AE,MNIST,8,heldout_4,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z8-heldout_5-s0,E9,AE,MNIST,8,heldout_5,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z8-heldout_6-s0,E9,AE,MNIST,8,heldout_6,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z8-heldout_7-s0,E9,AE,MNIST,8,heldout_7,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z8-heldout_8-s0,E9,AE,MNIST,8,heldout_8,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z8-heldout_9-s0,E9,AE,MNIST,8,heldout_9,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z128-heldout_0-s0,E9,AE,MNIST,128,heldout_0,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z128-heldout_1-s0,E9,AE,MNIST,128,heldout_1,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z128-heldout_2-s0,E9,AE,MNIST,128,heldout_2,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z128-heldout_3-s0,E9,AE,MNIST,128,heldout_3,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z128-heldout_4-s0,E9,AE,MNIST,128,heldout_4,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z128-heldout_5-s0,E9,AE,MNIST,128,heldout_5,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z128-heldout_6-s0,E9,AE,MNIST,128,heldout_6,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z128-heldout_7-s0,E9,AE,MNIST,128,heldout_7,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z128-heldout_8-s0,E9,AE,MNIST,128,heldout_8,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác
+E9-AE-z128-heldout_9-s0,E9,AE,MNIST,128,heldout_9,0,30,khao_sat,ke_hoach,Tươi; E7 với chiều ẩn khác

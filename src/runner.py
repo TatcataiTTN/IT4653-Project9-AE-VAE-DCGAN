@@ -29,13 +29,13 @@ import traceback
 import numpy as np
 
 from src.data import ARCH_OF
-from src.run_log import LOG_PATH, done_run_ids, log_run
+from src.run_log import LOG_PATH, done_run_ids, log_run, read_log
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PLAN = os.path.join(ROOT, "ke_hoach_lan_chay.csv")
 DEFAULT_RESULTS = os.path.join(ROOT, "results")
-TRAIN_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E7", "E8"}
-EVAL_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E8"}          # E7 có AUROC ngay lúc huấn luyện, không cần bước eval
+TRAIN_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E7", "E8", "E9"}
+EVAL_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E8", "E9"}          # E7 có AUROC ngay lúc huấn luyện, không cần bước eval
 
 
 def say(*a):
@@ -46,6 +46,14 @@ def say(*a):
 def read_plan(path: str) -> list:
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+def diverged_run_ids(path: str) -> set:
+    """run_id có dòng cuối trong nhật ký là `diverged` (loss không hữu hạn): không đo được."""
+    last = {}
+    for r in read_log(path):
+        last[r["run_id"]] = r["status"]
+    return {k for k, s in last.items() if s == "diverged"}
 
 
 def select_rows(plan: list, a) -> list:
@@ -67,6 +75,8 @@ def select_rows(plan: list, a) -> list:
     if a.seeds:
         seeds = {s for s in a.seeds.split(",")}
         rows = [r for r in rows if r["seed"] in seeds]
+    if getattr(a, "nguoi", None):                         # E9: phần việc của từng người, ghi ở đầu cột ghi_chu
+        rows = [r for r in rows if r.get("ghi_chu", "").split(";")[0].strip() == a.nguoi]
     return rows
 
 
@@ -118,38 +128,56 @@ def run_train_row(row: dict, ctx: Context) -> dict:
     out_dir = os.path.join(ctx.results, rid)
     cfg = {"variant": row["variant"], "plan_loai": row["loai"], "kaggle_kernel": ctx.kernel, "results_dir": f"results/{rid}", "arch": arch}
     extra = {}
+    hp = {}
+    if row["experiment"] == "E9":                             # khảo sát siêu tham số: biến thể đổi một thứ so với cấu hình gốc
+        from src.hparams import parse_variant
+        hp = parse_variant(row["variant"])
+        cfg["hparams"] = hp
+        if hp.get("ep", int(row["epochs"])) != int(row["epochs"]) or hp.get("z", z) != z:
+            raise ValueError(f"nhãn ep_/z_ trong biến thể {row['variant']!r} không khớp cột epochs/latent_dim của kế hoạch")
+    heldout = row["experiment"] == "E7" or "heldout" in hp
     if model in ("AE", "VAE", "CVAE"):
         from src.ae_vae.train import train_ae_vae
         train_data = data
-        if row["experiment"] == "E7":                         # bỏ chữ số bị loại khỏi train, val và test-bình-thường
+        if heldout:                                           # bỏ chữ số bị loại khỏi train, val và test-bình-thường
             from src.eval.anomaly import exclude_digit
-            digit = int(row["variant"].split("_")[1])
+            digit = hp["heldout"] if "heldout" in hp else int(row["variant"].split("_")[1])
             train_data = exclude_digit(data, digit)
             cfg["heldout_digit"] = digit
-        res = train_ae_vae(model, z, seed, train_data, epochs=epochs, batch_size=a.batch_size, lr=a.lr or 1e-3, device=ctx.device,
-                           out_dir=out_dir, log=say, arch=arch)
-        if row["experiment"] == "E7" and res["status"] == "ok":
+        bs, lr, beta = hp.get("bs", a.batch_size), hp.get("lr", a.lr or 1e-3), hp.get("beta", 1.0)
+        res = train_ae_vae(model, z, seed, train_data, epochs=epochs, batch_size=bs, lr=lr, beta=beta, device=ctx.device,
+                           out_dir=out_dir, log=say, arch=arch, optimizer=hp.get("opt", "adam"), beta1=hp.get("b1", 0.9),
+                           weight_decay=hp.get("wd", 0.0), sched=hp.get("sched"))
+        if res["history"]:                                    # chỉ số trên tập KIỂM ĐỊNH ở epoch cuối, dùng để chọn siêu tham số
+            last = res["history"][-1]
+            cfg.update(val_mse=last["val_mse"], val_bce=last["val_bce"], val_kl=last["val_kl"],
+                       val_neg_elbo=(last["val_bce"] + last["val_kl"]) if last["val_kl"] is not None else None)
+        if heldout and res["status"] == "ok":
             from src.eval.anomaly import evaluate_anomaly
             an = evaluate_anomaly(os.path.join(out_dir, "model.pt"), data, digit, ctx.device)
             extra["auroc"] = an["auroc"]
             cfg.update({k: v for k, v in an.items() if k != "auroc"})
             say(f"  AUROC(MSE)={an['auroc']:.4f} AUROC(BCE)={an['auroc_bce']:.4f} (chữ số bị loại: {digit}; n bất thường {an['n_anomaly']})")
         m = res["metrics"]
-        cfg.update(beta=1.0, n_params=res["n_params"], epochs_done=res["epochs_done"],
+        cfg.update(beta=beta, optimizer=hp.get("opt", "adam"), n_params=res["n_params"], epochs_done=res["epochs_done"],
                    sec_per_epoch=round(float(np.mean([h["sec"] for h in res["history"]])), 3) if res["history"] else None)
         return dict(experiment=row["experiment"], model=model, dataset=row["dataset"], latent_dim=z, seed=seed, epochs=epochs,
-                    batch_size=a.batch_size, lr=a.lr or 1e-3, config_json=cfg, train_time_s=round(res["train_time_s"], 2),
+                    batch_size=bs, lr=lr, config_json=cfg, train_time_s=round(res["train_time_s"], 2),
                     recon_mse=m["recon_mse"], bce=m["bce"], kl="" if m["kl"] is None else m["kl"], active_units=m["active_units"],
                     status=res["status"], notes="" if res["status"] == "ok" else f"loss không hữu hạn sau {res['epochs_done']} epoch", **extra)
     if model in ("DCGAN", "CGAN"):
         from src.gan.train import train_dcgan
-        variant = row["variant"] or "baseline"
-        res = train_dcgan(variant, z, seed, data, epochs=epochs, batch_size=a.batch_size, lr_g=a.lr or 2e-4,
-                          device=ctx.device, out_dir=out_dir, log=say, arch=arch, conditional=(model == "CGAN"))
+        variant = "baseline" if row["experiment"] == "E9" else (row["variant"] or "baseline")
+        bs = hp.get("bs", a.batch_size)
+        lr_g = hp.get("lrg", hp.get("lr", a.lr or 2e-4))
+        lr_d = hp.get("lrd", hp.get("lr"))                    # None: giữ lr_d của biến thể (2e-4 ở baseline)
+        res = train_dcgan(variant, z, seed, data, epochs=epochs, batch_size=bs, lr_g=lr_g, beta1=hp.get("b1", 0.5),
+                          device=ctx.device, out_dir=out_dir, log=say, arch=arch, conditional=(model == "CGAN"),
+                          optimizer=hp.get("opt", "adam"), lr_d=lr_d, sched=hp.get("sched"))
         cfg.update(res["config"], n_params_g=res["n_params_g"], n_params_d=res["n_params_d"], epochs_done=res["epochs_done"],
                    sec_per_epoch=round(float(np.mean([h["sec"] for h in res["history"]])), 3) if res["history"] else None)
         return dict(experiment=row["experiment"], model=model, dataset=row["dataset"], latent_dim=z, seed=seed, epochs=epochs,
-                    batch_size=a.batch_size, lr=a.lr or 2e-4, config_json=cfg, train_time_s=round(res["train_time_s"], 2),
+                    batch_size=bs, lr=lr_g, config_json=cfg, train_time_s=round(res["train_time_s"], 2),
                     loss_g_last="" if res["loss_g_last"] is None else res["loss_g_last"],
                     loss_d_last="" if res["loss_d_last"] is None else res["loss_d_last"],
                     status=res["status"], notes="" if res["status"] == "ok" else f"loss không hữu hạn sau {res['epochs_done']} epoch")
@@ -213,12 +241,16 @@ def cmd_eval(a) -> int:
     guard_official_log(a)
     rows = select_rows(read_plan(a.plan), a)
     rows = [r for r in rows if r["experiment"] in EVAL_IMPLEMENTED]
+    rows = [r for r in rows if not (r["experiment"] == "E9" and r["variant"].startswith("heldout"))]   # đã có AUROC lúc huấn luyện
     ctx = Context(a)
     done = done_run_ids(a.log)
+    diverged = diverged_run_ids(a.log)
     todo = []
     for r in rows:
         ck = os.path.join(ctx.results, r["run_id"], "model.pt")
-        if not os.path.exists(ck):
+        if r["run_id"] in diverged:
+            say(f"  bỏ qua {r['run_id']}: lượt huấn luyện đã phân kỳ (diverged), không có mô hình để đo")
+        elif not os.path.exists(ck):
             say(f"  bỏ qua {r['run_id']}: chưa có checkpoint ({ck})")
         elif not a.force and f"{r['run_id']}-eval" in done:
             continue
@@ -239,6 +271,12 @@ def cmd_eval(a) -> int:
             say(f"  bộ phân loại {ds}: độ chính xác test {clf_info['test_acc']:.4f}")
             real_clf = real_stats_cached(ds, data.x_test, lambda x: classifier_features(clf, x), os.path.join(ctx.cache, f"real_clf_{ds}.npz"))
         real_inc = real_stats_cached(ds, data.x_test, inception, os.path.join(ctx.cache, f"real_inception_{ds}.npz")) if inception else None
+        real_clf_val = real_inc_val = None
+        if any(t[0]["experiment"] == "E9" and t[0]["dataset"] == ds for t in todo):     # E9 chọn cấu hình theo tập kiểm định
+            if clf is not None:
+                real_clf_val = real_stats_cached(ds, data.x_val, lambda x: classifier_features(clf, x), os.path.join(ctx.cache, f"real_clf_{ds}_val.npz"))
+            if inception:
+                real_inc_val = real_stats_cached(ds, data.x_val, inception, os.path.join(ctx.cache, f"real_inception_{ds}_val.npz"))
         for r, ck in [t for t in todo if t[0]["dataset"] == ds]:
             if ctx.out_of_time():
                 say("Hết ngân sách thời gian; các lượt còn lại chưa đánh giá.")
@@ -246,7 +284,9 @@ def cmd_eval(a) -> int:
             say(f"=== eval {r['run_id']}")
             try:
                 t = time.time()
-                ev = evaluate_checkpoint(ck, clf, ctx.device, real_clf, inception, real_inc)
+                e9 = r["experiment"] == "E9"
+                ev = evaluate_checkpoint(ck, clf, ctx.device, real_clf, inception, real_inc,
+                                         real_clf_val=real_clf_val if e9 else None, real_inc_val=real_inc_val if e9 else None)
                 is_e3 = (r["experiment"] == "E1" and r["latent_dim"] == "32") or (r["experiment"] == "E4" and r["variant"] == "baseline")
                 log_run(path=a.log, run_id=f"{r['run_id']}-eval", experiment="E3" if is_e3 else r["experiment"], model=r["model"],
                         dataset=ds, latent_dim=int(r["latent_dim"]), seed=int(r["seed"]), fid=ev.get("fid", ""), fid_clf=ev.get("fid_clf", ""),
@@ -257,6 +297,7 @@ def cmd_eval(a) -> int:
                                      "mean_conf": round(ev["mean_conf"], 4) if "mean_conf" in ev else None,
                                      "cond_acc": ev.get("cond_acc"), "classifier_test_acc": clf_info["test_acc"],
                                      "fid_extractor": "torchvision-inception_v3 (không phải bản TF của FID gốc)" if inception else None,
+                                     "fid_val": ev.get("fid_val"), "fid_clf_val": ev.get("fid_clf_val"),
                                      "kaggle_kernel": ctx.kernel})
                 msg = f"   FID={ev.get('fid', float('nan')):.2f}"
                 if "fid_clf" in ev:
@@ -314,6 +355,47 @@ def cmd_e2(a) -> int:
     return 0
 
 
+def cmd_fidn(a) -> int:
+    """E9 (thước đo): FID và FD-MNIST của cùng một checkpoint khi đổi số ảnh sinh n. FID thiên lệch theo n (Chong và Forsyth
+    2020), nên mọi bảng chính dùng cùng n = 10 000; lệnh này đo độ lệch đó trên chính mô hình của nhóm. Mỗi (checkpoint, n)
+    ghi một dòng `<run_id>-fidn<n>`, thí nghiệm E9. Cần checkpoint trong results/ (chạy `train` trước)."""
+    from src.eval.fid import classifier_features
+    from src.eval.metrics import evaluate_checkpoint, real_stats_cached
+    guard_official_log(a)
+    if not a.ids:
+        raise SystemExit("fidn cần --ids <run_id,...> của các checkpoint")
+    sizes = [int(x) for x in (a.sizes or "1000,2000,5000,10000,20000").split(",")]
+    rows = select_rows(read_plan(a.plan), a)
+    ctx = Context(a)
+    done = done_run_ids(a.log)
+    inception = _inception(ctx)
+    for ds in sorted({r["dataset"] for r in rows}):
+        if ds == "CelebA64":
+            raise SystemExit("fidn chỉ dùng cho MNIST và Fashion-MNIST")
+        data = ctx.data(ds)
+        clf, clf_info = ctx.classifier(ds)
+        real_clf = real_stats_cached(ds, data.x_test, lambda x: classifier_features(clf, x), os.path.join(ctx.cache, f"real_clf_{ds}.npz"))
+        real_inc = real_stats_cached(ds, data.x_test, inception, os.path.join(ctx.cache, f"real_inception_{ds}.npz")) if inception else None
+        diverged = diverged_run_ids(a.log)
+        for r in [r for r in rows if r["dataset"] == ds]:
+            ck = os.path.join(ctx.results, r["run_id"], "model.pt")
+            if r["run_id"] in diverged or not os.path.exists(ck):
+                say(f"  bỏ qua {r['run_id']}: lượt đã phân kỳ hoặc chưa có checkpoint ({ck})")
+                continue
+            for n in sizes:
+                rid = f"{r['run_id']}-fidn{n}"
+                if rid in done and not a.force:
+                    continue
+                t = time.time()
+                ev = evaluate_checkpoint(ck, clf, ctx.device, real_clf, inception, real_inc, n=n)
+                log_run(path=a.log, run_id=rid, experiment="E9", model=r["model"], dataset=ds, latent_dim=int(r["latent_dim"]),
+                        seed=int(r["seed"]), fid=ev.get("fid", ""), fid_clf=ev.get("fid_clf", ""), train_time_s=round(time.time() - t, 2),
+                        status="ok", config_json={"source_run": r["run_id"], "variant": f"n_{n}", "n_samples": n,
+                                                  "classifier_test_acc": clf_info["test_acc"], "kaggle_kernel": ctx.kernel})
+                say(f"  {rid}: FID={ev.get('fid', float('nan')):.2f}  FD-clf={ev['fid_clf']:.3f}")
+    return 0
+
+
 def cmd_list(a) -> int:
     plan = read_plan(a.plan)
     rows = select_rows(plan, a)
@@ -330,7 +412,8 @@ def build_parser():
     p = argparse.ArgumentParser(prog="python -m src.runner", description=__doc__.split("\n\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     for name, fn, help_ in (("train", cmd_train, "huấn luyện các lượt trong kế hoạch"), ("eval", cmd_eval, "đánh giá checkpoint (FID, FD-MNIST, histogram)"),
-                            ("e2", cmd_e2, "hình E2 từ checkpoint E1"), ("list", cmd_list, "liệt kê kế hoạch và lượt đã xong")):
+                            ("e2", cmd_e2, "hình E2 từ checkpoint E1"), ("list", cmd_list, "liệt kê kế hoạch và lượt đã xong"),
+                            ("fidn", cmd_fidn, "E9: FID của một checkpoint theo số ảnh sinh n")):
         s = sub.add_parser(name, help=help_)
         s.set_defaults(fn=fn)
         s.add_argument("--plan", default=DEFAULT_PLAN)
@@ -355,6 +438,8 @@ def build_parser():
         s.add_argument("--kernel", help="tên kernel Kaggle (ghi vào config_json làm bằng chứng ai chạy)")
         s.add_argument("--inception-weights", dest="inception_weights")
         s.add_argument("--no-fid", dest="no_fid", action="store_true", help="bỏ FID (chỉ tính FD-MNIST), dùng khi chưa có trọng số Inception")
+        s.add_argument("--nguoi", help="(E9) chỉ chạy phần của một người: Long, Tân, Nghĩa hoặc Tươi")
+        s.add_argument("--sizes", help="(fidn) các số ảnh sinh, ví dụ 1000,2000,5000,10000,20000")
         s.add_argument("--no-log", dest="no_log", action="store_true", help="(e2) không ghi dòng nhật ký, chỉ vẽ hình")
     return p
 

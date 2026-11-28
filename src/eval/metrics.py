@@ -53,16 +53,24 @@ def real_stats_cached(name: str, x_real: torch.Tensor, extractor, cache_path: st
 
 
 def evaluate_checkpoint(ckpt_path: str, clf, device, real_clf_stats, inception=None, real_inc_stats=None,
-                        n: int = N_EVAL) -> dict:
+                        n: int = N_EVAL, real_clf_val=None, real_inc_val=None) -> dict:
     """Sinh `n` ảnh từ checkpoint rồi tính: (nếu có bộ phân loại) FD-MNIST và thống kê nhãn, (nếu có Inception) FID.
-    Mô hình có điều kiện (CVAE, CGAN) sinh nhãn cân bằng và được đo thêm `cond_acc`. CelebA không có bộ phân loại: chỉ có FID."""
+    Mô hình có điều kiện (CVAE, CGAN) sinh nhãn cân bằng và được đo thêm `cond_acc`. CelebA không có bộ phân loại: chỉ có FID.
+    `real_clf_val`, `real_inc_val` (E9): thống kê ảnh của tập KIỂM ĐỊNH; nếu có thì đo thêm `fid_clf_val`, `fid_val` trên cùng ảnh sinh,
+    để chọn siêu tham số theo tập kiểm định thay vì tập test."""
     kind, model, ck = load_checkpoint(ckpt_path, device)
     labels = balanced_labels(n, device) if kind in CONDITIONAL else None
     imgs = generate(kind, model, ck, n, make_generator(EVAL_SEED, device), device, labels=labels)
     out = {"kind": kind, "z_dim": ck["z_dim"], "n": n}
     if clf is not None:
-        out["fid_clf"] = fd_to_real(classifier_features(clf, imgs), real_clf_stats)
+        f = classifier_features(clf, imgs)
+        out["fid_clf"] = fd_to_real(f, real_clf_stats)
+        if real_clf_val is not None:
+            out["fid_clf_val"] = fd_to_real(f, real_clf_val)
         out.update(label_stats(clf, imgs, labels=labels))
     if inception is not None:
-        out["fid"] = fd_to_real(inception(imgs), real_inc_stats)
+        f = inception(imgs)
+        out["fid"] = fd_to_real(f, real_inc_stats)
+        if real_inc_val is not None:
+            out["fid_val"] = fd_to_real(f, real_inc_val)
     return out

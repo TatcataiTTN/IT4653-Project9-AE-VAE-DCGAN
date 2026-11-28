@@ -9,7 +9,7 @@ Bốn người chạy trên bốn tài khoản Kaggle nên có bốn file nhật
 Quy tắc (nhật ký chỉ được THÊM dòng, không sửa, không xóa; nếu một run_id có nhiều dòng thì dòng cuối là kết quả mới nhất):
   1. Dòng nhật ký đã có được giữ nguyên, đứng trước; dòng mới nối vào sau.
   2. Dòng giống hệt dòng đã có (mọi cột) bị bỏ, nên chạy lại lệnh gộp hai lần cho cùng kết quả.
-  3. run_id phải nằm trong kế hoạch: `<id>` (huấn luyện), `<id>-eval` (đo), hoặc `E2-interp-<AE|VAE>-z32-s<seed>`.
+  3. run_id phải nằm trong kế hoạch: `<id>` (huấn luyện), `<id>-eval` (đo), `<id>-fidn<n>` (FID theo số ảnh, E9), hoặc `E2-interp-<AE|VAE>-z32-s<seed>`.
      Dòng huấn luyện có `epochs` khác kế hoạch (ví dụ chạy thử 1 epoch) bị TỪ CHỐI: nhật ký chính thức chỉ chứa cấu hình đúng kế hoạch.
   4. Cùng run_id đã có kết quả (ok hoặc diverged) mà dòng mới có số liệu GIỐNG (sai số tương đối <= --rtol, mặc định 1e-9) là
      "chạy lại xác nhận" (người review chạy lại trên tài khoản của mình): dòng được thêm làm bằng chứng. Nếu số liệu KHÁC thì
@@ -36,6 +36,7 @@ VALID_STATUSES = ("ok", "diverged", "error")
 METRIC_COLUMNS = ["recon_mse", "bce", "kl", "active_units", "auroc", "fid", "fid_clf", "loss_g_last", "loss_d_last", "status"]
 VOLATILE_CONFIG_KEYS = {"kaggle_kernel", "kaggle_version", "sec_per_epoch", "results_dir", "train_time_s"}
 E2_ID = re.compile(r"^E2-interp-(AE|VAE)-z32-s\d+$")
+FIDN_ID = re.compile(r"^(.+)-fidn\d+$")
 
 
 def read_csv_strict(path: str, allow_old_header: bool = False) -> list:
@@ -119,6 +120,9 @@ def check_row(row: dict, plan: dict, allow_unknown: bool = False):
             return f"epochs={row['epochs']} khác kế hoạch ({plan[rid]['epochs']}): lượt chạy thử không được vào nhật ký chính thức"
         return None
     if rid.endswith("-eval") and rid[:-5] in plan:
+        return None
+    m = FIDN_ID.match(rid)
+    if m and m.group(1) in plan:                     # E9: FID theo số ảnh sinh (lệnh `runner fidn`)
         return None
     if E2_ID.match(rid):
         return None

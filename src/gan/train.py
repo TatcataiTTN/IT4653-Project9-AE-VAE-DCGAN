@@ -29,6 +29,7 @@ import torch.nn.functional as F
 
 from src.data import iterate_batches, make_generator
 from src.gan.models import Discriminator, Generator, init_weights
+from src.hparams import make_optimizer, set_epoch_lr
 from src.run_log import set_seed
 from src.sampling import save_checkpoint
 from src.viz import save_grid
@@ -54,9 +55,13 @@ def variant_config(variant: str) -> dict:
 
 def train_dcgan(variant: str, z_dim: int, seed: int, data, epochs: int = 30, batch_size: int = 128, lr_g: float = 2e-4,
                 beta1: float = 0.5, device=None, out_dir: str = None, snapshot_epochs=SNAPSHOT_EPOCHS, log=print,
-                arch: str = "mnist", conditional: bool = False) -> dict:
-    """Huấn luyện một DCGAN/CGAN. Nếu có `out_dir`: lưu model.pt (Generator), losses.csv, history.json, lưới ảnh theo epoch."""
+                arch: str = "mnist", conditional: bool = False, optimizer: str = "adam", lr_d: float = None, sched: str = None) -> dict:
+    """Huấn luyện một DCGAN/CGAN. Nếu có `out_dir`: lưu model.pt (Generator), losses.csv, history.json, lưới ảnh theo epoch.
+    `optimizer`, `lr_d`, `sched` (E9): ghi đè cấu hình của biến thể; mặc định cho đúng Adam như E4, xem src/hparams.py."""
     cfg = variant_config(variant)
+    if lr_d is not None:
+        cfg["lr_d"] = lr_d
+    cfg.update(optimizer=optimizer, lr_g=lr_g, beta1=beta1, sched=sched)
     device = device or data.x_train.device
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)           # lưới ảnh theo epoch được ghi ngay trong lúc huấn luyện
@@ -65,8 +70,8 @@ def train_dcgan(variant: str, z_dim: int, seed: int, data, epochs: int = 30, bat
     G, D = Generator(z_dim, cfg["use_bn"], arch, n_cls).to(device), Discriminator(cfg["use_bn"], arch, n_cls).to(device)
     G.apply(init_weights)
     D.apply(init_weights)
-    opt_g = torch.optim.Adam(G.parameters(), lr_g, betas=(beta1, 0.999))
-    opt_d = torch.optim.Adam(D.parameters(), cfg["lr_d"], betas=(beta1, 0.999))
+    opt_g = make_optimizer(G.parameters(), optimizer, lr_g, beta1)
+    opt_d = make_optimizer(D.parameters(), optimizer, cfg["lr_d"], beta1)
     bce = F.binary_cross_entropy_with_logits
     gen = make_generator(seed, device)
     n_grid = 100 if conditional else 64                              # CGAN: lưới 10x10, mỗi hàng một lớp
@@ -77,6 +82,9 @@ def train_dcgan(variant: str, z_dim: int, seed: int, data, epochs: int = 30, bat
     for epoch in range(1, epochs + 1):
         G.train()
         D.train()
+        if sched:
+            set_epoch_lr(opt_g, lr_g, epoch, epochs, sched)
+            set_epoch_lr(opt_d, cfg["lr_d"], epoch, epochs, sched)
         t_ep = time.time()
         ep_d, ep_g = [], []
         for idx in iterate_batches(len(x_all), batch_size, gen, device):
