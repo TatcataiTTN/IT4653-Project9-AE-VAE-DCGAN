@@ -16,10 +16,10 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 **Việc cần làm**
 | Việc | Người | Hạn |
 |---|---|---|
-| Đọc phần của mình trong báo cáo và slide, báo chỗ sai | Long, Tân, Tươi | trước buổi bảo vệ |
+| Đọc phần của mình trong báo cáo và slide, báo chỗ sai | Anh Long, anh Tân, chị Tươi | trước buổi bảo vệ |
 | Tập bảo vệ chéo theo `docs/cau-hoi-bao-ve.md` | cả nhóm | trước buổi bảo vệ |
 | Điền tỉ lệ đóng góp (Phụ lục B của báo cáo) | cả nhóm | trước khi nộp |
-| Chuyển kho mã sang công khai hoặc mời giảng viên; thử clone khi chưa đăng nhập | Nghĩa | trước khi nộp |
+| Chuyển kho mã sang công khai hoặc mời giảng viên; thử clone khi chưa đăng nhập | Em Nghĩa | trước khi nộp |
 
 ---
 
@@ -33,7 +33,7 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 **Việc cần làm**
 | Việc | Người | Hạn |
 |---|---|---|
-| Đọc bảng của phần mình, kiểm tra số trong báo cáo và slide khớp nhật ký | Long (AE, VAE), Tân (GAN), Tươi (FID) | Ngày 5 |
+| Đọc bảng của phần mình, kiểm tra số trong báo cáo và slide khớp nhật ký | Anh Long (AE, VAE), anh Tân (GAN), chị Tươi (FID) | Ngày 5 |
 
 ---
 
@@ -43,7 +43,7 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 
 **Đã kiểm chứng**
 - 12 trên 12 lượt E4 (bốn biến thể GAN, mỗi biến thể ba seed) chạy xong trên Kaggle, GPU T4, ở hai kernel (`nghiatruongtuan/btl-e4-a`, `trngtunngha/btl-e4-b`); 12 lượt huấn luyện và 12 lần đo FID đều `ok`, không lượt nào `diverged`. Nhật ký của hai kernel gộp bằng `tools/merge_logs.py` (24 dòng, không lệch, không từ chối) vào `nhat_ky_thi_nghiem.csv`; kết quả từng lượt (lưới ảnh, đường loss, history) ở `results/`.
-- Các lượt này chạy bằng tài khoản Kaggle của Nghĩa; tài khoản thật ghi ở `config_json.kaggle_kernel` của từng dòng.
+- Các lượt này chạy bằng tài khoản Kaggle của em Nghĩa; tài khoản thật ghi ở `config_json.kaggle_kernel` của từng dòng.
 
 **Điều chưa làm hoặc chưa biết**
 - E1 và phần mở rộng (E5 đến E8) đang chạy; chưa có trong nhật ký lúc ghi.
@@ -63,7 +63,7 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 **Đã kiểm chứng**
 - Thêm `tools/merge_logs.py` (gộp nhật ký của nhiều người vào `nhat_ky_thi_nghiem.csv`) và `tests/test_merge_logs.py`. Toàn bộ bộ kiểm thử: **52 qua** (40 cũ và 12 mới), CPU, dữ liệu giả, 146 giây.
 - Thử trên 7 file nhật ký kiểm chứng thật (E1 đến E8, 51 dòng; ghi vào file tạm, **không** vào nhật ký chính thức, vẫn chỉ có dòng tiêu đề). 7 lượt chạy lại ở tài khoản khác đều được xác nhận trùng số (sai số tương đối 1e-9), kể cả 3 lượt chạy bằng mã mới sau khi sửa mô hình. Công cụ ban đầu báo lệch nhầm vì mã mới ghi thêm khóa `arch` trong `config_json`; đã sửa quy tắc (khóa chỉ có ở một bên chỉ ghi chú).
-- Trạng thái lời mời GitHub lúc ghi: đã vào repo: `kirazero17` (Long), `tuoinguyen261230m` (Tươi); còn chờ chấp nhận: `daoduytan280501` (Tân).
+- Trạng thái lời mời GitHub lúc ghi: đã vào repo: `kirazero17` (anh Long), `tuoinguyen261230m` (chị Tươi); còn chờ chấp nhận: `daoduytan280501` (anh Tân).
 
 **Điều chưa làm hoặc chưa biết**
 - Công cụ mới thử trên log kiểm chứng của một người; chưa thử với log thật của từng bạn.
@@ -72,8 +72,8 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 **Việc cần làm**
 | Việc | Người | Hạn |
 |---|---|---|
-| Mỗi người sau khi chạy: tải `nhat_ky_thi_nghiem.csv` của kernel, đặt vào `logs/<ten>.csv`, mở PR | Long, Tân, Tươi, Nghĩa | Ngày 2 đến 4 |
-| Chạy `python -m tools.merge_logs logs/*.csv` (xem trước), xử lý mọi dòng "LỆCH" hoặc "TỪ CHỐI", rồi `--write` | Nghĩa | Ngày 4 |
+| Mỗi người sau khi chạy: tải `nhat_ky_thi_nghiem.csv` của kernel, đặt vào `logs/<ten>.csv`, mở PR | Anh Long, anh Tân, chị Tươi, em Nghĩa | Ngày 2 đến 4 |
+| Chạy `python -m tools.merge_logs logs/*.csv` (xem trước), xử lý mọi dòng "LỆCH" hoặc "TỪ CHỐI", rồi `--write` | Em Nghĩa | Ngày 4 |
 
 ---
 
@@ -82,20 +82,20 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 **Ai tham gia:** Trương Tuấn Nghĩa (làm cùng trợ lý AI Claude Code). Ba thành viên còn lại gửi tên GitHub trong chat nhóm sáng 25/11; chưa họp.
 
 **Đã kiểm chứng**
-- Nghĩa tạo repo rỗng (private) `TatcataiTTN/IT4653-Project9-AE-VAE-DCGAN`. Commit đầu `ccf568b` gồm 38 file (khung repo, mã E1 đến E8, 40 kiểm thử, tài liệu), `git push` thành công, nhánh `main` khớp `origin/main`.
+- Em Nghĩa tạo repo rỗng (private) `TatcataiTTN/IT4653-Project9-AE-VAE-DCGAN`. Commit đầu `ccf568b` gồm 38 file (khung repo, mã E1 đến E8, 40 kiểm thử, tài liệu), `git push` thành công, nhánh `main` khớp `origin/main`.
 - Trước khi đẩy đã quét: không có khóa API, không có ảnh, không có checkpoint hay dữ liệu CelebA trong file được commit.
 - Đã gửi lời mời Collaborator quyền ghi cho `tuoinguyen261230m`, `daoduytan280501`, `kirazero17`; cả ba tài khoản tồn tại. Danh sách lời mời đang chờ liệt kê đủ ba người: **chưa ai chấp nhận**.
 - Commit đầu dùng email dạng noreply của GitHub (không dùng email cá nhân).
 
 **Quyết định chờ nhóm duyệt**
-- Cách gán vai A, B, C, D (đề xuất theo thứ tự MSSV, chưa theo năng lực) và việc Nghĩa kiêm trưởng nhóm.
+- Cách gán vai A, B, C, D (đề xuất theo thứ tự MSSV, chưa theo năng lực) và việc em Nghĩa kiêm trưởng nhóm.
 
 **Việc cần làm**
 | Việc | Người | Hạn |
 |---|---|---|
-| Chấp nhận lời mời GitHub (email hoặc trang GitHub), `git clone`, đặt `git config user.name` và `user.email` đúng tài khoản của mình, chạy `pytest tests -q` | Long, Tân, Tươi | Ngày 0 |
-| Gửi tên người dùng Kaggle cho Nghĩa | Long, Tân, Tươi | Ngày 1 |
-| Xác nhận từng người đã chấp nhận lời mời và push được một nhánh thử | Nghĩa | Ngày 1 |
+| Chấp nhận lời mời GitHub (email hoặc trang GitHub), `git clone`, đặt `git config user.name` và `user.email` đúng tài khoản của mình, chạy `pytest tests -q` | Anh Long, anh Tân, chị Tươi | Ngày 0 |
+| Gửi tên người dùng Kaggle cho em Nghĩa | Anh Long, anh Tân, chị Tươi | Ngày 1 |
+| Xác nhận từng người đã chấp nhận lời mời và push được một nhánh thử | Em Nghĩa | Ngày 1 |
 
 ---
 

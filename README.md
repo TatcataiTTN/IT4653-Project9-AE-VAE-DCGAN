@@ -2,15 +2,15 @@
 
 Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội. Môn Học sâu.
 
-**Trạng thái (25/11/2026): mã AE, VAE, DCGAN, CVAE, CGAN, đánh giá (FID, FD-MNIST, mode collapse, AUROC bất thường) và bộ chạy cho các thí nghiệm E1 đến E8 đã xong, có 60 kiểm thử. Các lượt chạy chính thức đang được ghi vào `nhat_ky_thi_nghiem.csv` (phần bắt buộc đủ 36/36 lượt: khảo sát chiều ẩn 24/24, bốn biến thể GAN 12/12, kèm đo FID và nội suy; phần mở rộng 23/23 lượt. Bảng tổng hợp ở `results/tong_hop/tong_hop.md`). Chạy chính thức dùng tài khoản Kaggle của Nghĩa, ghi ở `config_json.kaggle_kernel` của từng dòng.** README phải luôn khớp với mã thật (mã không chạy lại được theo README bị trừ 15 điểm).
+**Trạng thái (25/11/2026): mã AE, VAE, DCGAN, CVAE, CGAN, đánh giá (FID, FD-MNIST, mode collapse, AUROC bất thường) và bộ chạy cho các thí nghiệm E1 đến E8 đã xong, có 60 kiểm thử. Các lượt chạy chính thức đang được ghi vào `nhat_ky_thi_nghiem.csv` (phần bắt buộc đủ 36/36 lượt: khảo sát chiều ẩn 24/24, bốn biến thể GAN 12/12, kèm đo FID và nội suy; phần mở rộng 23/23 lượt. Bảng tổng hợp ở `results/tong_hop/tong_hop.md`). Chạy chính thức dùng tài khoản Kaggle của em Nghĩa, ghi ở `config_json.kaggle_kernel` của từng dòng.** README phải luôn khớp với mã thật (mã không chạy lại được theo README bị trừ 15 điểm).
 
 ## Nhóm và phân công
 | Họ tên | MSSV | GitHub | Phụ trách | Đọc kỹ mã ở | Kiểm tra chéo bài của |
 |---|---|---|---|---|---|
-| Trần Hoàng Long | 20251057M | `kirazero17` | Autoencoder và VAE: huấn luyện, so sánh các chiều ẩn, nội suy giữa hai chữ số | `src/ae_vae/` | Tươi |
-| Đào Duy Tân | 20251334M | `daoduytan280501` | DCGAN: huấn luyện, thử 4 cách chỉnh, phân tích mode collapse | `src/gan/` | Long |
-| Trương Tuấn Nghĩa | 20251196M | `TatcataiTTN` | Repo, bộ chạy, nhật ký thí nghiệm, bảng và hình; thí nghiệm trên Fashion-MNIST; biên tập báo cáo và slide | `src/runner.py`, `src/data.py`, `tools/` | Tân |
-| Nguyễn Thu Tươi | 20261230M | `tuoinguyen261230m` | Đo chất lượng ảnh sinh (FID, bộ phân loại); phần mở rộng (CelebA, phát hiện bất thường, sinh theo nhãn) | `src/eval/` | Nghĩa |
+| Trần Hoàng Long | 20251057M | `kirazero17` | Autoencoder và VAE: huấn luyện, so sánh các chiều ẩn, nội suy giữa hai chữ số | `src/ae_vae/` | Chị Tươi |
+| Đào Duy Tân | 20251334M | `daoduytan280501` | DCGAN: huấn luyện, thử 4 cách chỉnh, phân tích mode collapse | `src/gan/` | Anh Long |
+| Trương Tuấn Nghĩa | 20251196M | `TatcataiTTN` | Repo, bộ chạy, nhật ký thí nghiệm, bảng và hình; thí nghiệm trên Fashion-MNIST; biên tập báo cáo và slide | `src/runner.py`, `src/data.py`, `tools/` | Anh Tân |
+| Nguyễn Thu Tươi | 20261230M | `tuoinguyen261230m` | Đo chất lượng ảnh sinh (FID, bộ phân loại); phần mở rộng (CelebA, phát hiện bất thường, sinh theo nhãn) | `src/eval/` | Em Nghĩa |
 
 Khảo sát siêu tham số (thí nghiệm E9, 104 lượt, mỗi người chạy phần của mình bằng `--nguoi <Tên>`): xem `docs/sieu-tham-so.md`.
 
@@ -78,7 +78,7 @@ python -m src.runner e2                           # bản đồ ẩn 2D + nội 
 - Chạy trên Kaggle: `python3 tools/make_kaggle_kernel.py --help`. Kernel tắt internet nên FID cần dataset chứa `inception_v3_google-0cc3c7bd.pth` (torchvision).
 - Chỉ số tương tự FID: **FID** (Inception-v3 của torchvision, không phải bản TensorFlow của FID gốc, chỉ so sánh tương đối trong bài này) và **FD-MNIST** (cùng công thức, đặc trưng của bộ phân loại tự huấn luyện trên chính tập dữ liệu đó; chỉ số riêng của nhóm, ghi ở cột `fid_clf`). Mô hình có điều kiện (E8) có thêm `cond_acc` trong `config_json`.
 
-**Gộp nhật ký của nhiều người** (mỗi người chạy trên tài khoản Kaggle của mình nên có file riêng): đặt file tải về vào `logs/<ten>.csv`, rồi Nghĩa chạy
+**Gộp nhật ký của nhiều người** (mỗi người chạy trên tài khoản Kaggle của mình nên có file riêng): đặt file tải về vào `logs/<ten>.csv`, rồi em Nghĩa chạy
 ```bash
 python -m tools.merge_logs logs/long.csv logs/tan.csv logs/tuoi.csv          # xem trước, không ghi
 python -m tools.merge_logs logs/long.csv logs/tan.csv logs/tuoi.csv --write  # ghi vào nhat_ky_thi_nghiem.csv

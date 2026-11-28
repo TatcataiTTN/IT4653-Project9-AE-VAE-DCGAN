@@ -9,7 +9,7 @@
 | **Đào Duy Tân** | Lý thuyết GAN, BatchNorm, thuật toán, đường loss, phân bố nhãn, lưới ảnh | 8 đến 10, 13, 20 đến 22 | khoảng 6 phút |
 | **Nguyễn Thu Tươi** | FID, các thước đo, so sánh ba họ, phần mở rộng | 11, 14, 19, 23 đến 25 | khoảng 6 phút |
 
-Thứ tự nói: Nghĩa [1 đến 4], Long [5 đến 7], Tân [8 đến 10], Tươi [11], Long [12], Tân [13], Tươi [14], Nghĩa [15], Long [16 đến 18], Tươi [19], Tân [20 đến 22], Tươi [23 đến 25], Nghĩa [26 đến 31, 36].
+Thứ tự nói: Em Nghĩa [1 đến 4], anh Long [5 đến 7], anh Tân [8 đến 10], chị Tươi [11], anh Long [12], anh Tân [13], chị Tươi [14], em Nghĩa [15], anh Long [16 đến 18], chị Tươi [19], anh Tân [20 đến 22], chị Tươi [23 đến 25], em Nghĩa [26 đến 31, 36].
 
 ---
 
@@ -21,7 +21,7 @@ Thứ tự nói: Nghĩa [1 đến 4], Long [5 đến 7], Tân [8 đến 10], Tư
 
 **[3]** Nhóm chọn MNIST vì nó cho phép giữ cố định mọi thứ trừ hàm mục tiêu: cùng một decoder, cùng cách chia tập, cùng 30 epoch, cùng ba seed, cùng 10 000 ảnh khi đo. Một lượt AE hoặc VAE chỉ mất khoảng 99 giây, một lượt GAN khoảng 224 giây trên GPU T4, nên nhóm chạy đủ ba seed cho mọi cấu hình.
 
-**[4]** Trước khi chạy, nhóm đặt năm mục tiêu đo được, M1 đến M5. Mỗi mục so trung bình ba seed, và đạt hay không do mã tính từ nhật ký. Em xin mời bạn Long trình bày phần lý thuyết autoencoder và VAE.
+**[4]** Trước khi chạy, nhóm đặt năm mục tiêu đo được, M1 đến M5. Mỗi mục so trung bình ba seed, và đạt hay không do mã tính từ nhật ký. Em xin mời anh Long trình bày phần lý thuyết autoencoder và VAE.
 
 ---
 
@@ -31,7 +31,7 @@ Thứ tự nói: Nghĩa [1 đến 4], Long [5 đến 7], Tân [8 đến 10], Tư
 
 **[6]** VAE nhìn bài toán theo xác suất. Log-likelihood của ảnh bằng ELBO cộng KL giữa posterior xấp xỉ và posterior thật; KL này luôn không âm nên ELBO là cận dưới. Khi cả hai phân phối là Gaussian, KL có dạng đóng như dòng cuối. Hàm mất mát là BCE cộng KL. Cái giá là KL giới hạn lượng thông tin mã giữ về ảnh.
 
-**[7]** Lấy mẫu trực tiếp z là một nút ngẫu nhiên, gradient không đi qua được. Viết z bằng μ cộng σ nhân ε thì z thành hàm tất định của μ và σ, nên gradient chạy về encoder. Trong mã, một kiểm thử xác nhận gradient tới μ và log σ bình phương khác 0. Em xin mời bạn Tân.
+**[7]** Lấy mẫu trực tiếp z là một nút ngẫu nhiên, gradient không đi qua được. Viết z bằng μ cộng σ nhân ε thì z thành hàm tất định của μ và σ, nên gradient chạy về encoder. Trong mã, một kiểm thử xác nhận gradient tới μ và log σ bình phương khác 0. Em xin mời anh Tân.
 
 ---
 
@@ -41,37 +41,37 @@ Thứ tự nói: Nghĩa [1 đến 4], Long [5 đến 7], Tân [8 đến 10], Tư
 
 **[9]** Trong thực tế, khi D thắng thế, D của G(z) gần 0 và gradient của hàm gốc gần như tắt. Arjovsky và Bottou chỉ ra điều này xảy ra khi hai phân phối gần như rời nhau. Vì vậy nhóm dùng loss không bão hòa: G cực tiểu âm log D của G(z), trong mã là BCE với nhãn 1.
 
-**[10]** Công thức DCGAN dùng BatchNorm để chuẩn hóa kích hoạt theo batch, và LeakyReLU 0,2 ở D để gradient không chết ở vùng âm. Nhóm dùng Adam tốc độ 2 nhân 10 mũ trừ 4, β1 bằng 0,5. Biến thể bỏ BatchNorm trong thí nghiệm kiểm trực tiếp vai trò này. Em xin mời bạn Tươi.
+**[10]** Công thức DCGAN dùng BatchNorm để chuẩn hóa kích hoạt theo batch, và LeakyReLU 0,2 ở D để gradient không chết ở vùng âm. Nhóm dùng Adam tốc độ 2 nhân 10 mũ trừ 4, β1 bằng 0,5. Biến thể bỏ BatchNorm trong thí nghiệm kiểm trực tiếp vai trò này. Em xin mời chị Tươi.
 
 ---
 
 ## Phần 4. Nguyễn Thu Tươi: cách đo
 
-**[11]** Để so ảnh sinh với ảnh thật, nhóm dùng khoảng cách Fréchet: khớp mỗi tập ảnh bằng một Gaussian trên đặc trưng rồi so hai Gaussian. FID dùng đặc trưng Inception-v3. FID có hai hạn chế đã biết: thiên lệch theo số mẫu, và có thể bám theo lớp ImageNet. Vì vậy nhóm dùng cùng 10 000 ảnh cho mọi mô hình và đo thêm FD-MNIST. Em xin mời bạn Long.
+**[11]** Để so ảnh sinh với ảnh thật, nhóm dùng khoảng cách Fréchet: khớp mỗi tập ảnh bằng một Gaussian trên đặc trưng rồi so hai Gaussian. FID dùng đặc trưng Inception-v3. FID có hai hạn chế đã biết: thiên lệch theo số mẫu, và có thể bám theo lớp ImageNet. Vì vậy nhóm dùng cùng 10 000 ảnh cho mọi mô hình và đo thêm FD-MNIST. Em xin mời anh Long.
 
 ---
 
 ## Phần 5. Trần Hoàng Long: kiến trúc
 
-**[12]** Ba mô hình dùng chung một decoder: một lớp tuyến tính, rồi hai lớp tích chập chuyển vị bước 2 đưa bản đồ 7 nhân 7 lên 14 rồi 28. Dòng công thức cho thấy cách tính kích thước. Ở z bằng 32, AE có khoảng 473 nghìn tham số, VAE 574 nghìn vì thêm một đầu cho log σ bình phương. Em xin mời bạn Tân.
+**[12]** Ba mô hình dùng chung một decoder: một lớp tuyến tính, rồi hai lớp tích chập chuyển vị bước 2 đưa bản đồ 7 nhân 7 lên 14 rồi 28. Dòng công thức cho thấy cách tính kích thước. Ở z bằng 32, AE có khoảng 473 nghìn tham số, VAE 574 nghìn vì thêm một đầu cho log σ bình phương. Em xin mời anh Tân.
 
 ---
 
 ## Phần 6. Đào Duy Tân: thuật toán huấn luyện
 
-**[13]** Mỗi batch, VAE chỉ có một cập nhật: mã hóa, lấy mẫu qua reparameterization, tính BCE cộng KL. GAN có hai cập nhật ngược chiều: cập nhật D để phân biệt thật và giả, rồi cập nhật G để đánh lừa D. Chính việc luân phiên này làm GAN dễ dao động hơn. Em xin mời bạn Tươi.
+**[13]** Mỗi batch, VAE chỉ có một cập nhật: mã hóa, lấy mẫu qua reparameterization, tính BCE cộng KL. GAN có hai cập nhật ngược chiều: cập nhật D để phân biệt thật và giả, rồi cập nhật G để đánh lừa D. Chính việc luân phiên này làm GAN dễ dao động hơn. Em xin mời chị Tươi.
 
 ---
 
 ## Phần 7. Nguyễn Thu Tươi: các thước đo phụ
 
-**[14]** Ngoài FID, nhóm dùng năm thước đo: FD-MNIST trên bộ phân loại có độ chính xác test 0,9888; histogram nhãn để phát hiện mode collapse; độ tin cậy dọc đường nội suy; cond_acc cho mô hình có nhãn; và AUROC cho phát hiện bất thường. Em xin mời bạn Nghĩa.
+**[14]** Ngoài FID, nhóm dùng năm thước đo: FD-MNIST trên bộ phân loại có độ chính xác test 0,9888; histogram nhãn để phát hiện mode collapse; độ tin cậy dọc đường nội suy; cond_acc cho mô hình có nhãn; và AUROC cho phát hiện bất thường. Xin mời em Nghĩa.
 
 ---
 
 ## Phần 8. Trương Tuấn Nghĩa: các lượt chạy
 
-**[15]** Cả 59 lượt theo kế hoạch đã chạy xong trên GPU Tesla T4 với PyTorch 2.11, chế độ tất định, không lượt nào hỏng. Em xin mời bạn Long trình bày kết quả autoencoder và VAE.
+**[15]** Cả 59 lượt theo kế hoạch đã chạy xong trên GPU Tesla T4 với PyTorch 2.11, chế độ tất định, không lượt nào hỏng. Em xin mời anh Long trình bày kết quả autoencoder và VAE.
 
 ---
 
@@ -81,13 +81,13 @@ Thứ tự nói: Nghĩa [1 đến 4], Long [5 đến 7], Tân [8 đến 10], Tư
 
 **[17]** Đây là mã 2 chiều của 5 000 ảnh test, tô theo chữ số. Một số chữ số như 0, 1 và 7 thành cụm rõ, vùng giữa thì chồng lên nhau. Mã của VAE nằm gọn quanh gốc hơn mã của AE, đúng như số hạng KL kéo mã về phân phối chuẩn.
 
-**[18]** Nội suy giữa hai chữ số: độ tin cậy trung bình của VAE là 0,953, của AE là 0,948, chênh lệch nằm trong độ lệch giữa các seed. Điểm thấp nhất giữa đường của VAE còn thấp hơn, 0,631 so với 0,724. Vì vậy nhóm không kết luận VAE nội suy mượt hơn AE. Em xin mời bạn Tươi.
+**[18]** Nội suy giữa hai chữ số: độ tin cậy trung bình của VAE là 0,953, của AE là 0,948, chênh lệch nằm trong độ lệch giữa các seed. Điểm thấp nhất giữa đường của VAE còn thấp hơn, 0,631 so với 0,724. Vì vậy nhóm không kết luận VAE nội suy mượt hơn AE. Em xin mời chị Tươi.
 
 ---
 
 ## Phần 10. Nguyễn Thu Tươi: so sánh ba họ
 
-**[19]** Ở z bằng 32, GAN có FID 12,2, VAE 38,2, AE 69,6, trung bình ba seed; FD-MNIST xếp cùng thứ tự. Hình bên phải là bốn biến thể GAN: bỏ BatchNorm làm FID tăng lên 25,7, khoảng 2,1 lần baseline; hai biến thể còn lại nằm trong nhiễu. Em xin mời bạn Tân.
+**[19]** Ở z bằng 32, GAN có FID 12,2, VAE 38,2, AE 69,6, trung bình ba seed; FD-MNIST xếp cùng thứ tự. Hình bên phải là bốn biến thể GAN: bỏ BatchNorm làm FID tăng lên 25,7, khoảng 2,1 lần baseline; hai biến thể còn lại nằm trong nhiễu. Em xin mời anh Tân.
 
 ---
 
@@ -97,7 +97,7 @@ Thứ tự nói: Nghĩa [1 đến 4], Long [5 đến 7], Tân [8 đến 10], Tư
 
 **[21]** Về mode collapse: cả bốn biến thể đều sinh đủ 10 chữ số. Ở baseline, tỉ lệ mỗi lớp từ 7,8% đến 13,3%; bỏ BatchNorm lệch hơn, từ 6,5% đến 14,8%. Bộ phân loại có sai số riêng nên nhóm xem thêm lưới ảnh.
 
-**[22]** Lưới ảnh ở cùng epoch 30 và cùng nhiễu: GAN nét nhất, VAE ra chữ số nhưng mờ, nhiều ảnh của AE không ra chữ số rõ. Hình khớp với thứ tự FID. Em xin mời bạn Tươi trình bày phần mở rộng.
+**[22]** Lưới ảnh ở cùng epoch 30 và cùng nhiễu: GAN nét nhất, VAE ra chữ số nhưng mờ, nhiều ảnh của AE không ra chữ số rõ. Hình khớp với thứ tự FID. Em xin mời chị Tươi trình bày phần mở rộng.
 
 ---
 
@@ -107,7 +107,7 @@ Thứ tự nói: Nghĩa [1 đến 4], Long [5 đến 7], Tân [8 đến 10], Tư
 
 **[24]** Phát hiện bất thường: AE huấn luyện trên chín chữ số, chữ số còn lại là bất thường. AUROC trung bình 0,704, nhưng chữ số 1 chỉ 0,109, dưới mức đoán ngẫu nhiên: chữ số lạ đơn giản lại được tái tạo tốt hơn chữ số quen.
 
-**[25]** Với mô hình có nhãn, CGAN sinh đúng chữ số được yêu cầu ở 99,25% ảnh, CVAE ở 96,72%. Mỗi hàng của lưới là một chữ số. Em xin mời bạn Nghĩa.
+**[25]** Với mô hình có nhãn, CGAN sinh đúng chữ số được yêu cầu ở 99,25% ảnh, CVAE ở 96,72%. Mỗi hàng của lưới là một chữ số. Xin mời em Nghĩa.
 
 ---
 
@@ -133,11 +133,11 @@ Thứ tự nói: Nghĩa [1 đến 4], Long [5 đến 7], Tân [8 đến 10], Tư
 
 | Câu hỏi | Ai trả lời | Trả lời ngắn |
 |---|---|---|
-| Vì sao ELBO là cận dưới của log p(x)? | Long | log p(x) bằng ELBO cộng KL giữa q(z|x) và posterior thật; KL không âm. |
-| Vì sao không lan truyền ngược được qua phép lấy mẫu? | Long | Lấy mẫu là nút ngẫu nhiên; reparameterization tách nhiễu ε nên z là hàm tất định của μ, σ. |
-| Vì sao VAE tái tạo kém AE từ z bằng 32? | Long | KL khoảng 26 nat mỗi ảnh giới hạn thông tin mã; ở z bằng 128 chỉ khoảng 31 chiều hoạt động. Giải thích chưa kiểm bằng β-VAE. |
-| Vì sao G không dùng đúng log(1 − D(G(z)))? | Tân | Khi D thắng thế hàm này gần như không có gradient; loss không bão hòa cho gradient lớn hơn lúc đầu. |
-| Có mode collapse không? | Tân | Không thấy: cả bốn biến thể sinh đủ 10 lớp; tỉ lệ mỗi lớp ở baseline từ 7,8% đến 13,3%. |
-| FID này có so với bài báo khác được không? | Tươi | Không, vì dùng Inception của torchvision; chỉ so sánh trong bài, cùng 10 000 ảnh. |
-| Vì sao chữ số 1 có AUROC dưới 0,5? | Tươi | Chữ số 1 ít nét nên sai số tái tạo nhỏ; mô hình sinh hay cho điểm tốt với dữ liệu đơn giản ngoài phân bố (Nalisnick 2019). Giải thích "ít nét" chưa được kiểm. |
-| Hướng nghiên cứu nào nên làm trước? | Nghĩa | β-VAE và nội suy cầu, vì chạy được ngay trên mã hiện có và trả lời trực tiếp M1, M3. |
+| Vì sao ELBO là cận dưới của log p(x)? | Anh Long | log p(x) bằng ELBO cộng KL giữa q(z|x) và posterior thật; KL không âm. |
+| Vì sao không lan truyền ngược được qua phép lấy mẫu? | Anh Long | Lấy mẫu là nút ngẫu nhiên; reparameterization tách nhiễu ε nên z là hàm tất định của μ, σ. |
+| Vì sao VAE tái tạo kém AE từ z bằng 32? | Anh Long | KL khoảng 26 nat mỗi ảnh giới hạn thông tin mã; ở z bằng 128 chỉ khoảng 31 chiều hoạt động. Giải thích chưa kiểm bằng β-VAE. |
+| Vì sao G không dùng đúng log(1 − D(G(z)))? | Anh Tân | Khi D thắng thế hàm này gần như không có gradient; loss không bão hòa cho gradient lớn hơn lúc đầu. |
+| Có mode collapse không? | Anh Tân | Không thấy: cả bốn biến thể sinh đủ 10 lớp; tỉ lệ mỗi lớp ở baseline từ 7,8% đến 13,3%. |
+| FID này có so với bài báo khác được không? | Chị Tươi | Không, vì dùng Inception của torchvision; chỉ so sánh trong bài, cùng 10 000 ảnh. |
+| Vì sao chữ số 1 có AUROC dưới 0,5? | Chị Tươi | Chữ số 1 ít nét nên sai số tái tạo nhỏ; mô hình sinh hay cho điểm tốt với dữ liệu đơn giản ngoài phân bố (Nalisnick 2019). Giải thích "ít nét" chưa được kiểm. |
+| Hướng nghiên cứu nào nên làm trước? | Em Nghĩa | β-VAE và nội suy cầu, vì chạy được ngay trên mã hiện có và trả lời trực tiếp M1, M3. |

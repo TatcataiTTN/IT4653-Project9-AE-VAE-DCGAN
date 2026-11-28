@@ -113,6 +113,6 @@ python3 -m tools.make_kaggle_kernel --account <tk> --slug btl-e9-tuoi --out kern
   --cmd "fidn --ids E1-AE-z32-s0,E1-VAE-z32-s0,E4-DCGAN-z32-baseline-s0 --kernel <tk>/btl-e9-tuoi --inception-weights $W"
 kaggle kernels push -p kernels/<slug>
 ```
-Lượt huấn luyện lại của Tươi trùng cấu hình với E1, E4 nên phải cho đúng số cũ; `merge_logs` ghi chúng là "chạy lại xác nhận", tức thêm một bằng chứng tái lập trên tài khoản khác.
+Lượt huấn luyện lại của chị Tươi trùng cấu hình với E1, E4 nên phải cho đúng số cũ; `merge_logs` ghi chúng là "chạy lại xác nhận", tức thêm một bằng chứng tái lập trên tài khoản khác.
 
-Xong thì mỗi người tải `nhat_ky_thi_nghiem.csv` của kernel về `logs/<ten>.csv` và mở PR. Nghĩa chạy `python -m tools.merge_logs logs/*.csv --write` rồi `python -m tools.make_tables`, bảng E9 xuất hiện trong `results/tong_hop/`.
+Xong thì mỗi người tải `nhat_ky_thi_nghiem.csv` của kernel về `logs/<ten>.csv` và mở PR. Em Nghĩa chạy `python -m tools.merge_logs logs/*.csv --write` rồi `python -m tools.make_tables`, bảng E9 xuất hiện trong `results/tong_hop/`.

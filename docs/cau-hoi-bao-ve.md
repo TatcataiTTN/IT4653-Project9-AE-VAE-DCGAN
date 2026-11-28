@@ -1,6 +1,6 @@
 # Câu hỏi tập bảo vệ
 
-Đề bài hạ hệ số đóng góp nếu thành viên không trả lời được câu hỏi về phần mình. Mỗi người tập phần của mình, rồi tập chéo phần của người mình kiểm tra chéo (Tân hỏi Long, Nghĩa hỏi Tân, Tươi hỏi Nghĩa, Long hỏi Tươi). Mọi số dưới đây lấy từ `results/tong_hop/tong_hop.md` (sinh từ `nhat_ky_thi_nghiem.csv`, trung bình ± độ lệch chuẩn trên 3 seed). Câu hỏi về từng dòng mã nằm ở `HUONG_DAN_DOC_MA.md`.
+Đề bài hạ hệ số đóng góp nếu thành viên không trả lời được câu hỏi về phần mình. Mỗi người tập phần của mình, rồi tập chéo phần của người mình kiểm tra chéo (Anh Tân hỏi anh Long, em Nghĩa hỏi anh Tân, chị Tươi hỏi em Nghĩa, anh Long hỏi chị Tươi). Mọi số dưới đây lấy từ `results/tong_hop/tong_hop.md` (sinh từ `nhat_ky_thi_nghiem.csv`, trung bình ± độ lệch chuẩn trên 3 seed). Câu hỏi về từng dòng mã nằm ở `HUONG_DAN_DOC_MA.md`.
 
 ## Trần Hoàng Long: Autoencoder và VAE
 

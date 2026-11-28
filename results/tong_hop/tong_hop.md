@@ -2,7 +2,7 @@
 
 Nguồn: `nhat_ky_thi_nghiem.csv`; 132 dòng nhật ký, mã (git) 82fef1f, c0576a8, f942450.
 
-Khảo sát siêu tham số (ngoài kế hoạch chính, `docs/sieu-tham-so.md`): E9 0/98.
+Khảo sát siêu tham số (ngoài kế hoạch chính, `docs/sieu-tham-so.md`): E9 0/104.
 
 Kernel đã chạy: nghiatruongtuan/btl-e1 (36 dòng), nghiatruongtuan/btl-e4-a (12 dòng), nghiatruongtuan/btl-ext2 (36 dòng), trngtunngha/btl-e4-b (12 dòng), trngtunngha/btl-ext (36 dòng)
 
