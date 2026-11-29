@@ -1,0 +1,11 @@
+\begin{tabular}{@{}p{0.9cm}p{6.6cm}p{5.2cm}p{1.9cm}@{}}
+\toprule
+\textbf{Mục tiêu} & \textbf{Nội dung} & \textbf{Kết quả đo} & \textbf{Đạt hay không} \\
+\midrule
+M1 & \texttt{recon\_mse} trung bình của AE nhỏ hơn của VAE ở mọi chiều ẩn $z$ & AE nhỏ hơn VAE ở $z$ = 8, 32, 128; không ở $z$ = 2; ở $z$ = 2 chênh lệch nằm trong độ lệch chuẩn & Không đạt \\
+M2 & \texttt{recon\_mse} giảm khi $z$ tăng từ 2 qua 8 đến 32, cả AE và VAE & AE giảm, VAE giảm & Đạt \\
+M3 & độ tin cậy trung bình dọc đường nội suy của VAE không thấp hơn của AE & VAE 0,953 ± 0,003, AE 0,948 ± 0,009; chênh lệch nằm trong độ lệch chuẩn & Đạt \\
+M4 & FID ở $z = 32$ xếp GAN $<$ VAE $<$ AE (trung bình 3 seed) & GAN 12,2, VAE 38,2, AE 69,6 & Đạt \\
+M5 & bỏ BatchNorm làm FID trung bình tăng ít nhất 20\% so với baseline & tăng 111\% & Đạt \\
+\bottomrule
+\end{tabular}

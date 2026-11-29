@@ -1,0 +1,909 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../chung/preamble}
+\input{hinh/so_lieu}
+\title{Tái lập và siêu tham số}
+\subtitle{Slide tự học, BTL Học sâu, Đề tài 9 (AE, VAE, DCGAN)}
+\author{Trương Tuấn Nghĩa (20251196M)}
+\institute{Bộ chạy, nhật ký, tái lập, Fashion-MNIST\\biên tập, khảo sát siêu tham số E9}
+\lstset{basicstyle=\ttfamily\footnotesize,literate={ĩ}{{ĩ}}1 {Ĩ}{{Ĩ}}1}
+% Nút Mục lục, Tài liệu: theme HUST không vẽ navigation symbols ở slide nội dung, nên vẽ lại trong footline
+\setbeamertemplate{footline}{\hfill\raisebox{3pt}{\usebeamertemplate***{navigation symbols}}\hspace{4pt}}
+\newcommand{\phan}[1]{{\footnotesize\color{black!55}#1}\par\vspace{1pt}}
+\makeatletter\newcommand{\bang}[1]{\@@input hinh/#1.tex }\makeatother
+\tikzset{hop/.style={draw=hustprimary,fill=hustprimary!8,rounded corners=2pt,align=center,font=\small,inner sep=3pt},
+  hopdo/.style={draw=red!70!black,fill=red!6,rounded corners=2pt,align=center,font=\small,inner sep=3pt},
+  hopxanh/.style={draw=green!45!black,fill=green!7,rounded corners=2pt,align=center,font=\small,inner sep=3pt},
+  mui/.style={-{Stealth[length=2mm]},thick,hustprimary}}
+\begin{document}
+
+\husttitlepage
+
+% =====================================================================
+\begin{frame}[label=mucluc]{Mục lục}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{enumerate}
+\item \hyperlink{phan1}{Bức tranh chung: ba họ, kế hoạch, luồng số liệu}
+\item \hyperlink{phan2}{Dữ liệu: MNIST, Fashion-MNIST, chia tập}
+\item \hyperlink{phan3}{Tái lập: seed, chế độ tất định, bằng chứng}
+\item \hyperlink{phan4}{Nhật ký và công cụ: run\_log, merge\_logs, make\_tables}
+\end{enumerate}
+\column{0.5\textwidth}
+\begin{enumerate}\setcounter{enumi}{4}
+\item \hyperlink{phan5}{Bộ tối ưu: GD, SGD, momentum, RMSprop, Adam, AdamW, lịch cosine}
+\item \hyperlink{phan6}{Siêu tham số của dự án, bằng chứng 30 epoch}
+\item \hyperlink{phan7}{Thiết kế khảo sát E9, phần việc của em}
+\item \hyperlink{phan8}{Kết quả để biên tập, câu thầy hay hỏi}
+\end{enumerate}
+\hspace{1.2em}\hyperlink{tailieu}{Tài liệu tham khảo}
+\end{columns}
+\vspace{6pt}
+{\footnotesize Mỗi phần kết thúc bằng một slide tự kiểm tra (bấm để hiện đáp án). Chữ \texttt{màu xanh} là liên kết tới đúng dòng mã trên GitHub. Số liệu đọc từ \tep{nhat_ky_thi_nghiem.csv}, \tep{results/tong_hop/tong_hop.md} và \tep{ke_hoach_lan_chay.csv} bằng \texttt{fig.py}.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 1
+\begin{frame}[label=phan1]{Ba họ dùng chung decoder, chỉ khác hàm mục tiêu}
+\phan{Phần 1. Bức tranh chung}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{tikzpicture}[node distance=4mm and 5mm]
+\node[hop] (x) {$x$};
+\node[hop,right=of x] (e) {encoder};
+\node[hop,right=of e] (z) {$z$};
+\node[hopxanh,right=of z] (d) {decoder};
+\node[hop,right=of d] (xh) {$\hat x$};
+\draw[mui] (x)--(e); \draw[mui] (e)--(z); \draw[mui] (z)--(d); \draw[mui] (d)--(xh);
+\node[below=1mm of z,font=\footnotesize,align=center] (ae) {AE: $z=$ mã; loss BCE};
+\node[below=0mm of ae,font=\footnotesize,align=center] {VAE: $z=\mu+\sigma\odot\varepsilon$; loss BCE $+$ KL};
+\node[hop,below=13mm of x] (n) {$z\sim\mathcal N(0,I)$};
+\node[hopxanh,right=8mm of n] (g) {G = decoder};
+\node[hop,right=of g] (dd) {D: thật hay giả};
+\draw[mui] (n)--(g); \draw[mui] (g)--(dd);
+\node[below=1mm of g,font=\footnotesize] {GAN: trò chơi giữa G và D};
+\end{tikzpicture}
+\column{0.42\textwidth}
+\small Ba câu hỏi của báo cáo:
+\begin{enumerate}
+\item Chiều ẩn $z$ ảnh hưởng tới tái tạo và không gian ẩn của AE, VAE thế nào.
+\item Ba họ xếp hạng ra sao về ảnh sinh khi cùng điều kiện.
+\item Thành phần nào của DCGAN quyết định chất lượng và độ ổn định.
+\end{enumerate}
+\end{columns}
+\vspace{4pt}
+\small Cùng decoder, batch, số epoch, cách chia dữ liệu: khác biệt đo được đến từ \hl{hàm mục tiêu}, không từ dung lượng mô hình \cite{kingma14,goodfellow14,radford16}.
+\end{frame}
+
+\begin{frame}{Kế hoạch có \soKeHoach{} lượt chính và \soEchin{} lượt khảo sát}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\small
+\begin{tabular}{@{}llllr@{}}
+\toprule
+TN & Loại & Mô hình & seed & Lượt\\
+\midrule
+\bang{bang_ke_hoach}
+\bottomrule
+\end{tabular}
+\nguon{\tep{ke_hoach_lan_chay.csv}, đếm bằng \texttt{fig.py}.}
+\column{0.43\textwidth}
+\small
+\begin{itemize}
+\item Một dòng kế hoạch là một \texttt{run\_id}, ví dụ \texttt{E1-VAE-z32-s0}.
+\item Phần chính: \soBatBuoc{} bắt buộc, \soNangCao{} mở rộng, tổng \soKeHoach.
+\item E9 (\texttt{loai = khao\_sat}) đếm riêng: anh Long \eChinLong, anh Tân \eChinTan, chị Tươi \eChinTuoi, em \eChinNghia.
+\item Người chạy ghi ở đầu cột \texttt{ghi\_chu}; bộ chạy lọc bằng \texttt{--nguoi}.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Số liệu đi một chiều từ kế hoạch tới báo cáo}
+\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+\node[hop] (kh) {\tep{ke_hoach_lan_chay.csv}\\kế hoạch};
+\node[hop,right=of kh] (ru) {\ma{src/runner.py}{src/runner.py}\\trong kernel Kaggle};
+\node[hop,right=of ru] (lg) {\texttt{logs/<tên>.csv}\\nhật ký từng người};
+\node[hopdo,below=8mm of lg] (mg) {\ma{tools/merge_logs.py}{merge\_logs.py}\\gộp, kiểm lệch};
+\node[hop,left=of mg] (nk) {\tep{nhat_ky_thi_nghiem.csv}\\\soDong{} dòng, \soCot{} cột};
+\node[hopdo,left=of nk] (mt) {\ma{tools/make_tables.py}{make\_tables.py}\\trung bình $\pm$ độ lệch};
+\node[hop,below=6mm of mt] (bc) {\texttt{results/tong\_hop/}\\bảng, hình};
+\node[hop,right=of bc] (rp) {báo cáo, slide\\(\texttt{gen\_assets.py})};
+\node[hop,above=5mm of ru,font=\footnotesize] (kk) {\ma{tools/make_kaggle_kernel.py}{make\_kaggle\_kernel.py}};
+\draw[mui] (kh)--(ru); \draw[mui] (ru)--(lg); \draw[mui] (lg)--(mg); \draw[mui] (mg)--(nk); \draw[mui] (nk)--(mt);
+\draw[mui] (mt)--(bc); \draw[mui] (bc)--(rp); \draw[mui,dashed] (kk)--(ru);
+\end{tikzpicture}
+
+\vspace{3pt}
+\small Không khâu nào gõ số tay. Khung đỏ là hai công cụ em giữ; mũi tên đứt là đóng gói mã thành kernel.
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: phần 1}
+\tukiem{Một bạn muốn sửa một con số FID trong bảng của báo cáo vì thấy “lạ”. Sửa ở đâu là đúng quy trình? Kế hoạch có bao nhiêu lượt chính, bao nhiêu lượt E9?}
+{Không sửa trong báo cáo. Số trong bảng sinh từ nhật ký bằng \texttt{make\_tables.py}; muốn đổi thì phải chạy lại lượt đó, gộp qua \texttt{merge\_logs.py} (lệch số thì công cụ dừng) rồi sinh lại bảng. Kế hoạch có \soKeHoach{} lượt chính (\soBatBuoc{} bắt buộc, \soNangCao{} mở rộng) và \soEchin{} lượt E9.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 2
+\begin{frame}[label=phan2]{MNIST và Fashion-MNIST cùng khổ $28\times28$, mười lớp}
+\phan{Phần 2. Dữ liệu}
+\begin{columns}[T]
+\column{0.22\textwidth}
+\centering
+\includegraphics[height=3.2cm]{E4-DCGAN-z32-baseline-s0/samples_epoch30.png}\\
+{\footnotesize GAN sinh, MNIST}
+\column{0.22\textwidth}
+\centering
+\includegraphics[height=3.2cm]{E5-DCGAN-z32-s0/samples_epoch30.png}\\
+{\footnotesize GAN sinh, Fashion}
+\column{0.54\textwidth}
+\small
+\begin{itemize}
+\item MNIST: chữ số viết tay, 60 000 ảnh huấn luyện, 10 000 ảnh test, ảnh xám $28\times28$ \cite{lecun98}.
+\item Fashion-MNIST: ảnh sản phẩm của Zalando, giữ đúng định dạng MNIST (70 000 ảnh, 10 lớp) để thay thế trực tiếp \cite{xiao17}.
+\item Đọc thẳng tệp IDX (\ma{src/data.py\#L49-L55}{read\_idx}); hai bộ trùng tên tệp nên phân biệt bằng chữ “fashion” trong đường dẫn.
+\item Ảnh về $[0,1]$; GAN đổi sang $[-1,1]$ cho khớp \texttt{tanh}.
+\end{itemize}
+\end{columns}
+\nguon{lưới ảnh epoch 30, seed 0 của E4 baseline và E5 DCGAN.}
+\end{frame}
+
+\begin{frame}[fragile]{Một hoán vị cố định chia 55 000 / 5 000 / 10 000}
+\centering
+\begin{tikzpicture}[x=0.18mm,y=1mm]
+\fill[hustprimary!70] (0,0) rectangle (550,6); \node[white,font=\small] at (275,3) {train 55 000};
+\fill[orange!80] (550,0) rectangle (600,6); \node[font=\footnotesize,anchor=south] at (575,6.3) {val 5 000};
+\fill[green!50!black] (615,0) rectangle (715,6); \node[white,font=\footnotesize] at (665,3) {test 10 000};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (0,-1)--(600,-1) node[midway,below=4pt,font=\footnotesize] {60 000 ảnh huấn luyện gốc, xáo bằng \texttt{SPLIT\_SEED = 12345}};
+\end{tikzpicture}
+\begin{lstlisting}
+SPLIT_SEED = 12345; N_VAL = 5000                                # L23-L24
+perm = np.random.RandomState(SPLIT_SEED).permutation(len(xtr))  # L153
+val_idx, train_idx = perm[:n_val], perm[n_val:]                 # L154
+\end{lstlisting}
+\raggedright\small
+\texttt{SPLIT\_SEED} \hl{không phụ thuộc seed của lượt chạy}: mọi mô hình ở mọi seed thấy đúng cùng ba tập. Seed của lượt chạy chỉ đổi khởi tạo trọng số và thứ tự batch. Mã: \ma{src/data.py\#L23-L24}{hằng số}, \ma{src/data.py\#L153-L162}{chia tập}, \ma{src/data.py\#L165-L176}{xáo batch, bỏ batch thiếu}.
+\end{frame}
+
+\begin{frame}{Tập kiểm định để chọn, tập test chỉ để báo cáo}
+\small
+Chọn cấu hình tốt nhất trên chính tập test thì số trên tập test bị \hl{lạc quan}. Ví dụ tính tay:
+\begin{itemize}
+\item Ba cấu hình thật ra bằng nhau: FID thật $\mu=\fidMean$, dao động $\sigma=\fidStd$ (độ lệch chuẩn của GAN baseline).
+\item Chọn cấu hình có FID đo được nhỏ nhất. Kỳ vọng của cực tiểu ba biến chuẩn độc lập là $-\tfrac{3}{2\sqrt\pi}\approx-0{,}846$:
+\[\mathbb E[\min]\approx\mu-0{,}846\,\sigma\approx\fidMean-0{,}711\approx11{,}47.\]
+\item Con số 11,47 là ảo: cấu hình “thắng” nhờ may. Đo lại trên tập chưa dùng để chọn thì về khoảng \fidMean.
+\end{itemize}
+Cấu hình chính đặt trước theo bài gốc; E9 chọn theo \hl{tập kiểm định 5 000 ảnh}; tập test chỉ để báo cáo.
+\nguon{\ma{docs/sieu-tham-so.md?plain=1\#L5-L10}{docs/sieu-tham-so.md, mục 1}; 11,47 là phép tính minh họa, không phải kết quả chạy.}
+\end{frame}
+
+\begin{frame}{Trên Fashion-MNIST, GAN vẫn tốt nhất, AE và VAE đổi chỗ}
+\small
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+E5, $z=32$, 3 seed & recon\_mse & FID & FD-phân loại\\
+\midrule
+AE & 0,00672 ± 0,00004 & 86,6 ± 1,3 & 72,0 ± 2,7\\
+VAE & 0,0108 ± 0,0001 & 70,7 ± 1,0 & 124 ± 1\\
+DCGAN & không đo & 22,6 ± 0,6 & 11,1 ± 0,7\\
+\bottomrule
+\end{tabular}
+\nguon{\tep{results/tong_hop/tong_hop.md}, bảng E5; trung bình ± độ lệch chuẩn.}
+\raggedright
+\begin{itemize}
+\item FID xếp VAE tốt hơn AE; FD-phân loại xếp ngược lại. Hai thước đo dùng hai bộ đặc trưng khác nhau (Inception-v3 và bộ phân loại tự huấn luyện) \cite{heusel17}; nhóm báo cáo cả hai.
+\item Mọi lượt có đủ 10 lớp. Fashion-MNIST là phần em phụ trách: cùng mã, chỉ đổi dữ liệu; kiến trúc giữ nguyên (\ma{src/data.py\#L25-L26}{ARCH\_OF}).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: phần 2}
+\tukiem{(a) Vì sao \texttt{SPLIT\_SEED} không lấy bằng seed của lượt chạy? (b) Với batch 128, 55 000 ảnh huấn luyện cho bao nhiêu bước mỗi epoch, bỏ bao nhiêu ảnh?}
+{(a) Nếu chia theo seed thì seed 0, 1, 2 học trên ba tập khác nhau: độ lệch chuẩn giữa các seed lẫn cả dao động do dữ liệu, và tập kiểm định của seed này là dữ liệu huấn luyện của seed kia. (b) $\lfloor 55\,000/128\rfloor=\buocMot$ bước; bỏ \boMot{} ảnh (\texttt{iterate\_batches} bỏ batch thiếu để BatchNorm luôn thấy 128 ảnh). Ảnh bị bỏ đổi theo epoch vì mỗi epoch xáo lại.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 3
+\begin{frame}[fragile,label=phan3]{set\_seed cố định mọi nguồn ngẫu nhiên và bật tất định}
+\phan{Phần 3. Tái lập}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+def set_seed(seed, deterministic=True):
+    random.seed(seed)                  # Python
+    np.random.seed(seed)               # numpy
+    torch.manual_seed(seed)            # torch CPU
+    torch.cuda.manual_seed_all(seed)   # every GPU
+    if deterministic:
+        os.environ.setdefault(
+            "CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        torch.use_deterministic_algorithms(
+            True, warn_only=True)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+\end{lstlisting}
+\nguon{\ma{src/run_log.py\#L25-L43}{src/run\_log.py, dòng 25-43} (trích, bỏ try/except).}
+\column{0.38\textwidth}
+\small
+\begin{itemize}
+\item Seed quyết định khởi tạo trọng số, nhiễu $\varepsilon$ của VAE, nhiễu $z$ của GAN.
+\item Thứ tự batch dùng \texttt{torch.Generator} riêng (\ma{src/data.py\#L165-L168}{make\_generator}).
+\item \texttt{benchmark = False}: cuDNN không tự chọn thuật toán theo lần đo, vì lựa chọn có thể khác giữa hai lần chạy \cite{paszke19}.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Cộng số thực không có tính kết hợp nên GPU có thể lệch}
+\small
+\texttt{float32} có 24 bit phần định trị; quanh $10^8$ hai số liền nhau cách nhau 8, nên
+\[(10^8+1)-10^8=0\qquad\text{nhưng}\qquad(10^8-10^8)+1=1.\]
+\begin{itemize}
+\item GPU chia một tổng lớn (gradient của cả batch) cho nhiều luồng; phép cộng nguyên tử xong theo thứ tự không cố định nên khác ở bit cuối, rồi lớn dần qua hàng nghìn bước.
+\item \texttt{use\_deterministic\_algorithms(True)} buộc dùng bản tất định, hoặc cảnh báo khi không có (\href{https://pytorch.org/docs/stable/notes/randomness.html}{tài liệu PyTorch}).
+\end{itemize}
+\begin{block}{Đo thật khi chạy thăm dò (24/11/2026, T4, 1 epoch)}
+Không bật cờ: hai lần chạy cùng seed lệch loss 0,047, lệch tham số tối đa 0,208. Bật cờ: lệch 0 ({\footnotesize\texttt{kaggle/pilot/KET\_QUA.md}, \ma{docs/bien-ban-hop.md?plain=1\#L131-L135}{CP-002}}).
+\end{block}
+\end{frame}
+
+\begin{frame}{Chạy lại ở tài khoản Kaggle khác cho cùng số}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+TN & chạy lại & trùng hệt & lệch lớn nhất\\
+\midrule
+\bang{bang_tai_lap}
+\midrule
+Tổng & \soChayLai & \soTrungHet & \\
+\bottomrule
+\end{tabular}
+\nguon{\texttt{fig.py}: \texttt{run\_id} có hai dòng trong nhật ký, so 9 cột chỉ số, lệch tương đối.}
+\column{0.5\textwidth}
+\small
+\begin{itemize}
+\item CP-003: sau khi sửa mô hình, 3 lượt cũ chạy lại cho đúng số cũ.
+\item CP-005: 7/7 lượt kiểm chứng chạy lại ở tài khoản khác trùng số.
+\item CP-008: phần mở rộng chạy lại ở tài khoản thứ hai, \soChayLai{} dòng trùng số.
+\item Điều kiện: cả \soDong{} dòng cùng \thietBi, torch \texttt{\phienBanTorch}; \soKernel{} kernel, \soTaiKhoan{} tài khoản.
+\end{itemize}
+\end{columns}
+\nguon{\ma{docs/bien-ban-hop.md?plain=1\#L7-L24}{CP-008}, \ma{docs/bien-ban-hop.md?plain=1\#L59-L78}{CP-005}, \ma{docs/bien-ban-hop.md?plain=1\#L102-L125}{CP-003}.}
+\end{frame}
+
+\begin{frame}{Lệch $\lechMaxSo\cdot10^{-9}$ ở một FID là sai số làm tròn}
+\small
+Dòng lệch lớn nhất: \texttt{\lechMaxId} (FID của VAE trên CelebA):
+\[\frac{|a-b|}{\max(|a|,|b|)}=\frac{|\lechMaxA\ldots-\lechMaxB\ldots|}{118{,}75}\approx\lechMaxSo\cdot10^{-9}.\]
+\begin{itemize}
+\item FID cần căn bậc hai của tích hai ma trận hiệp phương sai $2048\times2048$; phép tính trị riêng cộng hàng triệu số theo thứ tự của thư viện, nên lệch ở chữ số thứ 9.
+\item \texttt{merge\_logs} mặc định cho lệch $10^{-9}$ (\texttt{--rtol}); dòng này gộp với $10^{-8}$, ghi trong CP-008.
+\item Không nới hơn: không bật tất định thì lệch cỡ $10^{-2}$ (0,047 trên loss), lớn hơn $10^6$ lần.
+\end{itemize}
+\nguon{Giải thích nguồn gốc sai số là suy luận; chưa kiểm bằng cách cố định thư viện đại số tuyến tính.}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: phần 3}
+\tukiem{(a) Đặt đủ seed mà hai lần chạy trên cùng GPU vẫn cho loss khác nhau. Nguyên nhân có thể là gì, sửa thế nào? (b) Kết luận “tái lập được” của nhóm có điều kiện gì?}
+{(a) Phép toán không tất định trên GPU (cộng nguyên tử, cuDNN tự chọn thuật toán). Bật \texttt{use\_deterministic\_algorithms(True)}, \texttt{cudnn.deterministic = True}, \texttt{cudnn.benchmark = False}, đặt \texttt{CUBLAS\_WORKSPACE\_CONFIG}. (b) Cùng mã (\texttt{git\_commit}), cùng loại GPU (\thietBi), cùng phiên bản torch; nhật ký có cột \texttt{device}, \texttt{torch\_version} để kiểm. Lệch tới $10^{-9}$ coi là trùng; lệch ở chữ số thứ hai, thứ ba thì phải có người xem.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 4
+\begin{frame}[label=phan4]{Mỗi lượt chạy là một dòng \soCot{} cột}
+\phan{Phần 4. Nhật ký và công cụ}
+\small
+\begin{tabularx}{\textwidth}{@{}lXr@{}}
+\toprule
+Nhóm & Cột & Số\\
+\midrule
+Định danh & \texttt{run\_id, timestamp\_utc, experiment, model, dataset, latent\_dim, seed} & 7\\
+Cấu hình & \texttt{epochs, batch\_size, lr, config\_json} (siêu tham số khác, tên kernel) & 4\\
+Môi trường & \texttt{git\_commit, device, torch\_version, train\_time\_s} & 4\\
+Chỉ số & \texttt{recon\_mse, bce, kl, active\_units, auroc, fid, fid\_clf, loss\_g\_last, loss\_d\_last} & 9\\
+Kết quả & \texttt{status} (ok, diverged, error), \texttt{notes} & 2\\
+\bottomrule
+\end{tabularx}
+\vspace{3pt}
+
+Thứ tự cố định ở \ma{src/run_log.py\#L18-L22}{LOG\_COLUMNS}; ghi bằng \ma{src/run_log.py\#L68-L94}{log\_run}, không ghi tay. Lượt hỏng (\texttt{diverged}) vẫn ghi. Hiện có \soDong{} dòng, \soOk{} dòng \texttt{ok}.
+\end{frame}
+
+\begin{frame}{Bộ ghi từ chối cột lạ, bộ chạy từ chối lượt chạy thử}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{\ma{src/run_log.py\#L68-L94}{log\_run}} chặn lệch cột:
+\begin{itemize}
+\item trường không có trong \texttt{LOG\_COLUMNS} thì báo lỗi, bảo đưa vào \texttt{config\_json};
+\item tệp có tiêu đề khác \texttt{LOG\_COLUMNS} thì không ghi.
+\end{itemize}
+\textbf{\ma{src/run_log.py\#L107-L113}{done\_run\_ids}}: dòng cuối \texttt{ok} hoặc \texttt{diverged} là xong, chạy lại lệnh thì bỏ qua; \texttt{error} thì chạy lại.
+\column{0.48\textwidth}
+\textbf{\ma{src/runner.py\#L83-L89}{guard\_official\_log}}:
+\begin{itemize}
+\item \texttt{--epochs} (rút ngắn) hoặc \texttt{--fake-data} mà ghi vào nhật ký chính thức thì dừng;
+\item phải kèm \texttt{--log <tệp khác>}.
+\end{itemize}
+Nhật ký chính thức chỉ chứa cấu hình đúng kế hoạch. Lượt chạy thử E9 ngày 28/11 (1 epoch) ghi vào tệp riêng.
+\end{columns}
+\end{frame}
+
+\begin{frame}{merge\_logs chỉ thêm dòng, theo năm quy tắc}
+\small
+\begin{enumerate}
+\item Dòng đã có giữ nguyên, đứng trước; dòng mới nối vào sau.
+\item Dòng giống hệt (mọi cột) bị bỏ: gộp hai lần cho cùng kết quả.
+\item \texttt{run\_id} phải thuộc kế hoạch (hoặc \texttt{<id>-eval}, \texttt{<id>-fidn<n>}, \texttt{E2-interp-\ldots}); \texttt{epochs} khác kế hoạch thì \hl{từ chối}.
+\item Cùng \texttt{run\_id} đã có kết quả: số trùng (lệch $\le$ \texttt{rtol}) là \hl{chạy lại xác nhận}, thêm làm bằng chứng; số khác là \hl{LỆCH}: không ghi gì, thoát mã 2.
+\item Dòng \texttt{error} đến sau một kết quả \texttt{ok} bị bỏ.
+\end{enumerate}
+So 9 cột chỉ số, \texttt{status} và khóa \texttt{config\_json} có ở cả hai dòng; bỏ khóa đổi theo lần chạy (\ma{tools/merge_logs.py\#L36-L37}{VOLATILE\_CONFIG\_KEYS}).
+\nguon{\ma{tools/merge_logs.py\#L9-L19}{docstring}; \ma{tools/merge_logs.py\#L90-L101}{same\_result}; \ma{tools/merge_logs.py\#L111-L129}{check\_row}; \ma{tools/merge_logs.py\#L132-L170}{merge}.}
+\end{frame}
+
+\begin{frame}{Một dòng mới đi qua bốn cửa kiểm}
+\centering
+\begin{tikzpicture}[node distance=3mm and 8mm]
+\tikzset{every node/.append style={font=\footnotesize}}
+\node[hop,font=\footnotesize] (q1) {trùng hệt\\dòng đã có?};
+\node[hop,font=\footnotesize,right=of q1] (q2) {đúng kế hoạch,\\đúng epochs?};
+\node[hop,font=\footnotesize,right=of q2] (q3) {run\_id đã có\\kết quả?};
+\node[hop,font=\footnotesize,right=of q3] (q4) {số trùng\\trong rtol?};
+\node[hop,font=\footnotesize,below=8mm of q1,fill=black!5,draw=black!40] (dup) {bỏ};
+\node[hopdo,font=\footnotesize,below=8mm of q2] (rej) {từ chối};
+\node[hopxanh,font=\footnotesize,below=8mm of q3] (add) {\textbf{thêm}};
+\node[hopxanh,font=\footnotesize,below=8mm of q4] (rep) {\textbf{chạy lại}\\\textbf{xác nhận}};
+\node[hopdo,font=\footnotesize,below=3mm of rep] (bad) {\textbf{LỆCH}\\không ghi gì\\mã thoát 2};
+\draw[mui] ([xshift=-8mm]q1.west)--node[above]{mới}(q1);
+\draw[mui] (q1)--node[above]{không}(q2); \draw[mui] (q2)--node[above]{có}(q3);
+\draw[mui] (q3)--node[above]{có}(q4);
+\draw[mui] (q1)--node[left]{có}(dup); \draw[mui] (q2)--node[left]{không}(rej);
+\draw[mui] (q3)--node[left]{chưa}(add);
+\draw[mui] (q4)--node[left]{có}(rep); \draw[mui] (q4.east)--++(6mm,0)|-node[pos=0.25,right]{không}(bad.east);
+\end{tikzpicture}
+
+\vspace{6pt}
+\raggedright\small
+Lệch thì dừng cả lần gộp vì gộp một phần sẽ che mất vấn đề (\ma{tools/merge_logs.py\#L247-L249}{dòng 247-249}): khác số nghĩa là không tái lập được, mã khác nhau, hoặc số bị sửa. Mặc định chỉ xem trước; thêm \texttt{--write} mới ghi.
+\end{frame}
+
+\begin{frame}{make\_tables: trung bình và độ lệch chuẩn mẫu chia $n-1$}
+\small
+Với $n$ seed cho kết quả $x_1,\dots,x_n$:
+\[\bar x=\frac1n\sum_{i=1}^n x_i,\qquad s=\sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)^2}.\]
+\begin{itemize}
+\item Chia $n-1$ (hiệu chỉnh Bessel): $\bar x$ khớp chính dữ liệu nên $\sum(x_i-\bar x)^2\le\sum(x_i-\mu)^2$; chia $n-1$ thì $\mathbb E[s^2]=\sigma^2$.
+\item \ma{tools/make_tables.py\#L82-L86}{mean\_std} dùng \texttt{statistics.stdev} (chia $n-1$); 1 seed thì ghi “(n=1)”. \ma{tools/make_tables.py\#L89-L96}{fmt}: 3 chữ số có nghĩa.
+\item Mỗi \texttt{run\_id} lấy \hl{dòng cuối}; chỉ lượt \texttt{ok} vào trung bình; \texttt{diverged} đếm riêng ở cột “đạt”.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Tính tay: FID của GAN baseline qua ba seed}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+seed & $x_i$ (FID) & $x_i-\bar x$ & $(x_i-\bar x)^2$\\
+\midrule
+0 & \fida & \deva & \sqa\\
+1 & \fidb & \devb & \sqb\\
+2 & \fidc & $\devc$ & \sqc\\
+\midrule
+ & $\bar x=\fidMean$ & & tổng $=\fidSS$\\
+\bottomrule
+\end{tabular}
+\nguon{dòng \texttt{E4-DCGAN-z32-baseline-s\{0,1,2\}-eval} của nhật ký.}
+\column{0.43\textwidth}
+\small
+\[s^2=\frac{\fidSS}{3-1}=\fidVar,\qquad s=\fidStd.\]
+Làm tròn: $\bar x\pm s=12{,}2\pm0{,}8$, đúng bảng E4 của \texttt{tong\_hop.md}.
+
+\vspace{4pt}
+Nếu chia $n=3$: $s=\fidStdN$, nhỏ hơn khoảng 18\%. Với 3 seed, mẫu số đổi được kết luận “trong nhiễu” hay không.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Đóng gói kernel: nén src vào một tệp main.py}
+\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+\node[hop] (s) {\texttt{src/*.py}, kế hoạch,\\nhật ký rỗng};
+\node[hop,right=of s] (z) {zip, base64};
+\node[hop,right=of z] (m) {\texttt{main.py} $+$\\\texttt{kernel-metadata.json}};
+\node[hop,right=10mm of m] (k) {Kaggle: giải nén,\\chạy \texttt{src.runner}};
+\draw[mui] (s)--(z); \draw[mui] (z)--(m); \draw[mui] (m)--node[below,font=\footnotesize]{push}(k);
+\end{tikzpicture}
+
+\vspace{4pt}
+\raggedright\small
+\begin{itemize}
+\item Kernel dạng script chỉ đẩy được \hl{một tệp}, nên mã được nhúng vào \texttt{main.py} (\ma{tools/make_kaggle_kernel.py\#L54-L65}{build\_zip}, \ma{tools/make_kaggle_kernel.py\#L29-L44}{mẫu main.py}).
+\item \texttt{main.py} đặt \texttt{BTL\_GIT\_COMMIT}, \texttt{BTL\_KERNEL}; bộ chạy ghi vào \texttt{git\_commit} và \texttt{config\_json.kaggle\_kernel}: bằng chứng ai chạy lượt nào, bằng mã nào.
+\item Mặc định GPU bật, internet tắt, riêng tư; dữ liệu \texttt{hojjatk/mnist-dataset}; thêm trọng số Inception khi đo FID (\ma{tools/make_kaggle_kernel.py\#L81-L84}{metadata}). Nhiều \texttt{--cmd} chạy nối tiếp.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: phần 4}
+\tukiem{Anh Tân gửi \texttt{logs/tan.csv} gồm: (1) một dòng \texttt{E4-DCGAN-z32-baseline-s0} trùng hệt dòng đã có; (2) một dòng E4 chạy thử 1 epoch; (3) một dòng \texttt{E4-DCGAN-z32-no\_bn-s1} có FID lệch ở chữ số thứ ba. \texttt{merge\_logs --write} làm gì?}
+{(1) bỏ vì trùng hệt; (2) từ chối vì \texttt{epochs} khác kế hoạch; (3) báo LỆCH. Vì có LỆCH nên \hl{không ghi gì cả} (kể cả dòng hợp lệ khác) và thoát mã 2. Người giữ nhật ký xem hai lượt có cùng \texttt{git\_commit}, \texttt{device}, \texttt{torch\_version} không, có bật tất định không.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 5
+\begin{frame}[label=phan5]{Gradient descent đi ngược gradient một bước $\eta$}
+\phan{Phần 5. Bộ tối ưu}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\small
+\[\theta_{t+1}=\theta_t-\eta\,\nabla L(\theta_t).\]
+Ví dụ $f(x)=x^2$, $f'(x)=2x$:
+\[x_{t+1}=(1-2\eta)\,x_t=(1-2\eta)^{t+1}x_0.\]
+\begin{itemize}
+\item $0<\eta<0{,}5$: giảm đều về 0.
+\item $0{,}5<\eta<1$: đổi dấu, vẫn hội tụ.
+\item $\eta>1$: $|1-2\eta|>1$, \hl{phân kỳ}.
+\end{itemize}
+Độ cong $L$ thì cần $\eta<2/L$.
+\column{0.48\textwidth}
+\includegraphics[width=\linewidth]{gd_1d.pdf}
+\nguon{\texttt{fig.py}, ví dụ tính tay, $x_0=1$.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Trên $x^2+10y^2$, hướng dốc nhất chặn tốc độ học}
+\small
+$f(x,y)=x^2+10y^2$, $\nabla f=(2x,\ 20y)$. Hai tọa độ tách rời:
+\[x_{t+1}=(1-2\eta)\,x_t,\qquad y_{t+1}=(1-20\eta)\,y_t.\]
+\begin{itemize}
+\item Ổn định cần $|1-20\eta|<1$, tức $\eta<0{,}1$: hướng $y$ (độ cong 20) quyết định.
+\item Khi đó $x$ co chậm nhất với hệ số $1-2\cdot0{,}1=0{,}8$ mỗi bước: hướng thoải đi chậm.
+\item Số điều kiện $\kappa=20/2=10$. $\kappa$ càng lớn, GD càng chậm: bước an toàn cho hướng dốc thì quá nhỏ cho hướng thoải.
+\end{itemize}
+Mạng nơ-ron có hàng trăm nghìn hướng với độ cong rất khác nhau (AE $z=32$: 473 281 tham số); một $\eta$ chung là điểm yếu của GD. Momentum và Adam xử lý theo hai cách khác nhau.
+\end{frame}
+
+\begin{frame}{SGD dùng gradient của một batch; batch 128 cho \buocMot{} bước}
+\small
+\begin{columns}[T]
+\column{0.54\textwidth}
+Với batch $B$ lấy ngẫu nhiên:
+\[g_B=\frac{1}{|B|}\sum_{i\in B}\nabla\ell_i(\theta),\qquad\mathbb E[g_B]=\nabla L(\theta).\]
+Không chệch nhưng có nhiễu:
+\[\operatorname{Var}[g_B]\approx\sigma^2/|B|,\quad\text{độ lệch chuẩn}\propto1/\sqrt{|B|}.\]
+Batch 64 nhiễu gấp $\sqrt2\approx1{,}41$ lần batch 128, nhưng có gấp đôi số bước.
+\column{0.44\textwidth}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+batch & bước/epoch & ảnh bỏ\\
+\midrule
+64 & \buocSau & \boSau\\
+128 & \hl{\buocMot} & \boMot\\
+256 & \buocHai & \boHai\\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+$\lfloor55\,000/|B|\rfloor$; 30 epoch batch 128 là \buocBaMuoi{} bước.
+\end{columns}
+\vspace{3pt}
+E9 thử batch 64, 256 \hl{cùng tốc độ học}: đổi cả nhiễu lẫn số bước. Mã: \ma{src/runner.py\#L147}{runner.py dòng 147}, \ma{src/data.py\#L171-L176}{iterate\_batches}.
+\end{frame}
+
+\begin{frame}{Momentum cộng dồn gradient như hòn bi lăn}
+\small
+Dạng của \texttt{torch.optim.SGD}; dự án dùng $\mu=0{,}9$ (\ma{src/hparams.py\#L54-L55}{hparams.py dòng 54-55}):
+\[b_t=\mu\,b_{t-1}+g_t,\qquad\theta_t=\theta_{t-1}-\eta\,b_t.\]
+\begin{itemize}
+\item Gradient không đổi $g$: $b_t=g(1+\mu+\dots+\mu^{t-1})\to\dfrac{g}{1-\mu}=10g$. SGD momentum 0,9 với $\eta=10^{-2}$ đi như GD với $\eta=0{,}1$ trên hướng ổn định.
+\item Gradient đổi dấu liên tục (vách dốc): các số hạng triệt tiêu, $b_t$ nhỏ.
+\item Kết quả: đi nhanh dọc thung lũng thoải, đỡ dao động ở vách dốc; nhưng có quán tính nên có thể vượt đích rồi quay lại.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Quỹ đạo trên $x^2+10y^2$: ba bộ tối ưu, ba kiểu đi}
+\centering
+\includegraphics[width=0.92\linewidth]{quy_dao_bac_hai.pdf}\par
+\raggedright\small
+GD ($\eta=0{,}02$): $y$ về 0 nhanh rồi bò theo $x$ (hệ số co 0,96); sau 80 bước $f=\fCuoiGd$. Momentum cùng $\eta$: vượt đích, đi vòng, $f=\fCuoiMom$. Adam: lúc đầu đi chéo vì mỗi tọa độ bước khoảng $\alpha$; $f=\fCuoiAdam$.
+\nguon{\texttt{fig.py}, xuất phát $(-4;\,1{,}6)$. Ví dụ đồ chơi, không dùng để xếp hạng bộ tối ưu cho mạng thật.}
+\end{frame}
+
+\begin{frame}{RMSprop chia bước cho căn trung bình bình phương gradient}
+\small
+Mỗi tham số một mẫu số riêng; dự án dùng $\alpha=0{,}99$ (\ma{src/hparams.py\#L56-L57}{hparams.py dòng 56-57}):
+\[v_t=\alpha\,v_{t-1}+(1-\alpha)\,g_t^2,\qquad\theta_t=\theta_{t-1}-\eta\,\frac{g_t}{\sqrt{v_t}+\varepsilon}.\]
+\begin{itemize}
+\item $v_t$ là trung bình trượt của $g^2$: độ lớn điển hình của gradient theo từng tọa độ.
+\item Gradient không đổi: $v_t\to g^2$, bước $\to\eta\,g/|g|=\eta\operatorname{sign}(g)$; không còn tỉ lệ với độ dốc.
+\item Trên $x^2+10y^2$: gradient theo $y$ lớn gấp 10 bị chia cho số lớn gấp 10, hai hướng đi cùng nhịp. Đây là cách thứ hai (khác momentum) để xử lý độ cong không đều.
+\end{itemize}
+\nguon{\href{https://pytorch.org/docs/stable/generated/torch.optim.RMSprop.html}{torch.optim.RMSprop}.}
+\end{frame}
+
+\begin{frame}{Adam ghép momentum, RMSprop và hiệu chỉnh độ lệch}
+\small
+\begin{columns}[T]
+\column{0.6\textwidth}
+Khởi tạo $m_0=v_0=0$. Ở bước $t=1,2,\dots$:
+\begin{align*}
+g_t&=\nabla_\theta f_t(\theta_{t-1})\\
+m_t&=\beta_1m_{t-1}+(1-\beta_1)\,g_t&&\text{(mômen bậc một)}\\
+v_t&=\beta_2v_{t-1}+(1-\beta_2)\,g_t^2&&\text{(mômen bậc hai)}\\
+\hat m_t&=m_t/(1-\beta_1^t),\quad\hat v_t=v_t/(1-\beta_2^t)\\
+\theta_t&=\theta_{t-1}-\alpha\,\hat m_t/(\sqrt{\hat v_t}+\varepsilon)
+\end{align*}
+\column{0.38\textwidth}
+\begin{itemize}
+\item Mặc định của bài gốc: $\alpha=10^{-3}$, $\beta_1=0{,}9$, $\beta_2=0{,}999$, $\varepsilon=10^{-8}$ \cite{kingma15}.
+\item AE, VAE dùng đúng mặc định; GAN dùng $\alpha=2\cdot10^{-4}$, $\beta_1=0{,}5$ \cite{radford16}.
+\end{itemize}
+\end{columns}
+\nguon{Thuật toán 1 của \cite{kingma15}; mã \ma{src/hparams.py\#L50-L51}{hparams.py dòng 50-51}; \href{https://pytorch.org/docs/stable/generated/torch.optim.Adam.html}{torch.optim.Adam}.}
+\end{frame}
+
+\begin{frame}{Hiệu chỉnh độ lệch bù cho việc khởi tạo mômen bằng 0}
+\small
+Mở công thức truy hồi: $m_t=(1-\beta_1)\sum_{i=1}^{t}\beta_1^{\,t-i}g_i$. Nếu $\mathbb E[g_i]=g$ không đổi:
+\[\mathbb E[m_t]=(1-\beta_1)\,g\sum_{i=1}^{t}\beta_1^{\,t-i}=(1-\beta_1^{\,t})\,g.\]
+$m_t$ bị kéo về 0 theo hệ số $1-\beta_1^t$; chia cho đúng hệ số đó thì $\mathbb E[\hat m_t]=g$. Tương tự cho $v_t$.
+\begin{block}{Tính tay ở bước đầu, $t=1$}
+$m_1=0{,}1\,g$, $v_1=0{,}001\,g^2$. Không hiệu chỉnh: bước $=\alpha\cdot0{,}1/\sqrt{0{,}001}\approx3{,}16\,\alpha$. Có hiệu chỉnh: $\hat m_1=g$, $\hat v_1=g^2$, bước $=\alpha$. Không hiệu chỉnh thì các bước đầu dài gấp hơn 3 lần.
+\end{block}
+\end{frame}
+
+\begin{frame}{Nhân gradient với $c$ thì bước của Adam không đổi}
+\small
+Thay $g_t$ bằng $c\,g_t$ ($c>0$) ở mọi bước:
+\[m_t\to c\,m_t,\quad v_t\to c^2v_t\ \Longrightarrow\ \frac{\hat m_t}{\sqrt{\hat v_t}}\to\frac{c\,\hat m_t}{\sqrt{c^2\hat v_t}}=\frac{\hat m_t}{\sqrt{\hat v_t}}\quad(\text{bỏ qua }\varepsilon).\]
+Bài gốc nêu tính chất này: độ lớn bước bất biến khi đổi thang gradient, và xấp xỉ bị chặn bởi $\alpha$ \cite{kingma15}.
+
+\vspace{4pt}
+Với SGD: $\Delta\theta=-\eta\,c\,g$, bước tỉ lệ với $c$; trên hàm bậc hai cần $\eta<2/(cL)$. Nhân loss lên 100 lần thì tốc độ học an toàn giảm 100 lần.
+\begin{block}{Hệ quả thực hành}
+Adam với $\alpha=10^{-3}$ dùng được cho nhiều thang loss. SGD phải chỉnh $\eta$ theo thang của loss, kể cả theo việc lấy tổng hay trung bình.
+\end{block}
+\end{frame}
+
+\begin{frame}{Nhân hàm lên 100 lần: GD nổ sau \noBuoc{} bước, Adam như cũ}
+\centering
+\includegraphics[width=0.92\linewidth]{bat_bien_thang.pdf}\par
+\raggedright\small
+\begin{itemize}
+\item $f_c=c\,(x^2+10y^2)$, cùng điểm xuất phát, cùng tốc độ học; trục tung là $f/c$.
+\item GD, $\eta=0{,}04$: $c=1$ có $|1-20\eta|=0{,}2$, hội tụ; $c=100$ có $|1-2000\eta|=79$: mỗi bước $y$ phóng to 79 lần.
+\item Adam: hai đường trùng nhau (khác nhau chỉ do $\varepsilon$).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Loss cộng 784 pixel làm SGD $10^{-2}$ nổ ngay epoch đầu}
+\small
+\begin{itemize}
+\item BCE \hl{cộng} trên 784 pixel, trung bình theo batch (\ma{src/ae_vae/train.py\#L36-L38}{bce\_loss}), để tỉ lệ BCE và KL đúng như ELBO \cite{kingma14}. Lúc khởi tạo, đầu ra gần 0,5 nên BCE $\approx784\ln2\approx\bceDau$ nat mỗi ảnh.
+\item Gradient theo logit của mỗi pixel là $\sigma(\ell)-x\in[-1,1]$; lớp cuối cộng đóng góp của 784 đầu ra, nên gradient lớn hơn nhiều so với khi lấy trung bình.
+\item SGD momentum 0,9, $\eta=10^{-2}$: bước hiệu dụng cỡ $0{,}1\times$ gradient lớn. Adam $\alpha=10^{-3}$ trên cùng hàm: mỗi tham số bước khoảng $10^{-3}$.
+\end{itemize}
+\begin{block}{Lượt chạy thử E9, 28/11/2026 (1 epoch, T4, ngoài nhật ký chính thức)}
+\texttt{E9-VAE-z32-opt\_sgd+lr\_1e-2-s0}: loss không hữu hạn ở epoch 1, \texttt{status = diverged}. E9 thử thêm SGD $10^{-3}$, $10^{-4}$.
+\end{block}
+\nguon{\ma{docs/sieu-tham-so.md?plain=1\#L80}{docs/sieu-tham-so.md, mục 4}. Cơ chế là suy luận; chưa đo độ lớn gradient.}
+\end{frame}
+
+\begin{frame}{AdamW trừ weight decay riêng, không chia cho $\sqrt{\hat v}$}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Adam $+$ L2} (\texttt{Adam(weight\_decay=$\lambda$)}):
+\[g_t\leftarrow g_t+\lambda\theta_{t-1},\ \text{rồi bước Adam.}\]
+Phần $\lambda\theta$ cũng bị chia cho $\sqrt{\hat v_t}$: tham số có gradient lớn bị kéo về 0 \hl{yếu hơn}.
+\column{0.48\textwidth}
+\textbf{AdamW} (\texttt{torch.optim.AdamW}):
+\[\theta_t=\theta_{t-1}-\alpha\lambda\,\theta_{t-1}-\alpha\frac{\hat m_t}{\sqrt{\hat v_t}+\varepsilon}.\]
+Mọi tham số co cùng tỉ lệ $1-\alpha\lambda$ mỗi bước, tách khỏi thang gradient.
+\end{columns}
+\begin{block}{Tính tay: AdamW của E9, $\alpha=10^{-3}$, $\lambda=10^{-2}$}
+Mỗi bước nhân $1-10^{-5}$. Sau \buocBaMuoi{} bước: $(1-10^{-5})^{\buocBaMuoiSo}\approx e^{-0{,}129}\approx\adamwCo$. Trọng số không nhận gradient nhỏ đi khoảng 12\%.
+\end{block}
+\nguon{$\lambda$ mặc định ở \ma{src/hparams.py\#L52-L53}{hparams.py dòng 53}; \href{https://pytorch.org/docs/stable/generated/torch.optim.AdamW.html}{torch.optim.AdamW}. Cấu hình chính không dùng weight decay.}
+\end{frame}
+
+\begin{frame}{Lịch cosine giảm tốc độ học mượt về gần 0}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\small
+Ở epoch $e=1,\dots,E$ (\ma{src/hparams.py\#L61-L66}{set\_epoch\_lr}):
+\[\eta_e=\eta_0\cdot\frac{1+\cos\!\big(\pi(e-1)/E\big)}{2}.\]
+\begin{itemize}
+\item $E=30$: $\eta_1=\eta_0$; $\eta_{16}=\eta_0/2$; $\eta_{30}=\cosCuoi\,\eta_0$ (VAE: $\cosVaeCuoi\cdot10^{-6}$). Trung bình $\cosTb\,\eta_0$.
+\item Đầu đi xa, cuối bước nhỏ để lắng vào đáy.
+\end{itemize}
+\column{0.48\textwidth}
+\includegraphics[width=\linewidth]{cosine.pdf}
+\end{columns}
+\small GAN đặt cho cả G và D (\ma{src/gan/train.py\#L86-L87}{gan/train.py dòng 86-87}); E9 thử \texttt{sched\_cos} cho VAE, GAN.
+\end{frame}
+
+\begin{frame}[fragile]{hparams.py biến tên biến thể thành bộ tối ưu}
+\begin{columns}[T]
+\column{0.53\textwidth}
+\begin{lstlisting}
+parse_variant("opt_sgd+lr_1e-2")
+# -> {"opt": "sgd", "lr": 0.01}
+parse_variant("lrg_1e-4+lrd_4e-4")  # TTUR
+# -> {"lrg": 0.0001, "lrd": 0.0004}
+parse_variant("ep_60")
+# -> {"ep": 60}  (label only)
+make_optimizer(params, "sgd", lr=0.01)
+# -> SGD(lr=0.01, momentum=0.9)
+\end{lstlisting}
+\column{0.45\textwidth}
+\small
+\begin{itemize}
+\item Mỗi biến thể đổi \hl{một} thứ so với gốc; ghép bằng dấu \texttt{+}.
+\item Khóa lạ thì báo lỗi ngay (\ma{src/hparams.py\#L30-L44}{parse\_variant}).
+\item \ma{src/hparams.py\#L47-L58}{make\_optimizer}: \texttt{adam}, $\beta_1=0{,}9$, không weight decay thì giống hệt \texttt{Adam(lr)} của E1; lượt cũ vẫn cho cùng số.
+\item Nhãn \texttt{ep\_}, \texttt{z\_} phải khớp kế hoạch (\ma{src/runner.py\#L132-L137}{runner.py dòng 132-137}).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: phần 5}
+\tukiem{Gradient của một tham số không đổi $g=2$ ở hai bước đầu. Adam với $\beta_1=0{,}9$, $\beta_2=0{,}999$, $\alpha=10^{-3}$, bỏ $\varepsilon$: tính $\hat m_2$, $\hat v_2$ và độ dài bước thứ hai. Nếu $g=200$ thì sao? SGD $\eta=10^{-3}$ thì sao?}
+{$m_1=0{,}2$; $m_2=0{,}9\cdot0{,}2+0{,}1\cdot2=0{,}38$; $\hat m_2=0{,}38/0{,}19=2$. $v_1=0{,}004$; $v_2=0{,}999\cdot0{,}004+0{,}001\cdot4=0{,}007996$; $\hat v_2=0{,}007996/0{,}001999=4$. Bước $=10^{-3}\cdot2/\sqrt4=10^{-3}$. Với $g=200$: $\hat m_2=200$, $\hat v_2=40\,000$, bước vẫn $10^{-3}$. SGD: bước $\eta g$ từ $2\cdot10^{-3}$ thành $0{,}2$, gấp 100 lần.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 6
+\begin{frame}[label=phan6]{AE và VAE: Adam $10^{-3}$, batch 128, 30 epoch, $\beta=1$}
+\phan{Phần 6. Siêu tham số của dự án}
+\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+Tham số & Giá trị & Vì sao\\
+\midrule
+Bộ tối ưu & Adam (0,9; 0,999) & mặc định của Adam; ít nhạy với tốc độ học hơn SGD \cite{kingma15}\\
+Tốc độ học & $10^{-3}$ & mặc định; đường học kiểm định giảm đều\\
+Batch & 128 & cỡ thường dùng với MNIST, DCGAN; \buocMot{} bước mỗi epoch\\
+Số epoch & 30 & ngân sách chung cho ba họ (slide sau)\\
+Loss tái tạo & BCE cộng 784 pixel & Bernoulli từng pixel; tỉ lệ BCE và KL đúng như ELBO\\
+$\beta$ (trọng số KL) & 1 & VAE chuẩn; $\beta\ne1$ là $\beta$-VAE \cite{higgins17}\\
+Weight decay, lịch & không & tối giản như bài gốc; E9 thử AdamW, cosine\\
+\bottomrule
+\end{tabularx}
+\nguon{\ma{docs/sieu-tham-so.md?plain=1\#L33-L42}{docs/sieu-tham-so.md, mục 2}.}
+\end{frame}
+
+\begin{frame}{GAN theo DCGAN: Adam $2\cdot10^{-4}$ và $\beta_1=0{,}5$}
+\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+Tham số & Giá trị & Vì sao\\
+\midrule
+Bộ tối ưu G, D & Adam, $\beta_1=0{,}5$ & DCGAN báo $\beta_1=0{,}9$ làm dao động \cite{radford16}\\
+Tốc độ học G, D & $2\cdot10^{-4}$ & DCGAN báo $10^{-3}$ quá lớn\\
+Bước D mỗi bước G & 1 & thuật toán gốc với $k=1$ \cite{goodfellow14}\\
+Loss của G & $-\log D(G(z))$ & lúc đầu $\log(1-D(G(z)))$ gần như không có gradient\\
+Số ảnh đo FID & 10 000 & FID thiên lệch theo số mẫu \cite{chong20}\\
+\bottomrule
+\end{tabularx}
+\vspace{3pt}
+
+VAE cực tiểu một hàm cố định nên dùng mặc định của Adam; GAN là trò chơi hai người, bước lớn làm D và G dao động.
+\nguon{\ma{docs/sieu-tham-so.md?plain=1\#L44-L64}{docs/sieu-tham-so.md, mục 2}; mã \ma{src/gan/train.py\#L73-L74}{gan/train.py dòng 73-74}.}
+\end{frame}
+
+\begin{frame}{VAE gần hội tụ ở epoch 30, AE thì chưa}
+\centering
+\includegraphics[width=0.9\linewidth]{hoi_tu_30_epoch.pdf}\par
+\raggedright\small
+Trung bình 3 seed, $z=32$: AE từ $\hoiTuAEHai\cdot10^{-3}$ (epoch 20) xuống $\hoiTuAEBa\cdot10^{-3}$ (epoch 30), giảm \hoiTuAEGiam\%; VAE từ $\hoiTuVAEHai\cdot10^{-3}$ xuống $\hoiTuVAEBa\cdot10^{-3}$, giảm \hoiTuVAEGiam\%. VAE bị KL giữ nên sớm chạm sàn; AE còn giảm. Vì vậy E9 có bản \texttt{ep\_60}.
+\nguon{\texttt{results/E1-\{AE,VAE\}-z32-s\{0,1,2\}/history.json}; giải thích về KL là suy luận.}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: phần 6}
+\tukiem{(a) Thầy hỏi: “30 epoch đã hội tụ chưa?” Trả lời bằng số. (b) Vì sao không dùng BCE trung bình theo pixel cho “gọn”?}
+{(a) Chưa hẳn với AE: \texttt{val\_mse} của AE $z=32$ còn giảm \hoiTuAEGiam\% từ epoch 20 đến 30; VAE chỉ giảm \hoiTuVAEGiam\%. 30 epoch là ngân sách chung để so công bằng; E9 chạy bản 60 epoch để đo. (b) Lấy trung bình là chia BCE cho 784 trong khi KL giữ nguyên: KL nặng gấp 784 lần so với ELBO, mã bị ép về prior. Đổi cách cộng còn đổi thang gradient, nên SGD phải chỉnh lại tốc độ học.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 7
+\begin{frame}[label=phan7]{Đổi từng tham số: \soEchin{} lượt thay vì hàng trăm}
+\phan{Phần 7. Thiết kế khảo sát E9}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+Riêng VAE: 4 tham số (lr, batch, $\beta$, bộ tối ưu), 3 mức, 3 seed.
+\begin{itemize}
+\item \textbf{Tìm lưới}: $3^4=81$ cấu hình, $\times3=243$ lượt.
+\item \textbf{Đổi từng tham số}: $1+4\cdot2=9$ cấu hình, $\times3=27$ lượt.
+\item \textbf{Tìm ngẫu nhiên}: chọn trước $N$ lượt, mỗi lượt lấy ngẫu nhiên một điểm; cùng $N$ mà thử được nhiều mức hơn ở mỗi tham số.
+\end{itemize}
+\column{0.46\textwidth}
+\begin{block}{Nhóm chọn đổi từng tham số}
+Cả E9: \soEchin{} lượt cho AE, VAE, GAN.
+\end{block}
+Được: thấy riêng tác dụng từng tham số, so với gốc trong cùng bảng.
+
+Mất: \hl{không thấy tương tác} (lr tốt nhất có thể đổi khi đổi batch). Ghi rõ là hạn chế.
+\end{columns}
+\nguon{\ma{docs/sieu-tham-so.md?plain=1\#L75}{docs/sieu-tham-so.md, mục 3}.}
+\end{frame}
+
+\begin{frame}{Chỉ nói “tốt hơn” khi chênh quá một độ lệch chuẩn}
+\small
+Biến thể tốt hơn gốc khi $|\bar x_v-\bar x_0|>\max(s_v,s_0)$, chỉ số đo trên \hl{tập kiểm định}; ba seed vì kết quả GAN dao động theo seed \cite{lucic18}.
+\begin{columns}[T]
+\column{0.5\textwidth}
+Áp vào E4 (FID, 3 seed):
+\begin{itemize}
+\item bỏ BatchNorm: $\Delta=\nobnDiff$, $s\le\nobnStd$: khác rõ.
+\item lr của D $=10^{-3}$: $\Delta=\lrdDiff$; $s_v=\lrdStd$, $s_0=\fidStd$: \hl{vượt sát ngưỡng}.
+\end{itemize}
+\column{0.48\textwidth}
+Sai số chuẩn của hiệu:
+\[\sqrt{s_v^2/3+s_0^2/3}=\lrdSE,\quad t\approx\lrdT:\]
+quá nhỏ để kết luận với 3 seed.
+\end{columns}
+\begin{block}{Bài học khi biên tập}
+Bản đầu của báo cáo xếp lr của D $=10^{-3}$ vào nhóm “dưới một độ lệch chuẩn”, nhưng số thật là \lrdDiff{} so với \lrdStd. Em đã sửa thành “chênh lệch chỉ cỡ một độ lệch chuẩn, không đủ để kết luận”: mọi chữ so sánh phải đọc lại từ số.
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Bốn người chạy E9 trên bốn tài khoản, lọc theo tên}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{tabularx}{\linewidth}{@{}lXr@{}}
+\toprule
+Người & Phần & Lượt\\
+\midrule
+anh Long & VAE: lr, batch, $\beta$, bộ tối ưu; AE: lr & \eChinLong\\
+anh Tân & GAN: lr, $\beta_1$, TTUR, batch, $z=100$ & \eChinTan\\
+em & 60 epoch, cosine; gộp, bảng & \eChinNghia\\
+chị Tươi & bất thường; FID theo số ảnh & \eChinTuoi\\
+\bottomrule
+\end{tabularx}
+\column{0.42\textwidth}
+Bộ chạy lấy dòng E9 có \texttt{ghi\_chu} bắt đầu bằng tên người bằng tham số \texttt{-{}-nguoi} (\ma{src/runner.py\#L78-L79}{runner.py dòng 78-79}, \ma{src/runner.py\#L441}{441}). Mỗi người tải nhật ký về \texttt{logs/<tên>.csv}, mở PR.
+\end{columns}
+\begin{semiverbatim}\scriptsize
+python3 -m tools.make_kaggle_kernel --account <tk> --slug btl-e9-nghia --out kernels/btl-e9-nghia \textbackslash
+  --dataset-source <tk>/btl-eval-weights \textbackslash
+  --cmd "train --experiment E9 --nguoi Nghĩa --kernel <tk>/btl-e9-nghia" \textbackslash
+  --cmd "eval --experiment E9 --nguoi Nghĩa --kernel <tk>/btl-e9-nghia --inception-weights $W"
+\end{semiverbatim}
+\nguon{\ma{docs/sieu-tham-so.md?plain=1\#L90-L118}{docs/sieu-tham-so.md, mục 5}.}
+\end{frame}
+
+\begin{frame}{Phần của em: \eChinNghia{} lượt, 60 epoch và lịch cosine}
+\begin{columns}[T]
+\column{0.44\textwidth}
+\small
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Mô hình & biến thể & epoch & seed\\
+\midrule
+\bang{bang_nghia_e9}
+\bottomrule
+\end{tabular}
+\nguon{\tep{ke_hoach_lan_chay.csv}, \texttt{ghi\_chu} bắt đầu bằng “Nghĩa”.}
+\column{0.54\textwidth}
+\small
+\begin{itemize}
+\item \texttt{ep\_60}: đo “30 epoch đủ chưa”; so \texttt{val\_mse} (AE), \texttt{val\_neg\_elbo} (VAE), \texttt{fid\_val} (GAN) với gốc 30 epoch.
+\item \texttt{sched\_cos}: vẫn 30 epoch, chỉ đổi lịch.
+\item Em chạy cả \eChinNghia{} lượt trên một kernel; lượt GAN cần thêm một lần đo FID. Ước tính 1 giờ 20 phút GPU.
+\end{itemize}
+\textbf{Dự đoán (chưa chạy):} AE 60 epoch giảm \texttt{val\_mse} thêm; VAE gần như không đổi. Chỉ kết luận khi chênh quá một độ lệch chuẩn.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Gộp và sinh bảng E9 bằng hai lệnh}
+\begin{lstlisting}
+python -m tools.merge_logs logs/*.csv           # preview
+python -m tools.merge_logs logs/*.csv --write   # write official log
+python -m tools.make_tables                     # tables -> results/tong_hop/
+\end{lstlisting}
+\small
+\begin{itemize}
+\item \ma{tools/make_tables.py\#L213-L244}{e9\_tables}: mỗi bảng có dòng “(gốc)” lấy từ E1 (AE, VAE $z=32$) hoặc E4 baseline (GAN) để so trong cùng bảng.
+\item Cột “(chọn)” là chỉ số trên tập kiểm định: \texttt{val\_neg\_elbo} (VAE), \texttt{val\_mse} (AE), \texttt{fid\_val} (GAN). Cột test chỉ để báo cáo.
+\item Tiến độ E9 đếm riêng (\texttt{loai = khao\_sat}): E9 dở dang không làm bảng chính thành “bản nháp”.
+\end{itemize}
+Em giữ hai lệnh này: gộp xong thì sinh lại bảng. \texttt{tong\_hop.md} hiện ghi tiến độ E9 là 0/\soEchin, khớp kế hoạch.
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: phần 7}
+\tukiem{(a) Vì sao E9 chọn theo tập kiểm định mà không theo tập test, dù tập test lớn hơn? (b) Biến thể có \texttt{val\_neg\_elbo} $101{,}2\pm0{,}4$, gốc $101{,}8\pm0{,}5$ (số giả định): có được viết “tốt hơn” không? (c) Tìm lưới 3 tham số, 4 mức, 3 seed cần bao nhiêu lượt; đổi từng tham số cần bao nhiêu?}
+{(a) Chọn trên test làm số test lạc quan (cực tiểu của nhiều ước lượng nhiễu); test phải là tập chưa dùng để chọn. (b) Có, sát ngưỡng: $\Delta=0{,}6>\max(0{,}4;\,0{,}5)$; ghi kèm “3 seed”. (c) Lưới $4^3\cdot3=192$ lượt; đổi từng tham số $(1+3\cdot3)\cdot3=30$ lượt.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 8
+\begin{frame}[label=phan8]{Bốn trên năm mục tiêu đạt; M1 hỏng ở $z=2$}
+\phan{Phần 8. Kết quả để biên tập và câu thầy hay hỏi}
+\small
+\begin{tabularx}{\textwidth}{@{}lXXl@{}}
+\toprule
+ & Mục tiêu (chốt 22/11/2026) & Kết quả đo & Đạt\\
+\midrule
+M1 & AE tái tạo tốt hơn VAE ở mọi $z$ & $z=2$: 0,0405 ± 0,0006 và 0,0405 ± 0,0007 & \textcolor{red!70!black}{Không}\\
+M2 & \texttt{recon\_mse} giảm khi $z$ tăng 2, 8, 32 & AE giảm, VAE giảm & Đạt\\
+M3 & nội suy VAE không kém AE & 0,953 ± 0,003 và 0,948 ± 0,009 & Đạt\\
+M4 & FID ở $z=32$: GAN $<$ VAE $<$ AE & 12,2; 38,2; 69,6 & Đạt\\
+M5 & bỏ BatchNorm làm FID tăng $\ge20\%$ & tăng 111\% & Đạt\\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+
+M3 đạt theo định nghĩa nhưng chênh trong nhiễu: báo cáo \hl{không} viết “VAE nội suy mượt hơn”.
+\nguon{bảng mục tiêu của báo cáo (sinh từ nhật ký); số khớp \tep{results/tong_hop/tong_hop.md}.}
+\end{frame}
+
+\begin{frame}{Báo cáo 12 trang thân bài, mọi số đọc từ nhật ký}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Khuôn khổ}
+\begin{itemize}
+\item Yêu cầu 8 đến 12 trang, không tính phụ lục; bản nộp: thân bài 12 trang, tệp 21 trang (\tep{tai_lieu_nop/Bao_cao_DeTai9.pdf}).
+\item Số trong lời văn là macro do \texttt{gen\_assets.py} sinh từ nhật ký.
+\item Chỉ trích bài trong danh mục; mở bài gốc kiểm công thức trước khi trích.
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Văn phong}
+\begin{itemize}
+\item Không kể quy trình làm bài; câu ngắn, mỗi câu một ý.
+\item Thay tính từ (“đáng kể”, “vượt trội”) bằng số.
+\item Tách “bài báo nêu” với “suy luận của nhóm”.
+\item Dấu phẩy thập phân; không em dash.
+\end{itemize}
+\end{columns}
+\nguon{\ma{docs/bien-ban-hop.md?plain=1\#L7-L15}{biên bản CP-008}; quy tắc văn phong: \texttt{HUONG-DAN-GOI-QUY-TRINH.md}, mục 8 (thư mục mẫu 07).}
+\end{frame}
+
+\begin{frame}{Câu hỏi về tái lập và công cụ: trả lời bằng số}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.9cm}X@{}}
+\toprule
+Thầy hỏi & Trả lời ngắn\\
+\midrule
+Làm sao bảo đảm tái lập? & Seed cho random, numpy, torch; bật tất định; chia tập bằng \texttt{SPLIT\_SEED}. Tài khoản khác: 7/7 lượt kiểm chứng và \soChayLai{} dòng mở rộng trùng số; một FID lệch $\lechMaxSo\cdot10^{-9}$.\\
+Nhật ký ghi gì? & Mỗi lượt một dòng \soCot{} cột; \soDong{} dòng, đủ \soKeHoach/\soKeHoach{} lượt.\\
+Gộp nhật ký thế nào? & Chỉ thêm dòng; từ chối lượt ngoài kế hoạch hoặc sai epoch; lệch số thì không ghi gì.\\
+Số trong báo cáo gõ tay? & Không: \texttt{make\_tables.py}, \texttt{gen\_assets.py} đọc nhật ký.\\
+Dùng AI thế nào? & Claude Code hỗ trợ viết mã, chạy, soạn báo cáo; khai trong README và phụ lục.\\
+\bottomrule
+\end{tabularx}
+\nguon{\ma{docs/cau-hoi-bao-ve.md?plain=1\#L43-L53}{docs/cau-hoi-bao-ve.md, phần của em}.}
+\end{frame}
+
+\begin{frame}{Câu hỏi về siêu tham số: trả lời kèm bằng chứng}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.9cm}X@{}}
+\toprule
+Thầy hỏi & Trả lời ngắn\\
+\midrule
+Chỉnh trên tập test? & Không. Cấu hình chính đặt trước theo bài gốc; E9 chọn theo tập kiểm định.\\
+Vì sao Adam, không SGD? & Adam bất biến theo thang gradient. Loss cộng 784 pixel làm SGD $10^{-2}$ nổ ở epoch 1 (chạy thử); E9 thử SGD $10^{-3}$, $10^{-4}$.\\
+VAE $10^{-3}$, GAN $2\cdot10^{-4}$? & DCGAN báo $10^{-3}$ quá lớn và $\beta_1=0{,}9$ làm dao động.\\
+30 epoch đủ chưa? & VAE giảm \hoiTuVAEGiam\%, AE giảm \hoiTuAEGiam\% từ epoch 20 đến 30; E9 chạy 60 epoch.\\
+Sao không tìm lưới? & Riêng VAE 243 lượt; đổi từng tham số cả E9 là \soEchin{} lượt.\\
+\bottomrule
+\end{tabularx}
+\nguon{\ma{docs/cau-hoi-bao-ve.md?plain=1\#L55-L66}{docs/cau-hoi-bao-ve.md}; \ma{docs/sieu-tham-so.md?plain=1\#L66-L75}{docs/sieu-tham-so.md, mục 3}.}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: phần 8}
+\tukiem{(a) Vì sao M1 “không đạt” dù AE tốt hơn VAE ở ba trên bốn giá trị $z$? (b) Thầy hỏi: “Kết quả tái lập được không, em chứng minh thế nào trong 30 giây?”}
+{(a) M1 đòi AE tốt hơn ở \hl{mọi} $z$; ở $z=2$ hai trung bình bằng nhau (0,0405), chênh lệch nằm trong độ lệch chuẩn. (b) Mở \texttt{nhat\_ky\_thi\_nghiem.csv}: \soChayLai{} \texttt{run\_id} có hai dòng từ hai tài khoản Kaggle, \soTrungHet{} dòng trùng từng chữ số, lệch lớn nhất $\lechMaxSo\cdot10^{-9}$; \texttt{merge\_logs} dừng nếu có lệch thật. Mọi dòng ghi \texttt{git\_commit}, GPU, torch, tên kernel.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}[allowframebreaks,label=tailieu]{Tài liệu tham khảo}
+\footnotesize\bibliographystyle{unsrt}\bibliography{../chung/tai_lieu}
+\end{frame}
+
+\end{document}

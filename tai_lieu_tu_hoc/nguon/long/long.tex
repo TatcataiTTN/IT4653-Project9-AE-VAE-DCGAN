@@ -1,0 +1,1026 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../chung/preamble}
+\input{hinh/so_lieu}
+\makeatletter\beamer@centeredfalse\makeatother % nội dung bám mép trên, chừa chỗ logo ở đáy
+\title{Autoencoder và VAE}
+\subtitle{Bộ slide tự học, BTL Học sâu, Đề tài 9 (AE, VAE, DCGAN trên MNIST)}
+\author{Trần Hoàng Long (phụ trách AE và VAE)}
+\institute{Đại học Bách khoa Hà Nội, học phần IT4653}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\hlm}[1]{\textcolor{hustprimary}{\boldsymbol{#1}}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\qz}{q_\phi(z\,|\,x)}
+\newcommand{\px}{p_\theta(x\,|\,z)}
+\newcommand{\suyluan}{\textcolor{orange!80!black}{\textbf{[suy luận]}}}
+\newcommand{\quansat}{\textcolor{green!45!black}{\textbf{[quan sát]}}}
+\tikzset{
+  khoi/.style={draw=hustprimary,fill=hustprimary!8,rounded corners=2pt,minimum height=7mm,align=center,font=\small},
+  ngaunhien/.style={draw=orange!80!black,fill=orange!15,circle,minimum size=8mm,font=\small,inner sep=1pt},
+  tatdinh/.style={draw=hustprimary,fill=hustprimary!8,minimum size=8mm,font=\small,inner sep=2pt},
+  mui/.style={-{Stealth[length=2mm]},thick},
+}
+\begin{document}
+\husttitlepage
+
+% =====================================================================
+\begin{frame}[label=mucluc]{Mục lục: đọc theo thứ tự, từ trực giác tới mã}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{enumerate}
+\item \hyperlink{phan1}{Động lực và Autoencoder}
+\item \hyperlink{phan2}{Kiến trúc thật, tham số và mã}
+\item \hyperlink{phan3}{VAE xác suất: ELBO, BCE, KL}
+\item \hyperlink{phan4}{Reparameterization trick}
+\end{enumerate}
+\column{0.5\textwidth}
+\begin{enumerate}\setcounter{enumi}{4}
+\item \hyperlink{phan5}{Huấn luyện thật và hội tụ}
+\item \hyperlink{phan6}{Kết quả E1 và ảnh sinh theo epoch}
+\item \hyperlink{phan7}{E2: không gian ẩn và nội suy}
+\item \hyperlink{phan8}{E9 và câu hỏi bảo vệ}
+\end{enumerate}
+\end{columns}
+\vspace{4mm}
+\begin{block}{Cách dùng}
+Chữ \texttt{màu} là liên kết tới đúng dòng mã trên GitHub. Mỗi phần kết thúc bằng một slide tự kiểm tra: tự trả lời trước khi lật trang. Nhãn \quansat{} là điều đọc bằng mắt từ hình; \suyluan{} là giải thích chưa kiểm bằng thí nghiệm.
+\end{block}
+\end{frame}
+
+% =====================================================================
+% PHẦN 1
+% =====================================================================
+\begin{frame}[label=phan1]{Ảnh 784 số nhưng chữ số chỉ cần ít bậc tự do}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\centering
+\begin{tikzpicture}[font=\small]
+\node[inner sep=0] (img) {\includegraphics[width=18mm]{chu_so.png}};
+\node[below=1mm of img,font=\scriptsize] {ảnh $28\times 28$};
+\node[khoi,right=6mm of img,minimum height=22mm,text width=7mm] (v) {$x$\\[1mm]784\\số};
+\node[khoi,right=8mm of v,minimum height=9mm,text width=6mm] (z) {$z$};
+\node[below=1mm of z,font=\scriptsize,align=center] {$d$ chiều\\$d=2,8,32,128$};
+\draw[mui] (img) -- (v);
+\draw[mui] (v) -- node[above,font=\scriptsize]{nén} (z);
+\end{tikzpicture}
+\column{0.5\textwidth}
+\begin{itemize}
+\item Mỗi điểm trong $[0,1]^{784}$ là một ảnh, nhưng gần như mọi điểm là nhiễu.
+\item Ảnh chữ số thật chỉ khác nhau ở vài yếu tố: nét dày, độ nghiêng, kiểu chữ.
+\item Học biểu diễn: tìm $z$ ít chiều giữ được các yếu tố đó \cite{bengio13}.
+\end{itemize}
+\end{columns}
+\nguon{chữ số trên là ảnh sinh thật của VAE $z=32$, seed 0, epoch 30 (cắt từ lưới ảnh bằng \texttt{fig.py}).}
+\end{frame}
+
+\begin{frame}{Autoencoder nén $x$ thành $z$ rồi dựng lại $\hat x$}
+\centering
+\begin{tikzpicture}[font=\small]
+\node[inner sep=0] (x) {\includegraphics[width=13mm]{chu_so.png}};
+\node[below=0mm of x,font=\scriptsize]{$x$};
+\node[trapezium,trapezium angle=70,shape border rotate=270,draw=hustprimary,fill=hustprimary!8,minimum height=20mm,minimum width=14mm,right=5mm of x,align=center] (enc) {encoder\\$f_\phi$};
+\node[khoi,right=5mm of enc,minimum height=9mm] (z) {$z$};
+\node[trapezium,trapezium angle=70,shape border rotate=90,draw=hustprimary,fill=hustprimary!8,minimum height=20mm,minimum width=14mm,right=5mm of z,align=center] (dec) {decoder\\$g_\theta$};
+\node[inner sep=0,right=5mm of dec,opacity=0.75] (xh) {\includegraphics[width=13mm]{chu_so.png}};
+\node[below=0mm of xh,font=\scriptsize]{$\hat x$};
+\draw[mui] (x)--(enc); \draw[mui] (enc)--(z); \draw[mui] (z)--(dec); \draw[mui] (dec)--(xh);
+\node[below=7mm of z,font=\small,align=center] {nút cổ chai: $d \ll 784$ buộc mạng giữ điều quan trọng};
+\end{tikzpicture}
+\vspace{2mm}
+\[ z = f_\phi(x), \qquad \hat x = \sigma\big(g_\theta(z)\big), \qquad \min_{\phi,\theta}\ \textstyle\sum_{x} \ell(x,\hat x) \]
+\small Hinton và Salakhutdinov nén MNIST bằng mạng 784--1000--500--250--30 và gọi autoencoder sâu là bản phi tuyến của PCA \cite{hinton06}. Mô hình của nhóm dùng tích chập (phần 2).
+\end{frame}
+
+\begin{frame}{BCE cộng trên pixel chính là $-\log$ likelihood Bernoulli}
+\small
+Coi mỗi pixel là một đồng xu: $x_i \sim \mathrm{Bernoulli}(\hat x_i)$, với $\hat x_i = \sigma(\text{logit}_i)$, các pixel độc lập khi biết $z$.
+\[ p_\theta(x\,|\,z) = \prod_{i=1}^{784} \hat x_i^{\,x_i}\,(1-\hat x_i)^{1-x_i} \]
+Lấy $-\log$, tích thành tổng:
+\[ -\log p_\theta(x\,|\,z) = \sum_{i=1}^{784} \underbrace{-\big[x_i\log \hat x_i + (1-x_i)\log(1-\hat x_i)\big]}_{\mathrm{BCE}(x_i,\hat x_i)} \]
+\begin{itemize}
+\item Mã: \ma{src/ae_vae/train.py\#L36-L38}{bce\_loss}: \texttt{reduction="sum"} rồi chia cho số ảnh trong batch.
+\item Ảnh MNIST có mức xám trong $[0,1]$, không chỉ 0 và 1: khi đó BCE là hàm mất mát hợp lý, nhưng chỉ đúng nghĩa likelihood khi pixel nhị phân.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Cộng chứ không trung bình để giữ đúng tỉ lệ BCE và KL}
+\small
+Hàm mất mát VAE (phần 3) có hai số hạng. Nếu lấy trung bình theo pixel:
+\[ \frac{1}{784}\sum_{i}\mathrm{BCE}_i + \KL \;=\; \frac{1}{784}\Big(\sum_i \mathrm{BCE}_i + \hl{784}\cdot\KL\Big) \]
+tức là một VAE với trọng số KL $\beta = 784$ thay vì $\beta=1$: không còn là ELBO.
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{block}{Số thật, VAE $z=32$ (test, 3 seed)}
+BCE $\approx 71{,}8$ nat/ảnh, KL $\approx 26{,}4$ nat/ảnh: hai số hạng cùng cỡ.\\
+Nếu chia 784: BCE chỉ còn $\approx 0{,}092$, nhỏ hơn KL gần 300 lần.
+\end{block}
+\column{0.5\textwidth}
+\begin{itemize}
+\item Bộ tối ưu khi đó ưu tiên ép KL về 0, tức $q(z|x)\approx p(z)$: mã gần như không mang thông tin về $x$ \suyluan.
+\item AE không có KL nên cộng hay trung bình chỉ đổi thang của gradient (quan trọng với SGD, phần 8).
+\end{itemize}
+\end{columns}
+\nguon{\tep{results/tong_hop/tong_hop.md}, bảng E1.}
+\end{frame}
+
+\begin{frame}{AE tuyến tính học cùng không gian con với PCA}
+\begin{columns}[c]
+\column{0.42\textwidth}
+\centering\includegraphics[width=\linewidth]{pca.pdf}
+\column{0.58\textwidth}
+\small
+\begin{itemize}
+\item Bỏ hàm kích hoạt: $z = W^\top x$, $\hat x = W z$, với $W\in\mathbb{R}^{784\times d}$, loss $\sum\|x - WW^\top x\|^2$.
+\item Muốn sai số nhỏ nhất thì $W$ phải chiếu $x$ lên $d$ hướng mà dữ liệu trải rộng nhất: đúng các hướng PCA (hình: $d=1$ trong 2 chiều; đoạn xám là sai số).
+\item Mạng tuyến tính chỉ cắt được bằng mặt phẳng. ReLU và tích chập cho phép ``uốn'' mặt đó theo đa tạp chữ số, nên tái tạo tốt hơn PCA cùng số chiều \cite{hinton06}.
+\end{itemize}
+\vspace{1mm}
+{\scriptsize Mức trực giác: kết luận chính xác cần giả thiết dữ liệu đã trừ trung bình; lời giải $W$ chỉ duy nhất tới một phép quay trong không gian con.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{AE không có prior nên lấy $z$ từ Gaussian khớp mã huấn luyện}
+\small
+AE chỉ học $x\mapsto z\mapsto\hat x$; không có phân phối nào nói $z$ ``hợp lệ'' nằm ở đâu. Để sinh ảnh mới, nhóm khớp một Gaussian lên mã của 55 000 ảnh huấn luyện:
+\[ \hat\mu = \frac1N\sum_{n} z_n, \qquad \hat\Sigma = \frac{1}{N-1}\sum_n (z_n-\hat\mu)(z_n-\hat\mu)^\top + 10^{-6} I \]
+\[ \hat\Sigma = LL^\top \ \text{(Cholesky)}, \qquad \varepsilon\sim\N(0,I), \qquad z = \hat\mu + L\varepsilon \;\sim\; \N(\hat\mu,\hat\Sigma) \]
+\begin{itemize}
+\item Mã: \ma{src/sampling.py\#L21-L33}{fit\_gaussian, sample\_gaussian}; nhánh AE trong \ma{src/sampling.py\#L56-L63}{generate}. Thống kê lưu trong checkpoint (\ma{src/ae_vae/train.py\#L150-L160}{train.py}).
+\item Hạn chế: mã AE thật không nhất thiết có dạng Gaussian, nên mẫu có thể rơi vào vùng trống giữa các cụm (xem bản đồ ẩn, phần 7).
+\item VAE thì không cần bước này: lấy thẳng $z\sim\N(0,I)$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: Phần 1}
+\small
+\tukiem{
+\begin{enumerate}
+\item Vì sao BCE trong mã dùng \texttt{reduction="sum"} rồi chia cho batch, không dùng \texttt{"mean"}?
+\item AE tuyến tính với MSE học được gì?
+\item AE sinh ảnh mới bằng cách nào, và vì sao cách đó có thể sinh ảnh lỗi?
+\end{enumerate}}{
+\begin{enumerate}
+\item BCE cộng trên 784 pixel là $-\log p(x|z)$ của mô hình Bernoulli. Lấy trung bình tương đương nhân KL với 784, mất đúng tỉ lệ của ELBO.
+\item Không gian con của $d$ thành phần chính đầu tiên (như PCA).
+\item Khớp $\N(\hat\mu,\hat\Sigma)$ lên mã tập huấn luyện rồi lấy mẫu; mã thật không Gaussian nên mẫu có thể nằm ở vùng không có ảnh nào.
+\end{enumerate}}
+\end{frame}
+
+% =====================================================================
+% PHẦN 2
+% =====================================================================
+\begin{frame}[label=phan2]{Kernel 4, stride 2, padding 1 cho đúng $28\to14\to7$}
+\small
+Công thức kích thước (một chiều, áp cho cả cao và rộng) \cite{dumoulin16}:
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{block}{Conv2d (encoder)}
+\[ H_{\text{out}} = \Big\lfloor \frac{H_{\text{in}} + 2p - k}{s}\Big\rfloor + 1 \]
+$\frac{28+2-4}{2}+1 = \hl{14}$\qquad $\frac{14+2-4}{2}+1 = \hl{7}$
+\end{block}
+\column{0.5\textwidth}
+\begin{block}{ConvTranspose2d (decoder)}
+\[ H_{\text{out}} = (H_{\text{in}}-1)\,s - 2p + k \]
+$(7-1)\cdot2-2+4 = \hl{14}$\qquad $(14-1)\cdot2-2+4 = \hl{28}$
+\end{block}
+\end{columns}
+\vspace{2mm}
+\begin{itemize}
+\item $k=4, s=2, p=1$ giảm (hoặc tăng) đúng một nửa mỗi lớp, không cần pooling, như DCGAN.
+\item ConvTranspose là phép ngược về \emph{hình dạng} của Conv cùng tham số, không phải phép ngược về giá trị.
+\item Mã: docstring \ma{src/ae_vae/models.py\#L7-L15}{models.py, dòng 7--15}; kiểm thử \ma{tests/test_models.py\#L9-L15}{test\_shapes\_ae\_vae}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Encoder: hai lớp tích chập rồi một hoặc hai đầu tuyến tính}
+\small
+\centering
+\begin{tabular}{@{}l l r@{}}
+\toprule
+Lớp & Đầu ra (bỏ chiều batch) & Số tham số\\
+\midrule
+Đầu vào & $1\times28\times28$ & \\
+Conv $1\to32$, $k4\,s2\,p1$, ReLU & $32\times14\times14$ & $32\cdot1\cdot16+32 = 544$\\
+Conv $32\to64$, $k4\,s2\,p1$, ReLU & $64\times7\times7$ & $64\cdot32\cdot16+64 = 32\,832$\\
+Flatten & $3136$ & \\
+Linear $\mu$: $3136\to32$ & $32$ & $3136\cdot32+32 = 100\,384$\\
+Linear $\log\sigma^2$ (chỉ VAE) & $32$ & $100\,384$\\
+\midrule
+Encoder AE / VAE & & $133\,760$ / $234\,144$\\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{itemize}
+\item Tham số Conv = $C_{\text{out}}\cdot C_{\text{in}}\cdot k^2 + C_{\text{out}}$ (bias); Linear = $n_{\text{in}}\cdot n_{\text{out}} + n_{\text{out}}$.
+\item $3136 = 64\cdot7\cdot7$. Phần lớn tham số encoder nằm ở đầu tuyến tính, không ở tích chập.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Decoder: tuyến tính lên $128\times7\times7$ rồi hai ConvTranspose}
+\small
+\centering
+\begin{tabular}{@{}l l r@{}}
+\toprule
+Lớp & Kích thước đầu ra & Số tham số\\
+\midrule
+Linear $32\to6272$, \texttt{view} & $128\times7\times7$ & $32\cdot6272+6272 = 206\,976$\\
+BatchNorm(128), ReLU & $128\times7\times7$ & $2\cdot128 = 256$\\
+ConvT $128\to64$, $k4\,s2\,p1$ & $64\times14\times14$ & $128\cdot64\cdot16+64 = 131\,136$\\
+BatchNorm(64), ReLU & $64\times14\times14$ & $128$\\
+ConvT $64\to1$, $k4\,s2\,p1$ & $1\times28\times28$ (logit) & $64\cdot16+1 = 1\,025$\\
+\midrule
+Decoder & & $339\,521$\\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\[ \text{AE} = 133\,760 + 339\,521 = \hl{473\,281}, \qquad \text{VAE} = 234\,144 + 339\,521 = \hl{573\,665} \quad (z=32) \]
+\scriptsize Khớp \tep{docs/HUONG_DAN_DOC_MA.md} và \texttt{n\_params} trong \texttt{history.json} (VAE $z=32$: 573 665). Decoder này dùng lại nguyên vẹn làm Generator của DCGAN (339 521 tham số).
+\end{frame}
+
+\begin{frame}{Một khuôn chung: AE và VAE chỉ khác ở đầu $\log\sigma^2$}
+\centering
+\begin{tikzpicture}[font=\scriptsize,x=0.88mm,y=1mm]
+\tikzset{t/.style={draw=hustprimary,fill=hustprimary!10,align=center,inner sep=1pt}}
+\node[t,minimum width=8mm,minimum height=16mm] (a) at (0,0) {$1$\\$28^2$};
+\node[t,minimum width=8mm,minimum height=11mm] (b) at (19,0) {$32$\\$14^2$};
+\node[t,minimum width=8mm,minimum height=8mm] (c) at (38,0) {$64$\\$7^2$};
+\node[t,minimum width=7mm,minimum height=5mm] (mu) at (56,6) {$\mu$};
+\node[t,fill=orange!20,draw=orange!80!black,minimum height=5mm] (lv) at (56,-6) {$\log\sigma^2$};
+\node[ngaunhien,minimum size=7mm] (z) at (73,0) {$z$};
+\node[t,minimum width=8mm,minimum height=8mm] (d) at (92,0) {$128$\\$7^2$};
+\node[t,minimum width=8mm,minimum height=11mm] (e) at (111,0) {$64$\\$14^2$};
+\node[t,minimum width=8mm,minimum height=16mm] (f) at (130,0) {$1$\\$28^2$};
+\draw[mui] (a)--node[above=1mm]{Conv}(b); \draw[mui] (b)--node[above=1mm]{Conv}(c);
+\draw[mui] (c)--(mu); \draw[mui] (c)--(lv);
+\draw[mui] (mu)--(z); \draw[mui,orange!80!black] (lv)--(z);
+\draw[mui] (z)--node[above=1mm]{Linear}(d); \draw[mui] (d)--node[above=1mm]{ConvT}(e); \draw[mui] (e)--node[above=1mm]{ConvT}(f);
+\node[below=1mm of f]{logit $\to\sigma$};
+\draw[decorate,decoration={brace,amplitude=2mm,mirror}] (-4,-12)--(42,-12) node[midway,below=2.5mm]{encoder};
+\draw[decorate,decoration={brace,amplitude=2mm,mirror}] (87,-12)--(134,-12) node[midway,below=2.5mm]{decoder = Generator của GAN};
+\end{tikzpicture}
+\vspace{3mm}
+\small
+\begin{itemize}
+\item AE: $z=\mu(x)$, xác định. VAE: thêm đầu $\log\sigma^2$ màu cam và $z=\mu+\sigma\odot\varepsilon$ (phần 4).
+\item Cùng decoder cho AE, VAE, GAN: khác biệt kết quả đến từ hàm mục tiêu, không từ dung lượng mạng.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Mã \texttt{models.py}: Encoder và Decoder dựng từ bảng \texttt{ARCHS}}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{lstlisting}
+class Encoder(nn.Module):
+  def __init__(self, z_dim, variational,
+               arch="mnist", extra_ch=0):
+    a = ARCHS[arch]
+    layers, prev = [], a["in_ch"] + extra_ch
+    for c in a["enc"]:            # (32, 64)
+      layers += [nn.Conv2d(prev, c, 4, 2, 1),
+                 nn.ReLU()]
+      prev = c
+    self.conv = nn.Sequential(*layers,
+                              nn.Flatten())
+    feat = a["enc"][-1] * a["hw"] * a["hw"]
+    self.mu = nn.Linear(feat, z_dim)
+    self.logvar = (nn.Linear(feat, z_dim)
+                   if variational else None)
+\end{lstlisting}
+\column{0.5\textwidth}
+\begin{lstlisting}
+class Decoder(nn.Module):
+  def __init__(self, z_dim, use_bn=True,
+               arch="mnist"):
+    self.fc = nn.Linear(z_dim, 128 * 7 * 7)
+    layers = [BN(128), nn.ReLU()]
+    # (128 -> 64): ConvT + BN + ReLU
+    layers += [nn.ConvTranspose2d(128, 64,
+               4, 2, 1), BN(64), nn.ReLU()]
+    layers.append(nn.ConvTranspose2d(64, 1,
+                  4, 2, 1))       # logit
+  def forward(self, z):
+    return self.net(self.fc(z)
+                    .view(-1, 128, 7, 7))
+\end{lstlisting}
+\end{columns}
+\scriptsize Rút gọn, đã thay giá trị của \texttt{"mnist"} vào Decoder cho dễ đọc. Mã gốc: \ma{src/ae_vae/models.py\#L30-L33}{ARCHS}, \ma{src/ae_vae/models.py\#L45-L60}{Encoder}, \ma{src/ae_vae/models.py\#L63-L79}{Decoder}.
+\end{frame}
+
+\begin{frame}[fragile]{Mã \texttt{models.py}: VAE thêm đúng một hàm \texttt{reparameterize}}
+\begin{columns}[T]
+\column{0.45\textwidth}
+\begin{lstlisting}
+class AE(nn.Module):
+  def encode(self, x, y=None):
+    return self.encoder(x)[0]   # chi mu
+  def forward(self, x, y=None):
+    z = self.encode(x)
+    return self.decode(z), z
+\end{lstlisting}
+\column{0.55\textwidth}
+\begin{lstlisting}
+class VAE(nn.Module):
+  def encode(self, x, y=None):
+    return self.encoder(x)      # (mu, logvar)
+  @staticmethod
+  def reparameterize(mu, logvar):
+    eps = torch.randn_like(mu)
+    return mu + torch.exp(0.5 * logvar) * eps
+  def forward(self, x, y=None):
+    mu, logvar = self.encode(x)
+    z = self.reparameterize(mu, logvar)
+    return self.decode(z), mu, logvar
+\end{lstlisting}
+\end{columns}
+\small
+\begin{itemize}
+\item Encoder trả \texttt{logvar} $=\log\sigma^2$ thay vì $\sigma$: không cần ràng buộc dương; $\sigma = \exp(\tfrac12\,\texttt{logvar})$.
+\item Mã gốc: \ma{src/ae_vae/models.py\#L82-L100}{AE}, \ma{src/ae_vae/models.py\#L103-L133}{VAE}, đếm tham số \ma{src/ae_vae/models.py\#L165-L166}{count\_params}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: Phần 2}
+\small
+\tukiem{
+\begin{enumerate}
+\item Tính kích thước sau Conv $k4\,s2\,p1$ với đầu vào $14\times14$, và sau ConvT cùng tham số với đầu vào $14\times14$.
+\item Vì sao VAE nhiều hơn AE đúng 100 384 tham số ở $z=32$?
+\item Ở $z=2$, AE có bao nhiêu tham số? (gợi ý: chỉ đổi hai lớp Linear)
+\end{enumerate}}{
+\begin{enumerate}
+\item Conv: $(14+2-4)/2+1 = 7$. ConvT: $(14-1)\cdot2-2+4 = 28$.
+\item Thêm đầu Linear $\log\sigma^2$: $3136\cdot32+32 = 100\,384$.
+\item $33\,376 + (3136\cdot2+2) + (2\cdot6272+6272) + 132\,545 = 191\,011$, khớp \tep{docs/HUONG_DAN_DOC_MA.md}.
+\end{enumerate}}
+\end{frame}
+
+% =====================================================================
+% PHẦN 3
+% =====================================================================
+\begin{frame}[label=phan3]{VAE là mô hình sinh hai bước: lấy $z$ rồi lấy $x$}
+\begin{columns}[c]
+\column{0.38\textwidth}
+\centering
+\begin{tikzpicture}
+\node[ngaunhien] (z) at (0,1.6) {$z$};
+\node[ngaunhien,fill=black!15,draw=black] (x) at (0,0) {$x$};
+\draw[mui] (z) -- node[right,font=\scriptsize]{$p_\theta(x|z)$} (x);
+\draw[mui,dashed,hustprimary] (x) to[bend left=45] node[left,font=\scriptsize]{$q_\phi(z|x)$} (z);
+\node[font=\scriptsize,right=2mm of z]{$p(z)=\N(0,I)$};
+\end{tikzpicture}
+\par\scriptsize nét liền: mô hình sinh (decoder)\\ nét đứt: suy diễn gần đúng (encoder)
+\column{0.62\textwidth}
+\small
+\begin{itemize}
+\item Sinh ảnh: $z\sim\N(0,I)$, rồi $x\sim p_\theta(x|z)$ với decoder cho tham số Bernoulli \cite{kingma14}.
+\item Muốn cực đại $\log p_\theta(x)$, nhưng
+\[ p_\theta(x) = \int p(z)\,p_\theta(x|z)\,dz \]
+là tích phân trên 32 chiều qua một mạng nơ-ron: không tính được.
+\item Posterior $p_\theta(z|x) = p(z)p_\theta(x|z)/p_\theta(x)$ cũng không tính được, nên dùng encoder $\qz = \N\big(\mu_\phi(x),\mathrm{diag}\,\sigma^2_\phi(x)\big)$ để xấp xỉ nó \cite{kingma19,doersch16}.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Bất đẳng thức Jensen cho một cận dưới của $\log p(x)$}
+\small
+Nhân và chia cho $\qz$ trong tích phân (đúng với mọi $q$ dương):
+\[ \log p_\theta(x) = \log\int \qz\,\frac{p_\theta(x,z)}{\qz}\,dz = \log\ \E_{\qz}\!\left[\frac{p_\theta(x,z)}{\qz}\right] \]
+$\log$ là hàm lõm nên $\log\E[Y] \ge \E[\log Y]$ (Jensen):
+\[ \log p_\theta(x) \;\ge\; \E_{\qz}\big[\log p_\theta(x,z) - \log\qz\big] \;=:\; \hlm{\mathrm{ELBO}(x;\theta,\phi)} \]
+\begin{block}{Ý nghĩa}
+ELBO (evidence lower bound) tính được bằng lấy mẫu từ $q$. Đẩy ELBO lên là đẩy một cận dưới của $\log p(x)$ lên. Còn thiếu: cận chặt tới đâu? (slide sau)
+\end{block}
+\end{frame}
+
+\begin{frame}{Khoảng hở của cận đúng bằng KL tới posterior thật}
+\small
+$\log p_\theta(x)$ không phụ thuộc $z$, nên bằng kỳ vọng của chính nó theo $q$. Dùng $p_\theta(x) = p_\theta(x,z)/p_\theta(z|x)$:
+\begin{align*}
+\log p_\theta(x) &= \E_{q}\Big[\log \frac{p_\theta(x,z)}{p_\theta(z|x)}\Big]
+ = \E_{q}\Big[\log \frac{p_\theta(x,z)}{\qz}\cdot\frac{\qz}{p_\theta(z|x)}\Big]\\
+&= \underbrace{\E_{q}\Big[\log \frac{p_\theta(x,z)}{\qz}\Big]}_{\mathrm{ELBO}}
+ + \underbrace{\E_{q}\Big[\log\frac{\qz}{p_\theta(z|x)}\Big]}_{\KL(\qz\,\|\,p_\theta(z|x))\ \ge\ 0}
+\end{align*}
+\begin{itemize}
+\item Ra lại kết quả Jensen, và biết thêm khoảng hở: ELBO $= \log p(x)$ khi và chỉ khi $q$ trùng posterior thật \cite{kingma19}.
+\item Cực đại ELBO theo $\phi$ (với $\theta$ cố định) là kéo $q$ lại gần posterior; theo $\theta$ là tăng $\log p(x)$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{ELBO tách thành tái tạo trừ KL tới prior}
+\small
+Viết $p_\theta(x,z) = p_\theta(x|z)\,p(z)$ rồi tách log:
+\[ \mathrm{ELBO} = \E_{q}\big[\log p_\theta(x|z)\big] + \E_{q}\Big[\log\frac{p(z)}{\qz}\Big]
+\]\[ \phantom{\mathrm{ELBO}} = \underbrace{\E_{\qz}\big[\log p_\theta(x|z)\big]}_{\text{tái tạo}} - \underbrace{\KL\big(\qz\,\|\,p(z)\big)}_{\text{điều chuẩn}} \]
+Decoder Bernoulli (phần 1), một mẫu $z^{(1)}\sim q$: \quad $\displaystyle \mathcal{L}_{\text{VAE}}(x) = -\mathrm{ELBO} \approx \sum_{i=1}^{784}\mathrm{BCE}\big(x_i, \hat x_i(z^{(1)})\big) + \KL\big(\qz\,\|\,\N(0,I)\big)$
+\begin{itemize}
+\item Mã: \ma{src/ae_vae/train.py\#L46-L49}{vae\_loss} trả \texttt{bce + beta * kl}, $\beta=1$. AE chỉ có số hạng BCE (\ma{src/ae_vae/train.py\#L124-L127}{train.py}).
+\item KL kéo mọi $q(z|x)$ về $\N(0,I)$, nhờ đó khi sinh lấy được $z\sim\N(0,I)$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{KL giữa hai Gaussian một chiều có dạng đóng}
+\small
+$q=\N(\mu,\sigma^2)$, $p=\N(0,1)$. Viết log mật độ:
+\[ \log q(z) = -\tfrac12\log(2\pi\sigma^2) - \tfrac{(z-\mu)^2}{2\sigma^2}, \qquad \log p(z) = -\tfrac12\log(2\pi) - \tfrac{z^2}{2} \]
+Lấy kỳ vọng theo $q$, dùng $\E_q[(z-\mu)^2]=\sigma^2$ và $\E_q[z^2]=\sigma^2+\mu^2$:
+\begin{align*}
+\KL(q\|p) = \E_q[\log q - \log p]
+&= -\tfrac12\log\sigma^2 - \tfrac{\sigma^2}{2\sigma^2} + \tfrac{\sigma^2+\mu^2}{2}\\
+&= \hlm{\tfrac12\big(\mu^2 + \sigma^2 - 1 - \log\sigma^2\big)}
+\end{align*}
+\begin{itemize}
+\item Bằng 0 đúng khi $\mu=0,\ \sigma=1$; tăng khi $\mu$ lệch 0 hoặc $\sigma$ khác 1 (vì $\sigma^2-1-\log\sigma^2\ge0$).
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Hiệp phương sai chéo nên KL nhiều chiều là tổng từng chiều}
+\small
+$q=\N(\mu,\mathrm{diag}\,\sigma^2)$ và $p=\N(0,I)$ đều tách được thành tích theo chiều $j$, nên log tách thành tổng:
+\[ \KL\big(\qz\,\|\,\N(0,I)\big) = \sum_{j=1}^{d}\tfrac12\big(\mu_j^2+\sigma_j^2-1-\log\sigma_j^2\big) = -\tfrac12\sum_{j=1}^{d}\big(1+\log\sigma_j^2-\mu_j^2-\sigma_j^2\big) \]
+Dạng cuối chính là công thức trong phụ lục B của \cite{kingma14} và trong mã:
+\begin{lstlisting}
+def kl_divergence(mu, logvar):
+    return -0.5 * (1 + logvar - mu.pow(2) - logvar.exp()).sum() / mu.shape[0]
+\end{lstlisting}
+\begin{itemize}
+\item \ma{src/ae_vae/train.py\#L41-L43}{kl\_divergence}: cộng trên chiều ẩn, trung bình theo batch.
+\item Kiểm thử \ma{tests/test_models.py\#L26-L30}{test\_kl\_matches\_closed\_form} so với công thức một chiều ở $\mu=1{,}5$, $\sigma=0{,}7$; \ma{tests/test_models.py\#L18-L23}{test\_kl\_nonnegative\_and\_zero\_at\_prior}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Ví dụ tính tay: $\mu=1$, $\sigma=0{,}5$ cho KL $\approx 0{,}818$ nat}
+\small
+\[ \KL = -\log\sigma + \frac{\sigma^2+\mu^2}{2} - \frac12 = \underbrace{\soKLvdA}_{-\log 0{,}5} + \underbrace{\soKLvdB}_{(0{,}25+1)/2} - 0{,}5 = \hlm{\soKLvd}\ \text{nat} \]
+\centering\includegraphics[width=\linewidth]{kl_gauss.pdf}
+\raggedright Phần $\mu^2/2 = 0{,}5$ do lệch tâm, phần còn lại do $\sigma$ hẹp hơn prior.
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: Phần 3}
+\small
+\tukiem{
+\begin{enumerate}
+\item Viết $\log p(x) = \text{ELBO} + ?$ và nói vì sao ELBO là cận dưới.
+\item KL trong loss VAE là KL giữa hai phân phối nào? Vì sao tính được dạng đóng?
+\item Tính KL khi $\mu=2$, $\sigma=1$.
+\end{enumerate}}{
+\begin{enumerate}
+\item $+\,\KL(q_\phi(z|x)\,\|\,p_\theta(z|x)) \ge 0$; hoặc Jensen vì $\log$ lõm.
+\item Giữa $q_\phi(z|x)=\N(\mu,\mathrm{diag}\,\sigma^2)$ và prior $\N(0,I)$; cả hai Gaussian, hiệp phương sai chéo nên tách thành tổng các KL một chiều.
+\item $\tfrac12(4+1-1-0) = 2$ nat.
+\end{enumerate}}
+\end{frame}
+
+% =====================================================================
+% PHẦN 4
+% =====================================================================
+\begin{frame}[label=phan4]{Gradient không đi qua phép lấy mẫu $z\sim\N(\mu,\sigma^2)$}
+\small
+Cần $\nabla_\phi\,\E_{\qz}[f(z)]$ với $f(z) = \log p_\theta(x|z)$. Phân phối lấy kỳ vọng phụ thuộc $\phi$:
+\[ \nabla_\phi \int q_\phi(z|x)\,f(z)\,dz \;\ne\; \int q_\phi(z|x)\,\nabla_\phi f(z)\,dz \;\;(=0\ \text{vì $f$ không chứa }\phi) \]
+\begin{columns}[c]
+\column{0.45\textwidth}
+\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[tatdinh] (mu) {$\mu$};
+\node[tatdinh,below=4mm of mu] (s) {$\sigma$};
+\node[ngaunhien,right=10mm of $(mu)!0.5!(s)$] (z) {$z$};
+\node[tatdinh,right=8mm of z] (f) {$f$};
+\draw[mui] (mu)--(z); \draw[mui] (s)--(z); \draw[mui] (z)--(f);
+\draw[mui,red!70!black,dashed] (f.north) to[bend right=40] node[above,font=\scriptsize]{$\partial f/\partial\mu$ ?} (mu.north);
+\node[red!70!black,font=\large] at ($(z)+(0,0.0)$) {\textbf{×}};
+\end{tikzpicture}
+\par\scriptsize nút tròn cam = ngẫu nhiên
+\column{0.55\textwidth}
+\begin{itemize}
+\item Một mẫu $z$ cụ thể là một con số rút ra, không phải hàm khả vi của $\mu,\sigma$: autograd không có $\partial z/\partial\mu$.
+\item Ước lượng score function (REINFORCE) vẫn được nhưng phương sai lớn \cite{kingma14}.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Đổi biến $z=\mu+\sigma\varepsilon$ tách ngẫu nhiên khỏi gradient}
+\begin{columns}[c]
+\column{0.45\textwidth}
+\centering
+\begin{tikzpicture}
+\node[tatdinh] (mu) {$\mu$};
+\node[tatdinh,below=4mm of mu] (s) {$\sigma$};
+\node[ngaunhien,below=4mm of s] (e) {$\varepsilon$};
+\node[tatdinh,right=10mm of s] (z) {$z$};
+\node[tatdinh,right=8mm of z] (f) {$f$};
+\draw[mui] (mu)--(z); \draw[mui] (s)--(z); \draw[mui] (e)--(z); \draw[mui] (z)--(f);
+\draw[mui,green!45!black,dashed] (f.north) to[bend right=40] node[above,font=\scriptsize]{gradient} (mu.north);
+\node[font=\scriptsize,below=1mm of e]{$\varepsilon\sim\N(0,I)$, không có tham số};
+\end{tikzpicture}
+\column{0.55\textwidth}
+\small
+\[ \E_{\qz}[f(z)] = \E_{\varepsilon\sim\N(0,I)}\big[f(\mu_\phi+\sigma_\phi\odot\varepsilon)\big] \]
+Phân phối của $\varepsilon$ không phụ thuộc $\phi$ nên được đổi chỗ $\nabla$ và $\E$:
+\[ \nabla_\phi\E[f] = \E_\varepsilon\big[\nabla_\phi f(\mu_\phi+\sigma_\phi\odot\varepsilon)\big] \approx \nabla_\phi f(z^{(1)}) \]
+\[ \frac{\partial z}{\partial\mu} = 1,\qquad \frac{\partial z}{\partial\sigma} = \varepsilon,\qquad \frac{\partial z}{\partial \log\sigma^2} = \tfrac12\,\sigma\,\varepsilon \]
+\end{columns}
+\vspace{1mm}
+\small Kingma và Welling gọi là reparameterization trick; Rezende và cộng sự đề xuất cùng lúc dưới tên stochastic backpropagation \cite{kingma14,rezende14}.
+\end{frame}
+
+\begin{frame}[fragile]{Mã và kiểm thử xác nhận gradient tới được $\mu$ và $\log\sigma^2$}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{lstlisting}
+# models.py, VAE.reparameterize
+eps = torch.randn_like(mu)
+return mu + torch.exp(0.5 * logvar) * eps
+\end{lstlisting}
+\begin{lstlisting}
+# test_models.py
+def test_reparameterize_statistics():
+  mu = full((20000, 1), 2.0)
+  lv = full(..., 2*log(0.5))
+  z = VAE.reparameterize(mu, lv)
+  assert |z.mean() - 2.0| < 0.02
+  assert |z.std() - 0.5| < 0.02
+\end{lstlisting}
+\column{0.5\textwidth}
+\begin{lstlisting}
+def test_reparameterization_gradient_
+        reaches_mu_and_logvar():
+  model = VAE(8)
+  x = torch.rand(6, 1, 28, 28)
+  logits, mu, lv = model(x)
+  loss, _, _ = vae_loss(logits, x, mu, lv)
+  loss.backward()
+  assert model.encoder.mu.weight.grad
+             .abs().sum() > 0
+  assert model.encoder.logvar.weight.grad
+             .abs().sum() > 0
+\end{lstlisting}
+\end{columns}
+\scriptsize Rút gọn. Mã gốc: \ma{src/ae_vae/models.py\#L119-L128}{reparameterize}, \ma{tests/test_models.py\#L33-L40}{test\_reparameterization\_gradient\_reaches\_mu\_and\_logvar}, \ma{tests/test_models.py\#L43-L47}{test\_reparameterize\_statistics}. Chạy: \texttt{pytest tests/test\_models.py -q}.
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: Phần 4}
+\small
+\tukiem{
+\begin{enumerate}
+\item Vì sao không lan truyền ngược trực tiếp qua $z\sim\N(\mu,\sigma^2)$?
+\item Với $z=\mu+\sigma\varepsilon$, tính $\partial z/\partial\mu$, $\partial z/\partial\sigma$, $\partial z/\partial\log\sigma^2$.
+\item Khi đánh giá \texttt{recon\_mse}, mã giải mã từ $z$ nào, vì sao?
+\end{enumerate}}{
+\begin{enumerate}
+\item Phép lấy mẫu là nút ngẫu nhiên, không có đạo hàm theo $\mu,\sigma$; phân phối lấy kỳ vọng phụ thuộc tham số nên không đổi chỗ $\nabla$ và $\E$.
+\item $1$; $\varepsilon$; $\tfrac12\sigma\varepsilon$ (vì $\sigma=e^{\frac12\log\sigma^2}$).
+\item Từ $z=\mu$ (xác định), để so được với AE: \ma{src/ae_vae/train.py\#L73}{train.py, dòng 73}.
+\end{enumerate}}
+\end{frame}
+
+% =====================================================================
+% PHẦN 5
+% =====================================================================
+\begin{frame}[label=phan5]{Một bước huấn luyện VAE gồm sáu thao tác}
+\small
+\begin{block}{Thuật toán: một bước của \texttt{train\_ae\_vae} (VAE)}
+\begin{enumerate}
+\item Lấy batch $x$ gồm $B=128$ ảnh (xáo trộn theo seed; bỏ batch cuối thiếu).
+\item Encoder: $(\mu,\log\sigma^2) = \mathrm{Enc}_\phi(x)$.
+\item Lấy $\varepsilon\sim\N(0,I)$, đặt $z=\mu+\exp(\tfrac12\log\sigma^2)\odot\varepsilon$.
+\item Decoder: $\text{logit} = \mathrm{Dec}_\theta(z)$.
+\item $\mathcal{L} = \frac1B\sum_b\big[\sum_{i}\mathrm{BCE}(x_{b,i},\sigma(\text{logit}_{b,i})) + \KL_b\big]$.
+\item \texttt{zero\_grad}, \texttt{backward}, \texttt{opt.step()} với Adam.
+\end{enumerate}
+\end{block}
+Cuối mỗi epoch: đo trên 5 000 ảnh kiểm định (\texttt{val\_mse}, \texttt{val\_bce}, \texttt{val\_kl}), ghi vào \texttt{history.json}; NaN hoặc vô cực thì dừng và ghi \texttt{diverged}.
+\nguon{\ma{src/ae_vae/train.py\#L113-L140}{train.py, dòng 113--140}.}
+\end{frame}
+
+\begin{frame}{Cấu hình đặt trước theo bài gốc, không chỉnh trên tập test}
+\small
+\centering
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+Siêu tham số & Giá trị & Lý do ngắn\\
+\midrule
+Bộ tối ưu & Adam, $\beta_1=0{,}9$, $\beta_2=0{,}999$ & mặc định của Adam \cite{kingma15}\\
+Tốc độ học & $10^{-3}$ & mặc định; đường học giảm đều\\
+Batch & 128 ($\sobuocEpoch$ bước/epoch) & bỏ batch lẻ, BatchNorm ổn định\\
+Số epoch & 30 & ngân sách chung cho AE, VAE, GAN\\
+$\beta$ (trọng số KL) & 1 & đúng ELBO\\
+Weight decay, lịch lr & không & giữ tối giản như bài gốc\\
+Dữ liệu & 55 000 / 5 000 / 10 000 & train / kiểm định / test\\
+Seed & 0, 1, 2 & báo cáo trung bình $\pm$ độ lệch chuẩn\\
+\bottomrule
+\end{tabularx}
+\nguon{\tep{docs/sieu-tham-so.md} mục 2; \ma{src/hparams.py\#L47-L58}{make\_optimizer}.}
+\end{frame}
+
+\begin{frame}{Đường học: VAE dừng sớm ở mức cao hơn AE từ $z=32$}
+\centering
+\includegraphics[width=0.95\linewidth]{duong_hoc.pdf}
+\small
+\begin{itemize}
+\item $z=2, 8$: AE và VAE gần chồng nhau. $z=32, 128$: VAE phẳng quanh $0{,}006$, AE tiếp tục giảm \quansat.
+\end{itemize}
+\nguon{\texttt{results/E1-*/history.json} (24 lượt); đường mảnh: từng seed, đậm: trung bình; \texttt{val\_mse} giải mã từ $z=\mu$.}
+\end{frame}
+
+\begin{frame}{VAE $z=32$ đã gần hội tụ, AE $z=32$ thì chưa hẳn}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\centering\includegraphics[width=\linewidth]{duong_hoc_z32.pdf}
+\column{0.5\textwidth}
+\small
+Trung bình 3 seed của \texttt{val\_mse}, epoch 20 $\to$ 30:
+\begin{itemize}
+\item VAE: $\soconvVAEa \to \soconvVAEb$, giảm \hl{\soconvVAEpct\,\%}.
+\item AE: $\soconvAEa \to \soconvAEb$, giảm \hl{\soconvAEpct\,\%}.
+\end{itemize}
+Số do \texttt{fig.py} tính lại từ \texttt{history.json}, khớp \tep{docs/sieu-tham-so.md}.
+\begin{block}{Hệ quả}
+So sánh AE với VAE ở 30 epoch là so ở cùng ngân sách, không phải ở điểm hội tụ của AE. E9 có bản 60 epoch (phần của em Nghĩa) để kiểm.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: Phần 5}
+\small
+\tukiem{
+\begin{enumerate}
+\item Một epoch có bao nhiêu bước? Vì sao bỏ batch cuối?
+\item Siêu tham số chọn trên tập nào?
+\item ``30 epoch đã đủ chưa?'' Trả lời bằng số.
+\end{enumerate}}{
+\begin{enumerate}
+\item $\lfloor 55\,000/128\rfloor = 429$; batch cố định giúp BatchNorm ổn định.
+\item Cấu hình chính đặt trước theo bài gốc; tập test chỉ để báo cáo; E9 chọn theo tập kiểm định 5 000 ảnh.
+\item VAE $z=32$ giảm \soconvVAEpct\,\% từ epoch 20 tới 30 (gần hội tụ); AE $z=32$ còn giảm \soconvAEpct\,\% (chưa hẳn), nên E9 chạy thêm bản 60 epoch.
+\end{enumerate}}
+\end{frame}
+
+% =====================================================================
+% PHẦN 6
+% =====================================================================
+\begin{frame}[label=phan6]{E1: AE tái tạo tốt dần theo $z$, VAE dừng ở $z=32$}
+\small
+\centering
+\begin{tabular}{@{}r cc cc@{}}
+\toprule
+& \multicolumn{2}{c}{\texttt{recon\_mse} (MSE/pixel, test)} & \multicolumn{2}{c}{VAE}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$z$ & AE & VAE & KL/ảnh (nat) & chiều hoạt động\\
+\midrule
+2 & $0{,}0405\pm0{,}0006$ & $0{,}0405\pm0{,}0007$ & $6{,}26\pm0{,}36$ & $2{,}00$\\
+8 & $0{,}0143\pm0{,}0003$ & $0{,}0146\pm0{,}0001$ & $17{,}3\pm0{,}2$ & $8{,}00$\\
+32 & $0{,}00317\pm0{,}000004$ & $0{,}00618\pm0{,}00010$ & $26{,}4\pm0{,}8$ & $31{,}7\pm0{,}6$\\
+128 & $0{,}000928\pm0{,}000051$ & $0{,}00609\pm0{,}00008$ & $26{,}2\pm0{,}5$ & $30{,}7\pm0{,}6$\\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{itemize}
+\item Trung bình $\pm$ độ lệch chuẩn trên 3 seed, 3/3 lượt đạt ở mọi dòng.
+\item $z=2$: AE và VAE bằng nhau trong nhiễu, nên mục tiêu M1 (AE tái tạo tốt hơn VAE ở mọi $z$) không đạt.
+\item $z=128$: AE tốt hơn VAE khoảng 6,6 lần.
+\end{itemize}
+\nguon{\tep{results/tong_hop/tong_hop.md} và \texttt{E1\_tai\_tao.csv}.}
+\end{frame}
+
+\begin{frame}{Sai số VAE đứng yên khi KL và số chiều hoạt động đứng yên}
+\centering
+\includegraphics[width=0.97\linewidth]{tai_tao_z.pdf}
+\small
+\begin{itemize}
+\item Ba đường của VAE cùng gãy ở $z=32$: thêm 96 chiều ở $z=128$ không thêm chiều hoạt động, không thêm KL, không giảm sai số \quansat.
+\end{itemize}
+\nguon{\texttt{results/tong\_hop/E1\_tai\_tao.csv}; thanh lỗi: độ lệch chuẩn 3 seed; đường chấm ở ô giữa: $=z$.}
+\end{frame}
+
+\begin{frame}{Chiều hoạt động đo xem $\mu_j(x)$ có thực sự đổi theo $x$}
+\small
+Định nghĩa của Burda và cộng sự \cite{burda16}: chiều $u$ hoạt động nếu
+\[ A_u = \mathrm{Cov}_x\big(\E_{u\sim q(u|x)}[u]\big) = \mathrm{Var}_x\big[\mu_u(x)\big] > 10^{-2} \]
+\begin{itemize}
+\item Mã: \ma{src/ae_vae/train.py\#L78}{\texttt{(mu\_all.var(0) > 0.01).sum()}} trên 10 000 ảnh test.
+\item Chiều ``sập'': $q(z_j|x)\approx p(z_j)=\N(0,1)$ với mọi $x$, tức $\mu_j\approx0$, $\sigma_j\approx1$, KL của chiều đó $\approx 0$. Decoder học cách bỏ qua chiều này.
+\item Bowman và cộng sự gặp trường hợp cực đoan: decoder mạnh (LSTM) khiến toàn bộ KL về 0, gọi là posterior collapse \cite{bowman16}.
+\item Ở đây sập một phần: VAE $z=128$ chỉ dùng $30{,}7$ chiều, khoảng 97 chiều còn lại sập. AE không có KL nên mọi chiều đều hoạt động.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{KL dừng quanh 26 nat: có thể là giới hạn thông tin của mã}
+\begin{columns}[c]
+\column{0.45\textwidth}
+\centering\includegraphics[width=\linewidth]{kl_epoch.pdf}
+\par\scriptsize KL kiểm định, trung bình 3 seed; epoch 30: $z=32$: \soklepC, $z=128$: \soklepD{} nat.
+\column{0.55\textwidth}
+\small
+\begin{itemize}
+\item Với $q(z)=\E_x q(z|x)$: $\E_x\KL(q(z|x)\|p(z)) = I_q(x;z) + \KL(q(z)\|p(z)) \ge I_q(x;z)$. KL trung bình là cận trên của số nat mã mang về $x$.
+\item Mỗi nat thêm vào mã phải ``trả'' đúng 1 nat trong loss. VAE ngừng mua thêm khi BCE không còn giảm tương xứng.
+\item Vì vậy cho thêm chiều ($z=128$) không giúp: thông tin vẫn khoảng 26 nat, dư chiều thì sập về prior \suyluan.
+\end{itemize}
+\begin{block}{Chưa kiểm}
+Giải thích này chưa được kiểm bằng đổi trọng số KL. Biến thể \texttt{beta\_0.5} của E9 (phần 8) là phép kiểm trực tiếp.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{$\beta$-VAE chỉnh trọng số KL giữa tái tạo và mã gọn}
+\small
+\[ \mathcal{L}_\beta(x) = \E_{\qz}\big[-\log p_\theta(x|z)\big] + \hlm{\beta}\,\KL\big(\qz\,\|\,p(z)\big) \]
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}
+\item $\beta=1$: VAE chuẩn, $-\mathcal{L}$ là ELBO (cấu hình của nhóm).
+\item $\beta>1$: giới hạn dung lượng kênh ẩn, ép mã gọn và tách yếu tố (disentangled), đổi lại tái tạo kém hơn \cite{higgins17}.
+\item $\beta<1$: nới KL, dự đoán tái tạo tốt hơn và KL cao hơn \suyluan.
+\end{itemize}
+\column{0.5\textwidth}
+\begin{block}{Dự đoán cần kiểm ở E9}
+Nếu KL thật sự là nút thắt thì \texttt{beta\_0.5} cho \texttt{recon\_mse} thấp hơn $0{,}00618$ và KL cao hơn 26 nat; \texttt{beta\_2}, \texttt{beta\_4} theo chiều ngược lại.
+\end{block}
+\vspace{1mm}
+Mã: tham số \texttt{beta} của \ma{src/ae_vae/train.py\#L46-L49}{vae\_loss}; biến thể đọc bởi \ma{src/hparams.py\#L30-L44}{parse\_variant}.
+\end{columns}
+\end{frame}
+
+\begin{frame}{VAE $z=32$ ra dáng chữ số từ epoch 1, nét dần về sau}
+\centering
+\setlength{\tabcolsep}{1pt}
+\begin{tabular}{ccccc}
+\includegraphics[width=0.19\linewidth]{E1-VAE-z32-s0/samples_epoch01.png} &
+\includegraphics[width=0.19\linewidth]{E1-VAE-z32-s0/samples_epoch05.png} &
+\includegraphics[width=0.19\linewidth]{E1-VAE-z32-s0/samples_epoch10.png} &
+\includegraphics[width=0.19\linewidth]{E1-VAE-z32-s0/samples_epoch20.png} &
+\includegraphics[width=0.19\linewidth]{E1-VAE-z32-s0/samples_epoch30.png}\\
+\scriptsize epoch 1 & \scriptsize 5 & \scriptsize 10 & \scriptsize 20 & \scriptsize 30
+\end{tabular}
+\small
+\begin{itemize}
+\item Cùng 64 vector nhiễu cố định (\texttt{GRID\_SEED} = 2024) ở mọi epoch, nên mỗi ô theo dõi được một mẫu.
+\item Epoch 1 đã có dáng chữ nhưng nhòe; từ epoch 10 nét rõ hơn; epoch 20 và 30 gần như không đổi, khớp đường học phẳng \quansat.
+\end{itemize}
+\nguon{\texttt{results/E1-VAE-z32-s0/samples\_epoch\{01,05,10,20,30\}.png}; chụp ở các epoch trong \ma{src/ae_vae/train.py\#L32-L33}{SNAPSHOT\_EPOCHS}.}
+\end{frame}
+
+\begin{frame}{Ở epoch 30, ảnh sinh của VAE giống chữ số hơn của AE}
+\begin{columns}[c]
+\column{0.3\textwidth}
+\centering\includegraphics[width=\linewidth]{E1-AE-z32-s0/samples_epoch30.png}\\[-1mm]
+{\scriptsize AE, $z$ từ Gaussian khớp mã}
+\column{0.3\textwidth}
+\centering\includegraphics[width=\linewidth]{E1-VAE-z32-s0/samples_epoch30.png}\\[-1mm]
+{\scriptsize VAE, $z\sim\N(0,I)$}
+\column{0.4\textwidth}
+\small
+\begin{itemize}
+\item AE: nhiều nét gãy, ghép nửa chữ; VAE: phần lớn đọc được \quansat.
+\item Số đo ủng hộ: FID (E3, 3 seed) AE $69{,}6\pm1{,}0$, VAE $38{,}2\pm1{,}0$; nhỏ hơn là tốt hơn.
+\item Nghịch lý: AE tái tạo tốt hơn nhưng sinh kém hơn. KL ép mã VAE lấp đầy quanh $\N(0,I)$; mã AE có vùng trống mà Gaussian khớp vẫn lấy mẫu vào \suyluan.
+\end{itemize}
+\end{columns}
+\nguon{\tep{results/tong_hop/tong_hop.md} (bảng E3).}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: Phần 6}
+\small
+\tukiem{
+\begin{enumerate}
+\item Đọc \texttt{recon\_mse} của AE và VAE ở $z=2$ và $z=128$; kết luận được gì?
+\item Chiều hoạt động định nghĩa thế nào? VAE $z=128$ có bao nhiêu?
+\item Vì sao VAE dừng giảm từ $z=32$? Đâu là phần đã đo, đâu là suy luận?
+\end{enumerate}}{
+\begin{enumerate}
+\item $z=2$: $0{,}0405$ cả hai, trong nhiễu (M1 không đạt). $z=128$: AE $0{,}000928$, VAE $0{,}00609$.
+\item $\mathrm{Var}_x[\mu_j(x)]>0{,}01$ \cite{burda16}; $30{,}7\pm0{,}6$.
+\item Đã đo: KL $\approx26$ nat và $\approx31$ chiều hoạt động ở cả $z=32$ và $128$. Suy luận: KL giới hạn thông tin mã giữ lại; chưa kiểm bằng đổi $\beta$.
+\end{enumerate}}
+\end{frame}
+
+% =====================================================================
+% PHẦN 7
+% =====================================================================
+\begin{frame}[label=phan7]{Bản đồ ẩn 2D: VAE gom mã quanh gốc, AE trải rộng hơn}
+\begin{columns}[c]
+\column{0.62\textwidth}
+\centering\includegraphics[width=\linewidth]{E2/latent_map_z2_s0.png}
+\column{0.38\textwidth}
+\small
+\begin{itemize}
+\item Mô hình $z=2$, seed 0; cùng 5 000 ảnh test, cùng giới hạn trục; màu là nhãn.
+\item VAE: mã nằm gọn trong khoảng $[-4,4]^2$, các cụm sát nhau. AE: cụm chữ 0 kéo dài tới khoảng 8, có vùng trống giữa các cụm \quansat.
+\item Đúng như KL dự đoán: mọi $q(z|x)$ bị kéo về $\N(0,I)$.
+\end{itemize}
+\end{columns}
+\nguon{\texttt{results/E2/latent\_map\_z2\_s0.png}; vẽ bởi \ma{src/ae_vae/latent.py\#L65-L79}{latent\_scatter}.}
+\end{frame}
+
+\begin{frame}{Nội suy tuyến tính: VAE mờ ở giữa, AE ghép nét hai chữ}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\centering\includegraphics[width=\linewidth]{E2/interp_z32_s0.png}
+\column{0.5\textwidth}
+\small
+\[ z(t) = (1-t)\,z_1 + t\,z_2,\quad t = 0, \tfrac19,\dots,1 \]
+\begin{itemize}
+\item $z_1, z_2$ là mã của hai ảnh test (VAE dùng $\mu$), 10 bước, 8 cặp; hình vẽ 4 cặp đầu, mỗi cặp hai hàng AE rồi VAE.
+\item AE: ảnh giữa giống hai chữ chồng lên nhau nhưng nét sắc. VAE: ảnh giữa mờ hơn, đổi dạng dồn vào vài bước giữa \quansat.
+\end{itemize}
+\nguon{\texttt{results/E2/interp\_z32\_s0.png}; \ma{src/ae_vae/latent.py\#L43-L50}{interpolate}.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ba số đo biến hình nội suy thành con số}
+\small
+Bộ phân loại MNIST (độ chính xác test $0{,}9888$) cho độ tin cậy $c_{p,s} = \max_k \mathrm{softmax}_k$ của ảnh bước $s$ trên cặp $p$; $P=8$ cặp, $S=10$ bước.
+\begin{columns}[c]
+\column{0.58\textwidth}
+\begin{itemize}
+\item $\texttt{mean\_conf} = \frac{1}{PS}\sum_{p,s}c_{p,s}$: ảnh dọc đường giống chữ số tới đâu.
+\item $\texttt{min\_conf} = \frac1P\sum_p\min_{1\le s\le S-2}c_{p,s}$: bước tệ nhất, bỏ hai đầu mút vì đó là ảnh thật được tái tạo.
+\item $\texttt{step\_cv} = \frac1P\sum_p \frac{\mathrm{std}_s\,d_{p,s}}{\mathrm{mean}_s\,d_{p,s}}$, $d_{p,s}=\|x_{p,s+1}-x_{p,s}\|_2$: nhỏ là đều bước (số đo riêng của nhóm).
+\end{itemize}
+\column{0.42\textwidth}
+\centering\includegraphics[width=\linewidth]{e2_buoc.pdf}
+\end{columns}
+\nguon{\ma{src/ae_vae/latent.py\#L53-L62}{path\_stats}; đường cong: \texttt{conf\_by\_step} trong \texttt{results/E2/e2\_stats.json}.}
+\end{frame}
+
+\begin{frame}{VAE không nội suy mượt hơn AE trong phạm vi nhiễu}
+\centering
+\includegraphics[width=0.85\linewidth]{e2_so_do.pdf}
+\small
+\begin{itemize}
+\item \texttt{mean\_conf}: AE $0{,}948\pm0{,}009$, VAE $0{,}953\pm0{,}003$, chênh nhỏ hơn độ lệch chuẩn.
+\item \texttt{min\_conf}: VAE thấp hơn ($0{,}631\pm0{,}024$ so với $0{,}724\pm0{,}064$); \texttt{step\_cv}: VAE gần gấp đôi. H2 không được ủng hộ.
+\end{itemize}
+\nguon{\tep{results/tong_hop/tong_hop.md} bảng E2; cột: trung bình 3 seed, chấm đen: từng seed.}
+\end{frame}
+
+\begin{frame}{Điểm giữa của hai mẫu Gaussian ngắn hơn mẫu thường $\sqrt2$ lần}
+\small
+Lấy $z_1,z_2\sim\N(0,I_d)$ độc lập.
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{block}{Chuẩn của một mẫu}
+$\E\|z\|^2 = \sum_{j=1}^d\E z_j^2 = d$, và với $d$ lớn $\|z\|$ tập trung quanh $\sqrt d$: mẫu nằm trên một ``vỏ cầu'', gần như không có mẫu ở gần gốc.
+\end{block}
+\column{0.5\textwidth}
+\begin{block}{Chuẩn của điểm giữa}
+$m = \tfrac12(z_1+z_2)$ là tổng Gaussian độc lập nên $m\sim\N(0,\tfrac14\cdot2I) = \N(0,\tfrac12 I)$.\\
+Vậy $\E\|m\|^2 = d/2$, $\|m\|\approx\sqrt{d/2} = \|z\|/\sqrt2$.
+\end{block}
+\end{columns}
+\vspace{1mm}
+\begin{itemize}
+\item $d=32$: $\sqrt d = \sosqrtd$, $\sqrt{d/2} = \sosqrthd$. White nêu ví dụ $d=100$: chuẩn giảm từ khoảng 10 xuống 7 ở điểm giữa, cách độ dài kỳ vọng hơn 4 độ lệch chuẩn \cite{white16}.
+\item Hệ quả: nội suy tuyến tính đi qua vùng mà prior gần như không bao giờ sinh ra, decoder ít được huấn luyện ở đó.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Nội suy cầu (slerp) giữ chuẩn của điểm giữa gần $\sqrt d$}
+\small
+\[ \mathrm{slerp}(z_1,z_2;t) = \frac{\sin((1-t)\Omega)}{\sin\Omega}\,z_1 + \frac{\sin(t\Omega)}{\sin\Omega}\,z_2,\qquad \cos\Omega = \frac{z_1\cdot z_2}{\|z_1\|\,\|z_2\|}\quad\text{\cite{white16}} \]
+\centering\includegraphics[width=\linewidth]{chuan_gauss.pdf}
+\raggedright Chuẩn trung bình: mẫu \sosimz, điểm giữa tuyến tính \sosimmid, slerp \sosimsl. \suyluan{} E2 chưa chạy slerp: chưa biết hiệu ứng này có góp vào \texttt{min\_conf} thấp của VAE.
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: Phần 7}
+\small
+\tukiem{
+\begin{enumerate}
+\item \texttt{min\_conf} bỏ hai đầu mút, vì sao? \texttt{step\_cv} lớn nghĩa là gì?
+\item Kết quả E2 có ủng hộ ``VAE nội suy mượt hơn AE'' không? Dẫn số.
+\item Vì sao điểm giữa của hai mẫu $\N(0,I_d)$ có chuẩn khoảng $\sqrt{d/2}$?
+\end{enumerate}}{
+\begin{enumerate}
+\item Hai đầu là ảnh thật được tái tạo, luôn tin cậy cao. \texttt{step\_cv} lớn: các bước không đều, ảnh đổi dồn vào vài bước.
+\item Không: \texttt{mean\_conf} $0{,}953\pm0{,}003$ so với $0{,}948\pm0{,}009$ trong nhiễu; \texttt{min\_conf} của VAE còn thấp hơn ($0{,}631$ so với $0{,}724$).
+\item $m=(z_1+z_2)/2\sim\N(0,\tfrac12I)$ nên $\E\|m\|^2=d/2$.
+\end{enumerate}}
+\end{frame}
+
+% =====================================================================
+% PHẦN 8
+% =====================================================================
+\begin{frame}[label=phan8]{Phần E9 của anh Long: 14 biến thể, mỗi biến thể đổi một thứ}
+\small
+\centering
+\begin{tabular}{@{}l l l@{}}
+\toprule
+Biến thể (\texttt{variant}) & Kiểm điều gì & Mô hình\\
+\midrule
+\texttt{lr\_3e-4}, \texttt{lr\_3e-3} & độ nhạy với tốc độ học (chia, nhân 3 lần) & VAE, AE\\
+\texttt{bs\_64}, \texttt{bs\_256} & độ nhạy với batch, cùng lr & VAE\\
+\texttt{beta\_0.5}, \texttt{beta\_2}, \texttt{beta\_4} & đánh đổi tái tạo và KL ($\beta$-VAE) \cite{higgins17} & VAE\\
+\texttt{opt\_adamw} & AdamW, weight decay $10^{-2}$ & VAE\\
+\texttt{opt\_sgd+lr\_1e-2}, \texttt{1e-3}, \texttt{1e-4} & SGD momentum 0,9 ở ba mức lr & VAE\\
+\texttt{opt\_rmsprop} & RMSprop, $\alpha=0{,}99$ & VAE\\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{itemize}
+\item 12 biến thể VAE $+$ 2 AE, $z=32$, 30 epoch, 3 seed: anh Long chạy \hl{42 lượt} trong tổng 104 lượt E9, khoảng 1 giờ 50 phút GPU. So với gốc E1 trên tập kiểm định; hơn gốc quá một độ lệch chuẩn mới gọi là tốt hơn.
+\item \texttt{tong\_hop.md} ghi E9 0/104: chưa có số kết quả.
+\end{itemize}
+\nguon{\tep{docs/sieu-tham-so.md} mục 4, 5; \tep{ke_hoach_lan_chay.csv} (dòng có ghi chú ``Long'').}
+\end{frame}
+
+\begin{frame}{SGD lr $10^{-2}$ phân kỳ vì bước tỉ lệ với độ lớn gradient}
+\small
+Loss cộng 784 pixel nên gradient lớn cỡ 784 lần bản trung bình \cite{kingma15}:
+\begin{columns}[T]
+\column{0.4\textwidth}
+\begin{block}{SGD momentum $\mu=0{,}9$}
+\vspace{-2mm}
+\begin{align*}
+b_t &= \mu\, b_{t-1} + g_t\\
+\theta_t &= \theta_{t-1} - \eta\, b_t
+\end{align*}
+$g\to c\,g$ thì bước nhân $c$. Trên $\tfrac c2\theta^2$ chỉ ổn định khi $\eta c < 2(1+\mu) = 3{,}8$; $\eta=10^{-2}$, $c=784$: $\eta c=7{,}84$.
+\end{block}
+\column{0.6\textwidth}
+\begin{block}{Adam}
+\vspace{-2mm}
+\begin{align*}
+m_t &= \beta_1 m_{t-1} + (1-\beta_1)g_t\\
+v_t &= \beta_2 v_{t-1} + (1-\beta_2)g_t^2\\
+\theta_t &= \theta_{t-1} - \alpha\,\frac{m_t/(1-\beta_1^t)}{\sqrt{v_t/(1-\beta_2^t)}+\epsilon}
+\end{align*}
+$g\to c\,g$: tử, mẫu cùng nhân $c$; bước $\lesssim\alpha$, không đổi.
+\end{block}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{Đồ chơi một chiều: gradient $\times784$ làm SGD nổ, Adam không đổi}
+\centering
+\includegraphics[width=0.9\linewidth]{sgd_adam.pdf}
+\small
+\begin{itemize}
+\item Cực tiểu $\tfrac c2\theta^2$ từ $\theta_0=1$, lr $10^{-2}$; $c=784$ giả lập loss cộng 784 pixel. SGD: $|\theta|$ nổ (cắt ở $10^{12}$). Adam: hai đường trùng nhau.
+\item Chỉ là minh họa; bằng chứng thật là lần chạy thử GPU (\tep{docs/sieu-tham-so.md} mục 4).
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Lệnh chạy của anh Long: hai kernel, lọc bằng \texttt{-{}-nguoi Long}}
+\begin{lstlisting}[language=bash]
+W=/kaggle/input/btl-eval-weights/inception_v3_google-0cc3c7bd.pth
+# kernel 1: seed 0, 1  (kernel 2: --seeds 2 va --slug btl-e9-long-b)
+python3 -m tools.make_kaggle_kernel --account <tk> --slug btl-e9-long-a \
+  --out kernels/btl-e9-long-a --dataset-source <tk>/btl-eval-weights \
+  --cmd "train --experiment E9 --nguoi Long --seeds 0,1 --kernel <tk>/btl-e9-long-a" \
+  --cmd "eval --experiment E9 --nguoi Long --seeds 0,1 --kernel <tk>/btl-e9-long-a --inception-weights $W"
+kaggle kernels push -p kernels/btl-e9-long-a
+\end{lstlisting}
+\small
+\begin{itemize}
+\item \texttt{-{}-nguoi Long} giữ các dòng kế hoạch có ghi chú bắt đầu bằng ``Long'': \ma{src/runner.py\#L78-L79}{runner.py, dòng 78--79}.
+\item Lượt phân kỳ vẫn được ghi \texttt{diverged}, không bỏ. Xong thì tải \texttt{nhat\_ky\_thi\_nghiem.csv} về \texttt{logs/long.csv} và mở PR; em Nghĩa gộp bằng \ma{tools/merge_logs.py}{merge\_logs}.
+\end{itemize}
+\nguon{\tep{docs/sieu-tham-so.md} mục 5; \texttt{<tk>} là tên tài khoản Kaggle của anh Long.}
+\end{frame}
+
+\begin{frame}{Câu thầy hay hỏi (1): hàm mất mát và trick}
+\small
+\begin{description}[Reparameterization]
+\item[Loss VAE] BCE cộng trên 784 pixel cộng KL giữa $\N(\mu,\sigma^2)$ và $\N(0,I)$; tổng là $-$ELBO.
+\item[Reparameterization] $z=\mu+\sigma\varepsilon$, $\varepsilon\sim\N(0,I)$; lấy mẫu trực tiếp là nút ngẫu nhiên không lan truyền ngược được; tách ra thì $\partial z/\partial\mu=1$, $\partial z/\partial\sigma=\varepsilon$.
+\item[KL dạng đóng] Hai Gaussian, chéo: $-\tfrac12\sum_j(1+\log\sigma_j^2-\mu_j^2-\sigma_j^2)$.
+\item[Vì sao cộng] Cộng theo pixel đúng là $-\log$ likelihood Bernoulli; trung bình làm KL nặng gấp 784 lần.
+\item[AE sinh ảnh] Không có prior: lấy $z$ từ Gaussian khớp trung bình và hiệp phương sai của mã tập huấn luyện.
+\end{description}
+\nguon{\tep{docs/cau-hoi-bao-ve.md}, mục Trần Hoàng Long.}
+\end{frame}
+
+\begin{frame}{Câu thầy hay hỏi (2): kết quả và siêu tham số}
+\small
+\begin{description}[Adam hay SGD]
+\item[Theo $z$] AE giảm đều: $0{,}0405 \to 0{,}0143 \to 0{,}00317 \to 0{,}000928$. VAE dừng ở $0{,}00618$ ($z=32$), $0{,}00609$ ($z=128$). Ở $z=2$ hai mô hình bằng nhau trong nhiễu: M1 không đạt.
+\item[Vì sao dừng] KL $\approx26$ nat ở cả $z=32$ và $128$, chỉ $\approx31$ chiều hoạt động; KL giới hạn thông tin (suy luận, chưa kiểm bằng đổi $\beta$).
+\item[Nội suy] Không kết luận VAE mượt hơn: $0{,}953\pm0{,}003$ so với $0{,}948\pm0{,}009$; \texttt{min\_conf} VAE thấp hơn.
+\item[Adam hay SGD] Adam tự chuẩn hóa theo độ lớn gradient; SGD lr $10^{-2}$ phân kỳ vì loss cộng 784 pixel.
+\item[30 epoch] VAE giảm \soconvVAEpct\,\% từ epoch 20 tới 30, AE còn \soconvAEpct\,\%; E9 có bản 60 epoch.
+\end{description}
+\nguon{\tep{docs/cau-hoi-bao-ve.md}; \tep{docs/sieu-tham-so.md} mục 3.}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra: Phần 8}
+\small
+\tukiem{
+\begin{enumerate}
+\item Biến thể E9 nào kiểm giải thích ``KL giới hạn thông tin''?
+\item Vì sao nhân gradient với 784 không đổi bước Adam?
+\item Vì sao nhóm không tìm lưới toàn bộ siêu tham số?
+\end{enumerate}}{
+\begin{enumerate}
+\item \texttt{beta\_0.5}: ủng hộ nếu \texttt{recon\_mse} dưới $0{,}00618$ và KL trên 26 nat.
+\item $\theta \mathrel{-}= \alpha\,\hat m/(\sqrt{\hat v}+\epsilon)$; $\hat m$ và $\sqrt{\hat v}$ cùng nhân 784, tỉ số không đổi.
+\item Ngân sách GPU: lưới đủ đã 243 lượt cho riêng VAE. Hạn chế: không thấy tương tác.
+\end{enumerate}}
+\end{frame}
+
+% =====================================================================
+\begin{frame}[allowframebreaks=0.9,label=tailieu]{Tài liệu tham khảo}
+\footnotesize\bibliographystyle{unsrt}\bibliography{../chung/tai_lieu}
+\end{frame}
+\end{document}

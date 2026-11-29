@@ -9,4 +9,12 @@ Mỗi bộ đi từ trực giác tới công thức suy ra từng bước, có v
 | [Tu_hoc_chi_Tuoi_Danh_gia.pdf](Tu_hoc_chi_Tuoi_Danh_gia.pdf) | Chị Tươi | Khoảng cách Fréchet, FID, FD-MNIST, AUROC, E5 đến E8, FID theo số ảnh | Xong (65 trang) |
 | [Tu_hoc_em_Nghia_Ha_tang.pdf](Tu_hoc_em_Nghia_Ha_tang.pdf) | Em Nghĩa | Chia dữ liệu, tái lập, nhật ký, SGD, momentum, RMSprop, Adam, AdamW, lịch cosine, thiết kế E9 | Xong (64 trang) |
 
-Nguồn LaTeX nằm ngoài repo (thư mục làm việc của nhóm); repo chỉ giữ PDF.
+## Sửa và dựng lại
+
+Nguồn LaTeX Beamer ở [`nguon/`](nguon/): mỗi người một thư mục (`long/`, `tan/`, `tuoi/`, `nghia/`) gồm `<ten>.tex`, `fig.py` (vẽ hình vào `hinh/` từ nhật ký và `results/`, ghi số vào `hinh/so_lieu.tex` hoặc `hinh/so.tex`) và `hinh/`. Phần dùng chung ở `nguon/chung/`: theme HUST (`beamerthemeHUST.sty`, `images/`), `preamble.tex` (màu, macro `\ma{tệp\#Lx-Ly}{chữ}` tạo link tới đúng dòng mã trên GitHub, `\tukiem`, nút Mục lục và Tài liệu ở mọi slide) và `tai_lieu.bib` (40 tài liệu).
+
+```bash
+sh tai_lieu_tu_hoc/nguon/make.sh long     # hoặc tan, tuoi, nghia; ra nguon/long/long.pdf
+```
+
+`make.sh` chạy `fig.py` (python3 có numpy, matplotlib; đặt biến `PYTHON` nếu dùng python khác), rồi XeLaTeX, bibtex, XeLaTeX hai lần, và in lỗi nếu có. Cần TeX Live có XeLaTeX, gói pgfplots; font Times New Roman và Arial nếu máy có, không có thì tự dùng TeX Gyre có sẵn trong TeX Live. Sửa xong thì chép PDF ra thư mục này theo tên trong bảng trên.

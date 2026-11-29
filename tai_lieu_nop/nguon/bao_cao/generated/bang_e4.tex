@@ -1,0 +1,10 @@
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Biến thể} & \textbf{đạt} & \textbf{FID} & \textbf{FD-MNIST} & \textbf{số lớp} & \textbf{loss D cuối} & \textbf{loss G cuối} \\
+\midrule
+{baseline} & 3/3 & 12,2 ± 0,8 & 33,0 ± 1,1 & 10 & 0,833 ± 0,006 & 1,66 ± 0,02 \\
+{bỏ BatchNorm} & 3/3 & 25,7 ± 2,1 & 64,1 ± 1,7 & 10 & 0,949 ± 0,018 & 1,29 ± 0,03 \\
+{lr của D = $10^{-3}$} & 3/3 & 13,1 ± 0,9 & 31,1 ± 2,4 & 10 & 0,632 ± 0,015 & 2,68 ± 0,06 \\
+{nhãn thật 0,9} & 3/3 & 12,5 ± 1,2 & 34,5 ± 1,9 & 10 & 0,953 ± 0,041 & 1,71 ± 0,06 \\
+\bottomrule
+\end{tabular}

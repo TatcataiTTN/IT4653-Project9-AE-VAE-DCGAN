@@ -1,0 +1,11 @@
+tieu_chi,hang_muc,trong_so,trang_thai,bang_chung
+Cài đặt và kết quả kỹ thuật,"Mã AE, VAE, DCGAN, CVAE, CGAN và kiểm thử",15,xong,src/ và tests/ (60 kiểm thử qua)
+Cài đặt và kết quả kỹ thuật,Chạy đủ 36 lượt bắt buộc,20,log:E1+E4,nhat_ky_thi_nghiem.csv
+Cài đặt và kết quả kỹ thuật,README chạy lại được trên máy sạch,5,ban_nhap,"clone sạch: 60 kiểm thử qua, lượt thử chạy được; chưa cài lại từ đầu"
+Thí nghiệm và phân tích,Bảng và hình sinh tự động từ nhật ký,10,xong,tools/make_tables.py
+Thí nghiệm và phân tích,Đủ 3 seed cho mọi so sánh,5,log:E1+E4,nhat_ky_thi_nghiem.csv
+Thí nghiệm và phân tích,Viết phần phân tích và giải thích,10,ban_nhap,bản nháp báo cáo
+Báo cáo,Báo cáo 8 đến 12 trang,15,ban_nhap,bản nháp báo cáo
+Trình bày và bảo vệ,Slide,5,ban_nhap,bản tiến độ 26/11
+Trình bày và bảo vệ,Tập bảo vệ chéo,10,chua,chưa tập
+Sáng tạo và mở rộng,Chạy phần mở rộng E5 đến E8,5,log:E5+E6+E7+E8,nhat_ky_thi_nghiem.csv

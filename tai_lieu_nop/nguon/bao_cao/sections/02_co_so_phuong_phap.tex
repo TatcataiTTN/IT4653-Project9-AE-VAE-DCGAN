@@ -1,0 +1,107 @@
+\chapter{Cơ sở lý thuyết, dữ liệu và phương pháp}
+\label{chuong:phuong-phap}
+
+\section{Cơ sở lý thuyết}
+\label{muc:ly-thuyet}
+
+\paragraph{Autoencoder.} Autoencoder \cite{hinton06,bengio13} gồm encoder $f_\phi$ nén ảnh $x$ thành mã $z$ có số chiều nhỏ; decoder $g_\theta$ dựng lại $\hat{x} = g_\theta(f_\phi(x))$. Với ảnh có giá trị trong $[0,1]$, hàm mất mát là BCE cộng trên mọi pixel:
+\begin{equation}
+  \mathcal{L}_{\text{AE}} = -\sum_{i} \big[x_i \log \hat{x}_i + (1-x_i)\log(1-\hat{x}_i)\big].
+\end{equation}
+AE không có phân phối nào trên $z$, nên không có cách lấy mẫu ra mã mới một cách có nguyên tắc. Khi cần sinh ảnh, nhóm lấy $z$ từ một phân phối Gaussian khớp với các mã của tập huấn luyện.
+
+\paragraph{VAE.} VAE \cite{kingma14} giả định $z \sim \mathcal{N}(0, I)$ và $x$ sinh từ $p_\theta(x \mid z)$; posterior xấp xỉ là $q_\phi(z \mid x) = \mathcal{N}(\mu_\phi(x), \operatorname{diag}\sigma^2_\phi(x))$. Với mọi $q_\phi$, log-likelihood tách thành hai phần \cite{kingma14,kingma19,doersch16}:
+\begin{equation}
+  \log p_\theta(x) = \underbrace{\mathbb{E}_{q_\phi(z\mid x)}[\log p_\theta(x \mid z)] - \operatorname{KL}\big(q_\phi(z\mid x)\,\|\,\mathcal{N}(0,I)\big)}_{\text{ELBO}} + \operatorname{KL}\big(q_\phi(z\mid x)\,\|\,p_\theta(z \mid x)\big).
+\end{equation}
+Số hạng KL cuối không âm, nên ELBO là cận dưới của $\log p_\theta(x)$; cực đại ELBO vừa đẩy likelihood lên vừa kéo $q_\phi$ về posterior thật.
+Với $p_\theta(x \mid z)$ Bernoulli theo từng pixel, số hạng thứ nhất là $-\text{BCE}$ ở trên. Với hai phân phối Gaussian, KL có dạng đóng:
+\begin{equation}
+  \operatorname{KL} = -\tfrac{1}{2}\sum_{j=1}^{d}\big(1 + \log\sigma_j^2 - \mu_j^2 - \sigma_j^2\big),
+  \qquad \mathcal{L}_{\text{VAE}} = \text{BCE} + \operatorname{KL} = -\text{ELBO}.
+\end{equation}
+\textbf{Reparameterization.} Lấy mẫu trực tiếp $z \sim \mathcal{N}(\mu, \sigma^2)$ là một nút ngẫu nhiên: gradient của hàm mất mát theo $\mu$ và $\sigma$ không truyền ngược qua nó được. Viết $z = \mu + \sigma \odot \varepsilon$ với $\varepsilon \sim \mathcal{N}(0, I)$ tách phần ngẫu nhiên ra khỏi tham số, nên $\partial z/\partial\mu = 1$ và $\partial z/\partial\sigma = \varepsilon$, và gradient chạy được tới encoder \cite{kingma14,rezende14}. Thuật toán~\ref{alg:vae} ghi một bước huấn luyện; AE là trường hợp bỏ $\varepsilon$ (lấy $z = \mu$) và bỏ KL. Nhân KL với hệ số $\beta \ne 1$ cho $\beta$-VAE \cite{higgins17}; báo cáo giữ $\beta = 1$.
+
+\begin{algorithm}[!htbp]
+\caption{Một bước huấn luyện VAE (theo \cite{kingma14})}\label{alg:vae}
+\KwIn{mini-batch $\{x^{(i)}\}_{i=1}^{B}$; encoder $f_\phi$, decoder $g_\theta$}
+$(\mu^{(i)}, \log\sigma^{2(i)}) \leftarrow f_\phi(x^{(i)})$ với mọi $i$\;
+lấy $\varepsilon^{(i)} \sim \mathcal{N}(0, I)$ và đặt $z^{(i)} \leftarrow \mu^{(i)} + \sigma^{(i)} \odot \varepsilon^{(i)}$\;
+$\hat{x}^{(i)} \leftarrow \operatorname{sigmoid}\big(g_\theta(z^{(i)})\big)$\;
+$\mathcal{L} \leftarrow \frac{1}{B}\sum_{i}\big[\operatorname{BCE}(x^{(i)}, \hat{x}^{(i)}) + \operatorname{KL}(\mu^{(i)}, \sigma^{(i)})\big]$\;
+cập nhật $\phi, \theta$ bằng Adam theo $\nabla_{\phi,\theta}\mathcal{L}$ \cite{kingma15}\;
+\end{algorithm}
+
+\paragraph{GAN và DCGAN.} GAN \cite{goodfellow14} huấn luyện bộ sinh $G$ và bộ phân biệt $D$ theo trò chơi
+\begin{equation}
+  \min_G \max_D \; \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p_z}[\log(1 - D(G(z)))].
+\end{equation}
+Với $G$ cố định, $D^*(x) = p_{\text{data}}(x)/(p_{\text{data}}(x) + p_g(x))$ và giá trị của trò chơi bằng $-\log 4 + 2\,\operatorname{JSD}(p_{\text{data}}\,\|\,p_g)$ (Định lý 1 của \cite{goodfellow14}), nên $G$ tối ưu khi $p_g = p_{\text{data}}$.
+Lúc đầu $D(G(z)) \approx 0$ làm $\log(1 - D(G(z)))$ có gradient rất nhỏ, vì vậy $G$ cực tiểu $-\log D(G(z))$ (hàm mất mát không bão hòa) \cite{goodfellow14,goodfellow16}. Khi giá của $p_{\text{data}}$ và $p_g$ gần như không giao nhau, JSD bão hòa ở $\log 2$ và $D$ phân biệt hoàn hảo, nên gradient tới $G$ biến mất; đây là một nguồn bất ổn của GAN \cite{arjovsky17}. Thuật toán~\ref{alg:gan} ghi một bước huấn luyện. DCGAN \cite{radford16} là cách cài đặt dùng tích chập stride, BatchNorm, LeakyReLU, Adam với tốc độ học $2 \cdot 10^{-4}$ và $\beta_1 = 0{,}5$. BatchNorm \cite{ioffe15} chuẩn hóa mỗi kích hoạt theo batch rồi co giãn lại, $\hat{h} = (h - \mu_{\mathcal{B}})/\sqrt{\sigma^2_{\mathcal{B}} + \epsilon}$ và $y = \gamma\hat{h} + \beta$; LeakyReLU \cite{maas13} là $\max(0{,}2\,h, h)$, giữ gradient khác 0 khi $h < 0$.
+
+\begin{algorithm}[!htbp]
+\caption{Một bước huấn luyện GAN (gõ lại theo \cite{goodfellow14}, Algorithm 1, với một bước $D$ và hàm mất mát không bão hòa)}\label{alg:gan}
+\KwIn{mini-batch ảnh thật $\{x^{(i)}\}_{i=1}^{B}$; nhiễu $z^{(i)} \sim \mathcal{N}(0, I)$; nhãn thật $c$ ($1$, hoặc $0{,}9$ khi làm mượt)}
+$\tilde{x}^{(i)} \leftarrow G(z^{(i)})$\;
+$\mathcal{L}_D \leftarrow \frac{1}{B}\sum_i\big[\operatorname{BCE}(D(x^{(i)}), c) + \operatorname{BCE}(D(\tilde{x}^{(i)}), 0)\big]$, giữ $G$ cố định\;
+cập nhật $D$ bằng Adam theo $\nabla_D \mathcal{L}_D$\;
+$\mathcal{L}_G \leftarrow \frac{1}{B}\sum_i \operatorname{BCE}(D(\tilde{x}^{(i)}), 1)$\tcp*{không bão hòa}
+cập nhật $G$ bằng Adam theo $\nabla_G \mathcal{L}_G$\;
+\end{algorithm}
+
+\paragraph{Chỉ số đánh giá.} Khoảng cách Fréchet giữa hai tập ảnh, mỗi tập mô hình hóa bằng một Gaussian $(\mu, \Sigma)$ trên đặc trưng của một mạng cố định, là
+\begin{equation}
+  \operatorname{FD} = \lVert \mu_1 - \mu_2 \rVert^2 + \operatorname{Tr}\big(\Sigma_1 + \Sigma_2 - 2(\Sigma_1\Sigma_2)^{1/2}\big).
+\end{equation}
+FID \cite{heusel17} dùng đặc trưng 2048 chiều của Inception-v3 \cite{szegedy16}. Nhóm dùng bản Inception-v3 của torchvision, không phải bản TensorFlow dùng cho FID công bố, nên FID trong báo cáo chỉ so sánh được giữa các mô hình của bài này. FID thiên lệch theo số mẫu \cite{chong20}, vì vậy mọi mô hình dùng cùng 10\,000 ảnh sinh. Đặc trưng Inception học trên ImageNet, nên FID có thể đổi theo mức ảnh sinh khớp với các lớp ImageNet mà chất lượng cảm nhận không đổi \cite{kynkaanniemi23}, và không thước đo đơn lẻ nào đủ cho mô hình sinh \cite{theis16,borji19}. Chỉ số thứ hai, FD-MNIST, dùng cùng công thức trên đặc trưng 128 chiều của một bộ phân loại CNN nhóm tự huấn luyện (độ chính xác test \num{clf.acc}); đây là chỉ số riêng của nhóm, không gọi là FID.
+Số chiều hoạt động (active units) là số chiều $j$ của $\mu_j(x)$ có phương sai theo $x$ lớn hơn $0{,}01$ \cite{burda16}; chiều nào gần như không đổi theo $x$ là chiều đã sập về prior, hiện tượng gọi là posterior collapse \cite{bowman16}.
+
+\section{Dữ liệu}
+\label{muc:du-lieu}
+
+Mọi thí nghiệm dùng ảnh có giá trị trong $[0,1]$ và một phép chia tập cố định, không phụ thuộc seed của lần chạy: ảnh huấn luyện gốc của MNIST \cite{lecun98} (60\,000) chia ngẫu nhiên bằng một hoán vị cố định thành 55\,000 ảnh huấn luyện và 5\,000 ảnh kiểm định; 10\,000 ảnh test gốc chỉ dùng để đo. Fashion-MNIST \cite{xiao17} chia y hệt. Phần mở rộng dùng 30\,000 ảnh đầu của CelebA \cite{liu15} (theo thứ tự tên tệp), cắt giữa $140 \times 140$ rồi thu về $64 \times 64$ RGB, chia 19\,000, 1\,000 và 10\,000 ảnh; CelebA không có nhãn lớp trong thí nghiệm này nên chỉ có FID.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Kích thước ảnh} & \textbf{Train / val / test} & \textbf{Số lớp} & \textbf{Dùng trong} \\
+\midrule
+MNIST \cite{lecun98} & $1 \times 28 \times 28$ & 55\,000 / 5\,000 / 10\,000 & 10 & chính, E7, E8 \\
+Fashion-MNIST \cite{xiao17} & $1 \times 28 \times 28$ & 55\,000 / 5\,000 / 10\,000 & 10 & mở rộng \\
+CelebA 64 \cite{liu15} & $3 \times 64 \times 64$ & 19\,000 / 1\,000 / 10\,000 & không dùng & mở rộng \\
+\bottomrule
+\end{tabular}
+\caption{Ba bộ dữ liệu, kích thước và cách chia tập.}
+\label{tab:du-lieu-chia}
+\end{table}
+
+\section{Phương pháp}
+\label{muc:phuong-phap}
+
+\paragraph{Kiến trúc.} AE, VAE và bộ sinh của GAN dùng chung một decoder (Bảng~\ref{tab:kien-truc}); như vậy khác biệt giữa ba họ đến từ hàm mục tiêu, không đến từ dung lượng mô hình. Kích thước đầu ra của tích chập là $H_{\text{out}} = (H_{\text{in}} + 2p - k)/s + 1$ và của tích chập chuyển vị là $H_{\text{out}} = (H_{\text{in}} - 1)s - 2p + k$ \cite{dumoulin16}; với $k = 4$, $s = 2$, $p = 1$, ảnh đi $28 \to 14 \to 7$ ở encoder và ngược lại ở decoder. Ở $z = 32$, \ifhasEone AE có \num{par.AE} tham số, VAE \num{par.VAE} (thêm một đầu $\log\sigma^2$), \fi bộ sinh \num{par.G} và bộ phân biệt \num{par.D}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.5cm}p{12.2cm}@{}}
+\toprule
+\textbf{Khối} & \textbf{Các lớp (ảnh MNIST $1\times28\times28$; kích thước đầu ra trong ngoặc)} \\
+\midrule
+Encoder & Conv $4{\times}4$, stride 2, $1{\to}32$ ($14{\times}14$), ReLU; Conv $4{\times}4$, stride 2, $32{\to}64$ ($7{\times}7$), ReLU; Flatten (3\,136); Linear $\to z$ (VAE: hai Linear, $\mu$ và $\log\sigma^2$) \\
+Decoder, bộ sinh & Linear $z \to 6\,272$, đổi dạng $(128, 7, 7)$; [BatchNorm], ReLU; ConvT $4{\times}4$, stride 2, $128{\to}64$ ($14{\times}14$); [BatchNorm], ReLU; ConvT $4{\times}4$, stride 2, $64{\to}1$ ($28{\times}28$), cho logit. AE, VAE: sigmoid; bộ sinh: tanh \\
+Bộ phân biệt & Conv $4{\times}4$, stride 2, $1{\to}64$ ($14{\times}14$), LeakyReLU $0{,}2$; Conv $4{\times}4$, stride 2, $64{\to}128$ ($7{\times}7$), [BatchNorm], LeakyReLU $0{,}2$; Flatten; Linear $\to 1$ logit \\
+\bottomrule
+\end{tabular}
+\caption[Kiến trúc AE, VAE, bộ sinh và bộ phân biệt]{Kiến trúc ba khối. Phần trong ngoặc vuông là BatchNorm, bỏ đi ở biến thể ``bỏ BatchNorm''. Bản CelebA có thêm hai lớp stride 2 ($64 \to 4$) ở mỗi khối.}
+\label{tab:kien-truc}
+\end{table}
+
+\paragraph{Huấn luyện.} Cả ba mô hình huấn luyện 30 epoch với batch 128, tức 429 bước mỗi epoch (bỏ batch cuối thiếu). AE và VAE dùng Adam \cite{kingma15} với tốc độ học $10^{-3}$. GAN dùng Adam với tốc độ học $2 \cdot 10^{-4}$, $\beta_1 = 0{,}5$, khởi tạo trọng số $\mathcal{N}(0, 0{,}02)$ như \cite{radford16}, BCE với logit; mỗi bước cập nhật $D$ rồi $G$. Kết quả GAN thay đổi đáng kể theo seed \cite{lucic18}, nên mọi cấu hình chạy ba seed $\{0, 1, 2\}$; chiều ẩn $z \in \{2, 8, 32, 128\}$ cho AE và VAE, $z = 32$ cho GAN.
+
+\paragraph{Bốn biến thể GAN.} Mỗi biến thể chỉ đổi một thứ so với baseline: bỏ BatchNorm ở cả $G$ và $D$; tốc độ học của $D$ bằng $10^{-3}$ (nhanh gấp 5 lần $G$); nhãn thật bằng $0{,}9$ thay cho $1$, tức làm mượt một phía \cite{salimans16}. Ở phần mở rộng, CVAE \cite{kingma14semi} nhận nhãn $y$ ở cả encoder và decoder, CGAN \cite{mirza14} nhận $y$ ở cả $G$ và $D$; ảnh sinh theo nhãn được chấm bằng bộ phân loại như \cite{odena17}.
+
+\paragraph{Quy trình đo.} Sau huấn luyện, mỗi mô hình sinh 10\,000 ảnh với cùng nhiễu cố định, so với 10\,000 ảnh test để tính FID và FD-MNIST; bộ phân loại gán nhãn cho ảnh sinh để đếm số lớp có mặt (lớp có tỉ lệ từ $1\%$), entropy của phân bố nhãn (tối đa $\log_2 10 \approx 3{,}32$ bit) và vẽ histogram, nhằm phát hiện mode collapse. Nội suy (E2) dùng tám cặp ảnh test khác lớp, cố định và giống nhau cho AE và VAE; mỗi cặp được mã hóa (VAE dùng $\mu$), nội suy tuyến tính 10 bước trong không gian ẩn, rồi bộ phân loại đo xác suất lớp lớn nhất trên ảnh giải mã.
+
+\paragraph{Tái lập.} Mỗi lượt chạy đặt seed cho \texttt{random}, \texttt{numpy} và \texttt{torch}, bật chế độ tất định của PyTorch \cite{paszke19} và ghi một dòng nhật ký 26 cột (cấu hình, mã commit, GPU, thời gian, chỉ số, trạng thái). Lượt GAN hỏng (loss không hữu hạn) được ghi với trạng thái \texttt{diverged}, không bị bỏ.

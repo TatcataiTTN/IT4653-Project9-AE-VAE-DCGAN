@@ -1,0 +1,855 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../chung/preamble}
+\input{hinh/so}
+\newcommand{\pdata}{p_{\mathrm{data}}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\JSD}{\mathrm{JSD}}
+\newcommand{\suyluan}{\textcolor{orange!80!black}{\textbf{Suy luận}}}
+\newcommand{\quansat}{\textcolor{green!45!black}{\textbf{Quan sát}}}
+\tikzset{hop/.style={draw=hustprimary,fill=hustprimary!7,rounded corners=2pt,align=center,font=\small,inner sep=3pt,minimum height=9mm},
+  mui/.style={-{Stealth[length=2mm]},thick,hustprimary},
+  nhan/.style={font=\footnotesize,align=center,text=black!80}}
+
+\title{DCGAN trên MNIST}
+\subtitle{Bộ slide tự học, Đề tài 9: AE, VAE và DCGAN}
+\author{Đào Duy Tân (phụ trách DCGAN)}
+\institute{IT4653 Học sâu và ứng dụng, Đại học Bách khoa Hà Nội}
+\date{}
+
+\begin{document}
+\husttitlepage
+
+% =====================================================================
+\begin{frame}[label=mucluc]{Mục lục}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{enumerate}
+\item \hyperlink{p1}{Động lực: sinh ảnh không qua likelihood}
+\item \hyperlink{p2}{Trò chơi minimax và D tối ưu}
+\item \hyperlink{p3}{Loss không bão hòa, BCE với logit}
+\item \hyperlink{p4}{Kiến trúc DCGAN và mã của nhóm}
+\end{enumerate}
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{enumerate}\setcounter{enumi}{4}
+\item \hyperlink{p5}{Siêu tham số và Adam}
+\item \hyperlink{p6}{Kết quả E4: bốn biến thể}
+\item \hyperlink{p7}{So với AE, VAE; CGAN; hướng mới}
+\item \hyperlink{p8}{Phần E9 của anh Tân, câu hỏi bảo vệ}
+\end{enumerate}
+\end{column}
+\end{columns}
+\vspace{3mm}
+\small Đọc lần lượt từ phần 1. Mỗi phần kết thúc bằng một slide tự kiểm tra (sang trang để xem đáp án). Chữ \texttt{kiểu máy chữ màu xanh} là liên kết tới đúng dòng mã trên GitHub. \suyluan: giải thích chưa kiểm bằng thí nghiệm. \quansat: điều đọc bằng mắt từ hình.
+\nguon{mọi số đọc bằng \texttt{fig.py} từ \tep{nhat_ky_thi_nghiem.csv} và \texttt{results/}; khớp \tep{results/tong_hop/tong_hop.md}.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 1
+\begin{frame}[label=p1]{Mô hình sinh cần lấy mẫu được ảnh giống dữ liệu}
+\small
+AE, VAE, GAN cùng học một phân phối $p_g$ gần $\pdata$ để sinh ảnh mới. Có hai con đường.
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Qua likelihood (VAE)}
+Cực đại $\log p_\theta(x)$; vì không tính được nên cực đại cận dưới ELBO, gồm BCE trên từng pixel.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Không qua likelihood (GAN)}
+Chỉ cần lấy mẫu $x = G(z)$, $z \sim \mathcal{N}(0, I)$. Tín hiệu học đến từ mạng thứ hai $D$.
+\end{block}
+\end{column}
+\end{columns}
+\begin{itemize}
+\item GAN là \hl{mô hình ngầm}: biết cách sinh, không có công thức $p_g(x)$ \cite{goodfellow16}.
+\item Vì vậy không báo được log-likelihood; nhóm đo bằng \hl{mẫu}: FID, FD-MNIST, phân bố lớp.
+\item Không ép ảnh theo giả định pixel độc lập như BCE, nên ảnh có thể nét hơn (phần 7).
+\end{itemize}
+\nguon{\cite{goodfellow14,goodfellow16,bondtaylor21}}
+\end{frame}
+
+\begin{frame}{Người làm giả và người kiểm tra cùng tiến bộ}
+\small
+\begin{center}
+\begin{tikzpicture}
+\node[hop] (z) at (0,0) {nhiễu\\$z \sim \mathcal{N}(0, I_{32})$};
+\node[hop,fill=red!8,draw=red!70!black] (g) at (2.9,0) {$G$\\người làm giả};
+\node[hop] (xf) at (5.4,0) {ảnh giả\\$G(z)$};
+\node[hop] (xr) at (5.4,1.45) {ảnh thật\\$x \sim \pdata$};
+\node[hop,fill=green!8,draw=green!45!black] (d) at (8.1,0.72) {$D$\\người kiểm tra};
+\node[hop] (o) at (11.1,0.72) {$D(\cdot) \in (0,1)$\\xác suất là thật};
+\draw[mui] (z) -- (g);
+\draw[mui] (g) -- (xf);
+\draw[mui] (xf) -- (d);
+\draw[mui] (xr) -- (d);
+\draw[mui] (d) -- (o);
+\draw[mui,dashed,red!70!black] (o.south) -- ++(0,-1.25) -| (g.south);
+\node[nhan,text=red!70!black] at (7.0,-1.3) {gradient chảy ngược: sửa $G$ để $D$ nói ``thật''};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item Bài gốc ví $G$ như nhóm làm tiền giả, $D$ như cảnh sát; cạnh tranh buộc hai bên tiến bộ tới khi tiền giả không phân biệt được với tiền thật \cite{goodfellow14}.
+\item $D$ là bộ phân loại nhị phân bình thường. $G$ không nhìn thấy ảnh thật: nó chỉ học qua gradient từ $D$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Năm 2026 GAN không dẫn đầu nhưng ý tưởng vẫn được dùng}
+\small
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Đã thay đổi}
+\begin{itemize}
+\item Ảnh chất lượng cao hiện chủ yếu do diffusion và flow matching \cite{ho20,song21,lipman23}.
+\item GAN khó huấn luyện, dễ thiếu đa dạng \cite{bondtaylor21}.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Vẫn còn giá trị}
+\begin{itemize}
+\item Sinh ảnh bằng \hl{một lần} chạy $G$.
+\item Mất mát đối nghịch vẫn là một thành phần huấn luyện.
+\item \hl{FID} \cite{heusel17} vẫn là thước đo chuẩn.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{2mm}
+Bài ``The GAN is dead; long live the GAN!'' (Huang và cộng sự, 2025; thư mục tài liệu B25) dựng lại GAN gọn với mất mát có chính quy hóa. Trong đề tài, DCGAN là mốc để hiểu cơ chế, không nhằm cạnh tranh với mô hình hiện đại.
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 1}
+\tukiem{Vì sao nhóm không báo log-likelihood của GAN mà phải dùng FID?}{GAN là mô hình ngầm: chỉ lấy mẫu được $x = G(z)$, không có công thức $p_g(x)$. Vì vậy phải so ảnh sinh với ảnh thật bằng thống kê của mẫu (FID, FD-MNIST, phân bố lớp).}
+\end{frame}
+
+% =====================================================================
+% PHẦN 2
+\begin{frame}[label=p2]{Hàm giá trị là log-likelihood của bộ phân loại}
+\small
+\[
+\min_G \max_D \; V(D,G) = \E_{x\sim \pdata}\big[\log D(x)\big] + \E_{z\sim p_z}\big[\log\big(1 - D(G(z))\big)\big]
+\]
+\begin{itemize}
+\item Số hạng đầu: $D$ muốn $D(x) \to 1$ với ảnh thật. Số hạng sau: $D$ muốn $D(G(z)) \to 0$.
+\item $D$ \hl{cực đại} $V$; $G$ chỉ có mặt ở số hạng sau nên $G$ \hl{cực tiểu} $\log(1 - D(G(z)))$.
+\item Nhãn $y = 1$ cho ảnh thật, $y = 0$ cho ảnh giả; $V$ là \hl{âm của BCE}:
+\[
+\mathrm{BCE}(p, y) = -\big[y \log p + (1-y)\log(1-p)\big],
+\qquad
+-V \approx \mathrm{BCE}(D(x),1) + \mathrm{BCE}(D(G(z)),0).
+\]
+\item ``$D$ cực đại $V$'' chính là ``$D$ cực tiểu \texttt{loss\_D}'', \ma{src/gan/train.py\#L100}{train.py, dòng 100}.
+\end{itemize}
+\nguon{phương trình (1) của \cite{goodfellow14}.}
+\end{frame}
+
+\begin{frame}{Đổi biến đưa V về một tích phân theo x}
+\small
+Gọi $p_g$ là phân phối của $G(z)$ khi $z \sim p_z$. Với mọi hàm $f$:
+\[
+\E_{z\sim p_z}\big[f(G(z))\big] = \int_z p_z(z)\, f(G(z))\,dz = \int_x p_g(x)\, f(x)\,dx = \E_{x\sim p_g}[f(x)].
+\]
+Lấy $f(x) = \log(1 - D(x))$, hàm giá trị thành
+\[
+V(D,G) = \int_x \Big[\,\underbrace{\pdata(x)}_{a}\log D(x) + \underbrace{p_g(x)}_{b}\log\big(1-D(x)\big)\Big]\,dx .
+\]
+\begin{itemize}
+\item $D$ là hàm tùy ý (chưa phải mạng nơ-ron), nên chọn $D(x)$ \hl{riêng tại từng điểm} $x$.
+\item Cực đại tích phân $\Leftrightarrow$ cực đại biểu thức trong ngoặc tại từng $x$, với $a, b$ cố định.
+\end{itemize}
+\nguon{phương trình (3), chứng minh Mệnh đề 1 của \cite{goodfellow14}.}
+\end{frame}
+
+\begin{frame}{Hàm a log y + b log(1 − y) đạt cực đại tại a/(a + b)}
+\small
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+Cho $a, b \ge 0$, $a+b>0$, $y \in (0,1)$:\\ $f(y) = a\log y + b\log(1-y)$.
+\begin{enumerate}
+\item Đạo hàm: $f'(y) = \dfrac{a}{y} - \dfrac{b}{1-y}$.
+\item $f'(y) = 0 \Leftrightarrow a(1-y) = b\,y \Leftrightarrow y^* = \dfrac{a}{a+b}$.
+\item $f''(y) = -\dfrac{a}{y^2} - \dfrac{b}{(1-y)^2} < 0$: $f$ lõm, $y^*$ là \hl{cực đại duy nhất}.
+\end{enumerate}
+\end{column}
+\begin{column}{0.43\textwidth}
+\begin{block}{Ví dụ tính tay}
+$a = 0{,}3$, $b = 0{,}1$ $\Rightarrow$ $y^* = 0{,}75$.\\[1mm]
+$f(0{,}75) = 0{,}3\ln 0{,}75 + 0{,}1 \ln 0{,}25 \approx -0{,}225$\\
+$f(0{,}5) = 0{,}4 \ln 0{,}5 \approx -0{,}277$\\
+$f(0{,}9) = 0{,}3\ln 0{,}9 + 0{,}1\ln 0{,}1 \approx -0{,}262$\\[1mm]
+Cả hai đều nhỏ hơn $f(0{,}75)$.
+\end{block}
+\end{column}
+\end{columns}
+\vspace{2mm}
+Đọc như xác suất: tại $x$ có ba phần ảnh thật, một phần ảnh giả thì đoán ``thật'' với xác suất $3/4$ là tốt nhất.
+\end{frame}
+
+\begin{frame}{D tối ưu là tỉ lệ mật độ thật trên tổng hai mật độ}
+\small
+\textbf{Mệnh đề 1} \cite{goodfellow14}. Với $G$ cố định: $D^*_G(x) = \pdata(x)\,/\,\big(\pdata(x) + p_g(x)\big)$.
+\begin{center}
+\includegraphics{d_toi_uu_1d.pdf}
+\end{center}
+\vspace{-3mm}
+Dữ liệu có hai đỉnh ở $\pm 2$, $G$ dồn mẫu vào giữa. Tại $x = 0$: $D^* \approx \soDstarZero$; tại $x = 2$: $D^* \approx \soDstarTwo$; nơi hai mật độ bằng nhau: $D^* = 1/2$.
+\end{frame}
+
+\begin{frame}{Thay D* vào, C(G) bằng −log 4 cộng hai lần JSD}
+\small
+Đặt $C(G) = \max_D V(D,G)$ và $m = \tfrac12(\pdata + p_g)$, tức $\pdata + p_g = 2m$.
+\begin{align*}
+C(G) &= \E_{\pdata}\Big[\log \frac{\pdata}{\pdata + p_g}\Big] + \E_{p_g}\Big[\log \frac{p_g}{\pdata + p_g}\Big] \\
+&= \E_{\pdata}\Big[\log \frac{\pdata}{m} - \log 2\Big] + \E_{p_g}\Big[\log \frac{p_g}{m} - \log 2\Big] \\
+&= -\log 4 + \KL\big(\pdata \,\|\, m\big) + \KL\big(p_g \,\|\, m\big) \\
+&= -\log 4 + 2\,\JSD\big(\pdata \,\|\, p_g\big),
+\qquad \JSD(p\|q) = \tfrac12\KL(p\|m) + \tfrac12\KL(q\|m).
+\end{align*}
+Dòng 3 dùng $\E_{p}[\log(p/m)] = \KL(p\|m)$ và $-\log 2 - \log 2 = -\log 4$.
+\nguon{phương trình (4), (5), (6) của \cite{goodfellow14}.}
+\end{frame}
+
+\begin{frame}{Cực tiểu −log 4 đạt khi và chỉ khi hai phân phối trùng nhau}
+\small
+\textbf{Định lý 1} \cite{goodfellow14}: $\min C(G) = -\log 4$, đạt khi và chỉ khi $p_g = \pdata$ (khi đó $D^* \equiv 1/2$), vì $0 \le \JSD \le \log 2$ và $\JSD = 0 \Leftrightarrow p_g = \pdata$.
+\begin{center}
+\includegraphics{jsd_theo_do_lech.pdf}
+\end{center}
+\vspace{-3mm}
+$\sigma = 1$: $\mu = 1$ cho $C \approx \soCGone$, $\mu = 3$ cho $C \approx \soCGthree$. $\sigma = 0{,}1$: từ $\mu \approx 0{,}6$, $C$ phẳng ở $0$: \hl{gradient tắt} khi hai phân phối gần như không giao nhau \cite{arjovsky17}.
+\end{frame}
+
+\begin{frame}{Thực tế luân phiên một bước D rồi một bước G}
+\small
+\textbf{Thuật toán 1} của bài gốc \cite{goodfellow14}, nhóm dùng $k = 1$ như bài gốc và DCGAN. Lặp:
+(1) $k$ lần: lấy $m$ nhiễu, $m$ ảnh thật, cập nhật $D$ theo hướng \hl{tăng} $\frac1m\sum[\log D(x) + \log(1 - D(G(z)))]$;
+(2) lấy $m$ nhiễu, cập nhật $G$ theo hướng \hl{giảm} mất mát của $G$.
+\vspace{2mm}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Lý thuyết giả định}
+\begin{itemize}
+\item $D$, $G$ là hàm tùy ý.
+\item $D$ tối ưu xong trước mỗi bước $G$.
+\item $G$ cực tiểu đúng $\log(1 - D(G(z)))$.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Nhóm làm}
+\begin{itemize}
+\item Hai mạng nhỏ, hữu hạn tham số.
+\item $D$ chỉ đi một bước Adam.
+\item $G$ dùng loss không bão hòa (phần 3).
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{1mm}
+Định lý 1 cho \hl{điểm đích}, không bảo đảm hội tụ; đó là gốc của sự bất ổn của GAN.
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 2}
+\tukiem{Tại một điểm $x$ có $\pdata(x) = 0{,}2$ và $p_g(x) = 0{,}6$. $D^*(x)$ bằng bao nhiêu? Khi $p_g = \pdata$ thì $C(G)$ và $D^*$ bằng bao nhiêu?}{$D^*(x) = 0{,}2/(0{,}2 + 0{,}6) = 0{,}25$. Khi $p_g = \pdata$: $\JSD = 0$ nên $C(G) = -\log 4 \approx -1{,}386$ và $D^* \equiv 1/2$ (mỗi điểm thật giả như nhau).}
+\end{frame}
+
+% =====================================================================
+% PHẦN 3
+\begin{frame}[label=p3]{Lúc đầu log(1 − D) gần như không cho G gradient}
+\small
+\begin{center}
+\includegraphics{loss_bao_hoa.pdf}
+\end{center}
+\vspace{-3mm}
+\begin{itemize}
+\item Lúc đầu $G$ kém, $D$ dễ nhận ra ảnh giả: $D(G(z)) \approx 0$ (vùng xám). Ở đó $\log(1-D)$ gần như phẳng (\hl{bão hòa}).
+\item Bài gốc đề xuất $G$ cực tiểu $-\log D(G(z))$: cùng điểm cân bằng, gradient mạnh hơn lúc đầu \cite{goodfellow14}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Tính gradient theo logit thấy rõ chỗ gradient tắt}
+\small
+$D$ ra logit $s$, $D = \sigma(s) = 1/(1+e^{-s})$, $\sigma'(s) = \sigma(s)(1 - \sigma(s))$. Gradient vào $G$ đi qua $s$:
+\[
+\frac{\partial}{\partial s}\log\big(1-\sigma(s)\big) = -\sigma(s) = -D,
+\qquad
+\frac{\partial}{\partial s}\big[-\log \sigma(s)\big] = -\big(1-\sigma(s)\big) = -(1 - D).
+\]
+\begin{block}{Ví dụ số: $D(G(z)) = 0{,}01$, $D$ thắng rõ}
+Loss bão hòa: $|\partial/\partial s| = 0{,}01$. Loss không bão hòa: $|\partial/\partial s| = 0{,}99$, lớn gấp 99 lần.
+\end{block}
+\begin{itemize}
+\item Khi $D$ tiến tới $D^*$, gradient của $\E_z[\log(1-D(G(z)))]$ theo tham số $G$ tiến tới 0 (Hệ quả 2.1); dùng $-\log D$ thì gradient không tắt nhưng có thể dao động mạnh (Định lý 2.5) \cite{arjovsky17}.
+\item Mã: \texttt{loss\_G = bce(D(fake), 1)}, \ma{src/gan/train.py\#L108}{train.py, dòng 108}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{BCE với logit tránh log 0 khi tính bằng số thực}
+\small
+$D$ không có sigmoid ở cuối; \ma{src/gan/train.py\#L75}{train.py, dòng 75} dùng \texttt{F.binary\_cross\_entropy\_with\_logits} trên logit $s$:
+\[
+\mathrm{BCE}(\sigma(s), y) = -y\log\sigma(s) - (1-y)\log(1-\sigma(s)) = \max(s,0) - s\,y + \log\big(1 + e^{-|s|}\big).
+\]
+\begin{itemize}
+\item Tính $\sigma(s)$ trước: $s = -200$ cho $\sigma(s) \approx e^{-200}$, tròn về $0$ trong float32, $\log 0 = -\infty$. Vế phải chỉ chứa $e^{-|s|} \le 1$: không tràn số.
+\end{itemize}
+\begin{exampleblock}{Hai hàm mất mát trong một bước (train.py, dòng 98 đến 111)}
+\texttt{loss\_D} $= \mathrm{BCE}(s_{\text{thật}}, 1) + \mathrm{BCE}(s_{\text{giả}}, 0) = -\log D(x) - \log(1 - D(G(z)))$, tức $-V$ trên batch.\\
+\texttt{loss\_G} $= \mathrm{BCE}(s_{\text{giả}}, 1) = -\log D(G(z))$: loss không bão hòa.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 3}
+\tukiem{Nếu $D(G(z)) = 0{,}5$ thì gradient theo logit của hai loss của $G$ khác nhau thế nào? Vì sao nhóm dùng BCE với logit thay vì sigmoid rồi BCE?}{Tại $D = 0{,}5$ cả hai có độ lớn $0{,}5$, như nhau; khác biệt chỉ lớn khi $D$ gần 0 (lúc đầu). BCE với logit viết lại bằng $\max(s,0) - sy + \log(1 + e^{-|s|})$ nên không gặp $\log 0$ khi logit rất âm hoặc rất dương.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 4
+\begin{frame}[label=p4]{DCGAN là năm nguyên tắc giúp GAN tích chập ổn định}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Nguyên tắc của DCGAN \cite{radford16}} & \textbf{Mạng của nhóm} \\
+\midrule
+Bỏ pooling: tích chập stride ở $D$, chuyển vị ở $G$ & Conv, ConvT $4{\times}4$ stride 2: $28 \leftrightarrow 14 \leftrightarrow 7$ \\
+BatchNorm ở $G$ và $D$, trừ đầu ra $G$ và lớp vào $D$ & Đúng vậy: lớp Conv đầu của $D$ không có BN \\
+Bỏ lớp ẩn kết nối đầy đủ & Chỉ Linear chiếu $z$ ở đầu $G$, Linear ra logit ở cuối $D$ \\
+ReLU trong $G$, tanh ở đầu ra & ReLU rồi tanh; ảnh thật đưa về $[-1, 1]$ \\
+LeakyReLU trong $D$ & LeakyReLU, độ dốc $0{,}2$ \\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Generator chính là decoder của AE, thêm tanh ở cuối}
+\small
+\begin{center}
+\begin{tikzpicture}[node distance=12mm]
+\node[hop] (z) {$z$\\$(32)$};
+\node[hop,right=of z] (a) {$(6\,272)$};
+\node[hop,right=of a] (b) {$(128,7,7)$};
+\node[hop,right=of b] (c) {$(64,14,14)$};
+\node[hop,right=of c] (d) {$(1,28,28)$\\logit};
+\node[hop,fill=red!8,draw=red!70!black,below=7mm of d] (e) {ảnh $\in[-1,1]$};
+\draw[mui] (z) -- node[nhan,above]{Linear} (a);
+\draw[mui] (a) -- node[nhan,above]{view} (b);
+\draw[mui] (b) -- node[nhan,above]{BN\\ReLU\\ConvT} (c);
+\draw[mui] (c) -- node[nhan,above]{BN\\ReLU\\ConvT} (d);
+\draw[mui] (d) -- node[nhan,right]{tanh} (e);
+\node[nhan,anchor=east,text width=8.8cm,align=left,font=\small] at ([xshift=-4mm]e.west) {AE, VAE dùng \hl{cùng} decoder với sigmoid (ảnh $[0,1]$): ba họ chỉ khác \hl{hàm mục tiêu}, không khác dung lượng.};
+\end{tikzpicture}
+\end{center}
+ConvT: kernel $k=4$, stride $s=2$, padding $p=1$; kích thước ra
+$H_{\text{ra}} = (H_{\text{vào}} - 1)\,s - 2p + k$: $(7-1)\cdot 2 - 2 + 4 = 14$, rồi $(14-1)\cdot 2 - 2 + 4 = 28$.\\[1mm]
+Mã: \ma{src/gan/models.py\#L31-L40}{class Generator} gọi \ma{src/ae_vae/models.py\#L63-L79}{class Decoder}; số kênh ở \ma{src/ae_vae/models.py\#L30-L33}{ARCHS}.
+\end{frame}
+
+\begin{frame}{Discriminator thu ảnh 28 × 28 về một logit}
+\small
+\begin{center}
+\begin{tikzpicture}[node distance=11mm]
+\node[hop] (x) {ảnh\\$(1,28,28)$};
+\node[hop,right=of x] (a) {$(64,14,14)$};
+\node[hop,right=of a] (b) {$(128,7,7)$};
+\node[hop,right=of b] (c) {$(6\,272)$};
+\node[hop,fill=green!8,draw=green!45!black,right=of c] (d) {logit $s$\\$(1)$};
+\draw[mui] (x) -- node[nhan,above]{Conv\\LReLU} (a);
+\draw[mui] (a) -- node[nhan,above]{Conv\\BN\\LReLU} (b);
+\draw[mui] (b) -- node[nhan,above]{Flatten} (c);
+\draw[mui] (c) -- node[nhan,above]{Linear} (d);
+\end{tikzpicture}
+\end{center}
+Conv $4{\times}4$, stride 2, padding 1: $H_{\text{ra}} = (H_{\text{vào}} + 2p - k)/s + 1$, $(28 + 2 - 4)/2 + 1 = 14$, rồi $7$.
+\begin{itemize}
+\item Không có sigmoid ở cuối: loss dùng BCE với logit (phần 3).
+\item \ma{src/gan/models.py\#L50-L55}{models.py, dòng 50 đến 55}: \texttt{if i > 0} mới thêm BN, nên lớp nhận ảnh không có BN, đúng DCGAN.
+\item $D$ nhỏ hơn $G$: \soParD{} so với \soParG{} tham số.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Đếm tay ra đúng số tham số mà mã ghi trong nhật ký}
+\small
+Conv $C_{\text{vào}} \to C_{\text{ra}}$, kernel $4{\times}4$: $16\,C_{\text{vào}}C_{\text{ra}} + C_{\text{ra}}$. Linear $n \to m$: $nm + m$. BatchNorm $C$ kênh: $2C$.
+\vspace{1mm}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{lr}
+\toprule
+\textbf{Generator} & \textbf{tham số} \\
+\midrule
+Linear $32 \to 6\,272$ & 206\,976 \\
+BN 128 & 256 \\
+ConvT $128 \to 64$ & 131\,136 \\
+BN 64 & 128 \\
+ConvT $64 \to 1$ & 1\,025 \\
+\midrule
+\textbf{Tổng} & \textbf{\soParG} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{lr}
+\toprule
+\textbf{Discriminator} & \textbf{tham số} \\
+\midrule
+Conv $1 \to 64$ & 1\,088 \\
+Conv $64 \to 128$ & 131\,200 \\
+BN 128 & 256 \\
+Linear $6\,272 \to 1$ & 6\,273 \\
+\midrule
+\textbf{Tổng} & \textbf{\soParD} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{2mm}
+Bỏ BatchNorm: $G$ \soParGnobn, $D$ \soParDnobn{} (bớt $384$ và $256$). Mã tự đếm và ghi vào nhật ký (\texttt{n\_params\_g}, \texttt{n\_params\_d}), khớp số tính tay.
+\end{frame}
+
+\begin{frame}{BatchNorm chuẩn hóa theo batch rồi co giãn lại}
+\small
+Với một kênh, trên batch $\mathcal{B} = \{h_1,\dots,h_m\}$ \cite{ioffe15}:
+\[
+\mu_{\mathcal{B}} = \frac1m\sum_i h_i,\quad
+\sigma^2_{\mathcal{B}} = \frac1m\sum_i (h_i - \mu_{\mathcal{B}})^2,\quad
+\hat h_i = \frac{h_i - \mu_{\mathcal{B}}}{\sqrt{\sigma^2_{\mathcal{B}} + \epsilon}},\quad
+y_i = \gamma\,\hat h_i + \beta .
+\]
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{block}{Ví dụ tính tay ($\epsilon \approx 0$)}
+$h = (1, 2, 3, 6)$: $\mu = 3$, $\sigma^2 = 3{,}5$, $\sigma \approx 1{,}871$.\\
+$\hat h \approx (-1{,}07;\ -0{,}53;\ 0;\ 1{,}60)$.\\
+Với $\gamma = 1$, $\beta = 0$ (gần lúc khởi tạo): $y = \hat h$.
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{itemize}
+\item Huấn luyện: dùng thống kê của batch. \texttt{G.eval()} khi vẽ lưới: dùng trung bình trượt đã lưu.
+\item Mỗi lần gọi $D$ chỉ có toàn ảnh thật hoặc toàn ảnh giả, nên BN của $D$ chuẩn hóa hai loại riêng.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{1mm}
+Bài DCGAN: BN giúp $G$ sâu bắt đầu học và tránh dồn mọi mẫu về một điểm \cite{radford16}.
+\end{frame}
+
+\begin{frame}{LeakyReLU giữ gradient khi đầu vào âm}
+\small
+\begin{columns}[c]
+\begin{column}{0.42\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=6cm,height=4.4cm,axis lines=middle,xmin=-3.2,xmax=3.2,ymin=-1.2,ymax=3.2,clip=false,xtick={-2,2},ytick={-0.4,2},
+  yticklabels={$-0{,}4$,$2$},tick label style={font=\scriptsize},xlabel={$h$},ylabel={$f(h)$},label style={font=\footnotesize}]
+\addplot[red!70!black,dashed,very thick,domain=-3:3,samples=50]{max(0,x)};
+\addplot[hustprimary,very thick,domain=-3:3,samples=50]{max(0.2*x,x)};
+\node[font=\scriptsize,text=red!70!black,anchor=south] at (axis cs:-2,0.05) {ReLU: $0$};
+\node[font=\scriptsize,text=hustprimary,anchor=north] at (axis cs:-1.8,-0.45) {LeakyReLU: $0{,}2h$};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.56\textwidth}
+\[
+f(h) = \max(0{,}2\,h,\ h),\qquad f'(h) = \begin{cases}1 & h > 0\\ 0{,}2 & h < 0\end{cases}
+\]
+\begin{itemize}
+\item ReLU cho gradient 0 khi $h < 0$. Gradient tới $G$ phải đi \hl{xuyên qua $D$}, nên $D$ dùng LeakyReLU để không chặn đường đó \cite{maas13,radford16}.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{1mm}
+\textbf{Khởi tạo} (\ma{src/gan/models.py\#L21-L28}{init\_weights}), theo DCGAN: trọng số Conv, ConvT, Linear $\sim \mathcal{N}(0;\,0{,}02)$, bias $0$; BatchNorm $\gamma \sim \mathcal{N}(1;\,0{,}02)$, $\beta = 0$.
+\end{frame}
+
+\begin{frame}{Vòng huấn luyện: bước D trước, bước G sau}
+\lstinputlisting[escapechar=@]{hinh/ma_train_96_111.py}
+{\small Chép nguyên văn \ma{src/gan/train.py\#L96-L111}{train.py, dòng 96 đến 111}; số đầu dòng là số dòng thật.}
+\end{frame}
+
+\begin{frame}{fake.detach() chặn gradient của loss D đi vào G}
+\small
+Mỗi bước gọi $D$ \hl{ba lần}: $D(x)$ và $D(\texttt{fake.detach()})$ cho bước $D$; $D(\texttt{fake})$ cho bước $G$.
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Bước D: D(fake.detach())}
+\texttt{detach} cắt ảnh giả khỏi đồ thị của $G$: \texttt{loss\_d.backward()} chỉ tính gradient cho $D$.
+\end{block}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{block}{Bước G: D(fake)}
+Gradient chảy qua $D$ vào $G$. Gọi sau \texttt{opt\_d.step()} nên $G$ học theo $D$ \hl{đã cập nhật}.
+\end{block}
+\end{column}
+\end{columns}
+\vspace{2mm}
+\textbf{Nếu quên \texttt{detach}}: \texttt{loss\_d.backward()} đi qua cả $G$ và giải phóng đồ thị của $G$; \texttt{loss\_g.backward()} cần lại đồ thị ấy nên PyTorch báo lỗi ``backward through the graph a second time''. Thêm \texttt{retain\_graph=True} thì chạy được nhưng phí: gradient đó bị \texttt{opt\_g.zero\_grad} xóa.
+\nguon{\ma{src/gan/train.py\#L100}{train.py, dòng 100} và \ma{src/gan/train.py\#L108}{dòng 108}.}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 4}
+\tukiem{Vì sao Generator của nhóm dùng lại decoder của AE? Lớp nào của $D$ không có BatchNorm? ConvT $4{\times}4$, stride 2, padding 1 biến $7{\times}7$ thành bao nhiêu?}{Để AE, VAE, GAN chỉ khác hàm mục tiêu, không khác dung lượng, nên so FID công bằng. Lớp Conv đầu của $D$ (nhận ảnh) không có BN, theo DCGAN (BN ở mọi lớp làm mẫu dao động). $(7-1)\cdot 2 - 2 + 4 = 14$.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 5
+\begin{frame}[label=p5]{Siêu tham số GAN lấy từ bài DCGAN và đặt trước}
+\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{l l >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Tham số} & \textbf{Giá trị} & \textbf{Lý do} \\
+\midrule
+Bộ tối ưu & Adam \cite{kingma15} & Tự chuẩn hóa bước theo độ lớn gradient \\
+lr của $G$ và $D$ & $2\cdot10^{-4}$ & DCGAN báo lr gợi ý $10^{-3}$ quá lớn \\
+$\beta_1$; $\beta_2$ & $0{,}5$; $0{,}999$ & DCGAN: $\beta_1 = 0{,}9$ làm dao động, $0{,}5$ ổn định hơn \\
+Batch & 128 & Như DCGAN; bỏ batch cuối thiếu để BN luôn có 128 ảnh \\
+Epoch; bước $D$ & 30; $k = 1$ & Ngân sách chung cho ba họ; $k$ như bài gốc \\
+\bottomrule
+\end{tabularx}
+\vspace{1mm}
+Một epoch: $\lfloor 55\,000/128 \rfloor = 429$ bước; 30 epoch là \soSteps{} bước, đúng số dòng của \texttt{losses.csv}. Một lượt khoảng \soTimeBase{} giây trên GPU T4.
+\nguon{\cite{radford16}; \ma{src/gan/train.py\#L56-L58}{train\_dcgan}, \ma{src/hparams.py\#L47-L58}{make\_optimizer}.}
+\end{frame}
+
+\begin{frame}{Adam chia bước theo độ lớn gradient đã làm trơn}
+\small
+Với gradient $g_t$ ở bước $t$ \cite{kingma15}:
+\[
+m_t = \beta_1 m_{t-1} + (1-\beta_1)\,g_t,\qquad
+v_t = \beta_2 v_{t-1} + (1-\beta_2)\,g_t^2,
+\]
+\[
+\hat m_t = \frac{m_t}{1-\beta_1^t},\qquad \hat v_t = \frac{v_t}{1-\beta_2^t},\qquad
+\theta_t = \theta_{t-1} - \alpha\,\frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon}.
+\]
+\begin{itemize}
+\item $m_t$: \hl{động lượng}, trung bình trượt của gradient. $v_t$: trung bình trượt của bình phương gradient.
+\item Chia cho $\sqrt{\hat v_t}$: mỗi tham số đi bước cỡ $\alpha$, không phụ thuộc thang của gradient.
+\item Hiệu chỉnh $1 - \beta^t$: lúc đầu $m_0 = v_0 = 0$ làm ước lượng lệch về 0. Ví dụ $t = 1$: $\hat m_1 = g_1$.
+\end{itemize}
+\nguon{Thuật toán 1 của \cite{kingma15}; \texttt{torch.optim.Adam(lr, betas=(beta1, 0.999))}, \ma{src/hparams.py\#L50-L51}{hparams.py}.}
+\end{frame}
+
+\begin{frame}{β1 nhỏ làm động lượng nhớ ít bước hơn}
+\small
+$m_t = (1-\beta_1)\sum_{k\ge0}\beta_1^k\, g_{t-k}$: gradient cách $k$ bước có trọng số $(1-\beta_1)\beta_1^k$; ``độ dài nhớ'' khoảng $1/(1-\beta_1)$.
+\begin{center}
+\includegraphics{adam_beta1.pdf}
+\end{center}
+\vspace{-3mm}
+\begin{itemize}
+\item Đích của $G$ đổi mỗi khi $D$ đổi; động lượng dài còn kéo theo hướng của $D$ cũ.
+\item \suyluan: nhớ 10 bước làm hai mạng phản ứng trễ nên dễ dao động; DCGAN chỉ báo quan sát \cite{radford16}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 5}
+\tukiem{Với $\beta_1 = 0{,}5$, gradient của bước hiện tại và của 3 bước trước có trọng số bao nhiêu trong $m_t$? Vì sao VAE dùng lr $10^{-3}$ còn GAN dùng $2\cdot 10^{-4}$?}{$(1-0{,}5)\cdot 0{,}5^0 = 0{,}5$ và $0{,}5 \cdot 0{,}5^3 = 0{,}0625$. VAE cực tiểu một hàm mất mát cố định nên dùng mặc định của Adam; GAN là trò chơi hai người, bước lớn làm hai bên dao động, và bài DCGAN báo $10^{-3}$ quá lớn.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 6
+\begin{frame}[label=p6]{Bốn biến thể, mỗi biến thể chỉ đổi một thứ}
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l l c c c c}
+\toprule
+\textbf{Biến thể} & \textbf{Đổi gì} & \textbf{FID} & \textbf{FD-MNIST} & \textbf{loss D} & \textbf{loss G} \\
+\midrule
+baseline & (không) & \soFidBase{} ± \soFidSdBase & \soFdBase{} ± \soFdSdBase & \soLossDBase & \soLossGBase \\
+no\_bn & bỏ BN ở $G$ và $D$ & \textbf{\soFidNobn{} ± \soFidSdNobn} & \textbf{\soFdNobn{} ± \soFdSdNobn} & \soLossDNobn & \soLossGNobn \\
+lr\_d\_1e-3 & lr của $D = 10^{-3}$ & \soFidLrd{} ± \soFidSdLrd & \soFdLrd{} ± \soFdSdLrd & \soLossDLrd & \soLossGLrd \\
+label\_smooth\_0.9 & nhãn thật $0{,}9$ & \soFidLs{} ± \soFidSdLs & \soFdLs{} ± \soFdSdLs & \soLossDLs & \soLossGLs \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{itemize}
+\item 4 biến thể $\times$ 3 seed: cả 12 lượt hoàn thành, không lượt nào có loss không hữu hạn.
+\item Trung bình ± độ lệch chuẩn trên 3 seed; FID, FD-MNIST so 10\,000 ảnh sinh với 10\,000 ảnh test, nhỏ hơn là tốt hơn. Loss: trung bình epoch 30. Mã: \ma{src/gan/train.py\#L37-L53}{VARIANTS}.
+\end{itemize}
+\nguon{\tep{results/tong_hop/tong_hop.md}, mục E4.}
+\end{frame}
+
+\begin{frame}{Chỉ bỏ BatchNorm làm FID vượt ra ngoài nhiễu}
+\small
+\begin{center}
+\includegraphics{fid_bien_the.pdf}
+\end{center}
+\vspace{-3mm}
+\begin{itemize}
+\item Bỏ BN: FID gấp \hl{\soRatioNobn{} lần} baseline. Từng seed \soFidMinNobn{} đến \soFidMaxNobn, baseline \soFidMinBase{} đến \soFidMaxBase: không chồng nhau. FD-MNIST gấp \soFdRatioNobn{} lần.
+\item lr $D$ lớn: gấp \soRatioLrd; nhãn $0{,}9$: gấp \soRatioLs. Cỡ độ lệch chuẩn: \hl{không kết luận}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Loss D và G của từng biến thể theo bước}
+\small
+\begin{center}
+\includegraphics{loss_tung_bien_the.pdf}
+\end{center}
+\vspace{-3mm}
+Đường đen: loss $D$; đường màu: loss $G$. Mỗi đường là trung bình 3 seed của trung bình trượt 200 bước; dải mờ: seed thấp nhất đến cao nhất. Đường chấm: mức cân bằng, $2\log 2 \approx 1{,}386$ cho $D$, $\log 2 \approx 0{,}693$ cho $G$.
+\nguon{\texttt{results/E4-DCGAN-z32-<biến thể>-s<seed>/losses.csv}, mỗi tệp \soSteps{} dòng.}
+\end{frame}
+
+\begin{frame}{Loss D thấp hơn 2 log 2 nghĩa là D vẫn đang thắng}
+\small
+\begin{center}
+\includegraphics{loss_so_sanh.pdf}
+\end{center}
+\vspace{-3mm}
+\begin{itemize}
+\item Cân bằng $D \equiv 1/2$ cho \texttt{loss\_D} $= 2\log 2$, \texttt{loss\_G} $= \log 2$. Baseline cuối: $D$ \soLossDBase, $G$ \soLossGBase: $D$ còn phân biệt được phần nào.
+\item Bỏ BN: 3 epoch đầu loss $D$ xuống \soDminEarlyNobn{} (baseline \soDminEarlyBase), loss $G$ có đỉnh \soGpeakNobn{} (baseline \soGpeakBase).
+\item Loss GAN \hl{không} đo chất lượng ảnh (hai mạng cùng đổi); xếp hạng bằng FID.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Không biến thể nào sụp mode ở mức lớp chữ số}
+\small
+\begin{center}
+\includegraphics{phan_bo_nhan.pdf}
+\end{center}
+\vspace{-3mm}
+\begin{itemize}
+\item Mode collapse: $G$ chỉ sinh vài kiểu ảnh \cite{salimans16}. Cả bốn biến thể đủ 10 lớp; entropy nhãn \soEntBase{} bit, bỏ BN \soEntNobn{} (tối đa $3{,}32$).
+\item Bỏ BN lệch nhất: lớp \soShMinCNobn{} \soShMinNobn\%, lớp \soShMaxCNobn{} \soShMaxNobn\%. Chưa loại trừ sụp \hl{bên trong} một lớp.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Bỏ BatchNorm, chữ số hình thành chậm và nét mảnh hơn}
+\small
+\begin{center}
+\includegraphics{luoi_theo_epoch.pdf}
+\end{center}
+\vspace{-3mm}
+\quansat{} (seed 0, 16 ô đầu, cùng nhiễu): epoch 1 bản bỏ BN là khối vuông lặp lại, vệt sáng ở mép phải; baseline đã có nét cong. Từ epoch 10 cả hai ra chữ số; bản bỏ BN nét mảnh, đứt hơn.
+\nguon{\texttt{results/E4-DCGAN-z32-\{baseline,no\_bn\}-s0/samples\_epochXX.png}.}
+\end{frame}
+
+\begin{frame}{FID tăng 2,1 lần khi bỏ BatchNorm: số đo và suy luận}
+\small
+\begin{block}{Số đo (3 seed)}
+FID \soFidNobn{} so với \soFidBase{} (gấp \soRatioNobn), FD-MNIST gấp \soFdRatioNobn. Độ tin cậy trung bình của bộ phân loại trên ảnh sinh \soConfNobn{} (baseline \soConfBase). Lớp lệch hơn. Đầu huấn luyện loss $D$ xuống \soDminEarlyNobn, loss $G$ vọt \soGpeakNobn.
+\end{block}
+\begin{exampleblock}{Suy luận, chưa kiểm}
+\begin{itemize}
+\item Không có BN, thang kích hoạt trong $G$ chỉ do trọng số quyết định; lúc đầu $G$ ra ảnh gần giống nhau (khối vuông), $D$ thắng dễ. DCGAN: BN giúp $G$ bắt đầu học, tránh dồn mẫu về một điểm \cite{radford16}.
+\end{itemize}
+\end{exampleblock}
+Giới hạn: bỏ BN ở \hl{cả} $G$ và $D$ nên chưa tách tác dụng từng mạng; 30 epoch có thể chưa đủ để đuổi kịp.
+\end{frame}
+
+\begin{frame}{Nhãn thật 0,9 làm D* không bao giờ vượt quá 0,9}
+\small
+Làm mượt một phía \cite{salimans16,szegedy16}: nhãn thật $0{,}9$, nhãn giả vẫn $0$. Tại mỗi $x$, $D$ cực đại
+\[
+\pdata\big[0{,}9\log D + 0{,}1\log(1-D)\big] + p_g\log(1-D)
+\;\Rightarrow\; a = 0{,}9\,\pdata,\quad b = 0{,}1\,\pdata + p_g,
+\]
+\[
+D^*(x) = \frac{a}{a+b} = \frac{0{,}9\,\pdata(x)}{\pdata(x) + p_g(x)} \le 0{,}9 .
+\]
+\begin{itemize}
+\item $D$ không được tự tin tuyệt đối. Không làm mượt nhãn giả vì $p_g$ sẽ vào tử số: mẫu giả ở nơi không có dữ liệu không bị đẩy đi \cite{salimans16}.
+\item Loss $D$ cuối cao hơn (\soLossDLs{} so với \soLossDBase) một phần vì BCE với nhãn $0{,}9$ không xuống dưới $H(0{,}9) = -0{,}9\ln0{,}9 - 0{,}1\ln0{,}1 \approx \soHnineTenths$.
+\item FID \soFidLs{} ± \soFidSdLs{} so với \soFidBase{} ± \soFidSdBase: không khác trong nhiễu.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{D học nhanh gấp 5 lần thắng thế nhưng G không hỏng}
+\small
+Biến thể \texttt{lr\_d\_1e-3}: lr của $D$ là $10^{-3}$, của $G$ vẫn $2\cdot 10^{-4}$.
+\begin{itemize}
+\item Loss $D$ cuối \soLossDLrd{} (baseline \soLossDBase); loss $G$ cuối \soLossGLrd{} (baseline \soLossGBase); đỉnh loss $G$ đầu huấn luyện \soGpeakLrd{} (baseline \soGpeakBase).
+\item $D$ tách thật giả rõ hơn suốt 30 epoch. Nếu $G$ dùng loss bão hòa thì đây chính là lúc gradient tắt.
+\item Vẫn đủ 10 lớp, FID \soFidLrd{} ± \soFidSdLrd: trong nhiễu so với baseline.
+\end{itemize}
+\begin{exampleblock}{Suy luận, chưa kiểm}
+Loss không bão hòa giữ gradient lớn khi $D(G(z))$ nhỏ (phần 3), nên $D$ mạnh hơn vẫn cho $G$ tín hiệu dùng được. Đây cũng là một dạng lr khác nhau cho hai mạng như TTUR \cite{heusel17}, nhưng $D$ nhanh hơn rất nhiều.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 6}
+\tukiem{Baseline có loss $D$ cuối \soLossDBase. So với mức cân bằng, con số này nói gì? Vì sao không nói ``nhãn $0{,}9$ tốt hơn hay kém hơn baseline''?}{Mức cân bằng là $2\log 2 \approx 1{,}386$; loss thấp hơn nghĩa là $D$ vẫn phân biệt được phần nào. FID \soFidLs{} ± \soFidSdLs{} và \soFidBase{} ± \soFidSdBase{} chênh nhau nhỏ hơn độ lệch chuẩn giữa các seed, nên không kết luận.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 7
+\begin{frame}[label=p7]{Ở z = 32, FID của DCGAN thấp hơn VAE ba lần}
+\small
+\begin{center}
+\includegraphics{fid_ba_ho.pdf}
+\end{center}
+\vspace{-3mm}
+\begin{itemize}
+\item FID: AE \soFidHoAE{} ± \soFidHoSdAE, VAE \soFidHoVAE{} ± \soFidHoSdVAE, DCGAN \soFidHoDCGAN{} ± \soFidHoSdDCGAN; FD-MNIST xếp cùng thứ tự.
+\item Cùng decoder, batch, 30 epoch: khác biệt đến từ hàm mục tiêu. FID dùng Inception-v3 của torchvision: chỉ so trong bài.
+\end{itemize}
+\nguon{\tep{results/tong_hop/tong_hop.md}, mục E3.}
+\end{frame}
+
+\begin{frame}{Cùng decoder, ảnh của GAN nét hơn ảnh của AE và VAE}
+\small
+\begin{center}
+\includegraphics{luoi_ba_ho.pdf}
+\end{center}
+\vspace{-3mm}
+\quansat{} (seed 0, epoch 30, 25 ô đầu): AE nhiều nét vỡ, nhiều ô không ra chữ (AE lấy $z$ từ Gaussian khớp mã tập huấn luyện); VAE ra chữ nhưng mép nhòe; DCGAN nét đậm, mép sắc.
+\nguon{\texttt{samples\_epoch30.png} của \texttt{E1-AE-z32-s0}, \texttt{E1-VAE-z32-s0}, \texttt{E4-DCGAN-z32-baseline-s0}.}
+\end{frame}
+
+\begin{frame}{BCE đẩy decoder về ảnh trung bình nên dễ mờ}
+\small
+Với pixel $i$ và mã $z$, BCE kỳ vọng $\E[-x_i\log p - (1-x_i)\log(1-p)]$ là hàm $f(p)$ của phần 2 với $a = \E[x_i \mid z]$, $b = 1 - a$:
+\[
+p^* = \frac{a}{a+b} = \E[x_i \mid z]:\ \text{đầu ra tối ưu là \hl{trung bình có điều kiện}.}
+\]
+\begin{center}
+\includegraphics{bce_trung_binh.pdf}
+\end{center}
+\vspace{-2mm}
+Một mã ứng với hai cách viết (nét lệch 3 pixel), mỗi cách xác suất $1/2$: BCE chọn ảnh xám $0{,}5$ ở cả hai chỗ, một ảnh \hl{không có thật}. $D$ của GAN thấy ảnh mờ khác ảnh thật nên phạt; $G$ phải chọn \hl{một} cách viết sắc nét.
+\suyluan: hợp với FID đo được, chưa kiểm riêng từng cơ chế.
+\end{frame}
+
+\begin{frame}{CGAN đưa nhãn vào cả G và D, sinh đúng chữ số yêu cầu}
+\small
+\begin{columns}[T]
+\begin{column}{0.3\textwidth}
+\centering
+\includegraphics{cgan_epoch30.pdf}\\
+{\footnotesize hàng $i$ là chữ số $i$, epoch 30}
+\end{column}
+\begin{column}{0.68\textwidth}
+\begin{itemize}
+\item CGAN \cite{mirza14}: $G$ nhận $[z, \mathrm{onehot}(y)]$ (42 chiều), $D$ nhận ảnh ghép 10 kênh nhãn: \ma{src/gan/models.py\#L37-L40}{G.forward}, \ma{src/gan/models.py\#L59-L62}{D.forward}. $G$ \soParGcgan, $D$ \soParDcgan{} tham số.
+\item Ảnh giả dùng \hl{nhãn của batch thật}: $D$ học ``có đúng chữ số $y$ không'', không chỉ thật hay giả.
+\item cond\_acc $= \soCondAcc$: tỉ lệ ảnh sinh theo $y$ được bộ phân loại gán đúng $y$, cách chấm như \cite{odena17}; CVAE \soCondAccCvae. FID \soFidCgan{} (CVAE \soFidCvae). Chỉ 1 seed.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{1mm}
+cond\_acc cao hơn độ chính xác test \soClfAcc{} của chính bộ phân loại. \suyluan: ảnh CGAN là chữ ``điển hình'', dễ đọc hơn ảnh test.
+\end{frame}
+
+\begin{frame}{Kết quả GAN dao động theo seed nên phải chạy 3 seed}
+\small
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{Độ dao động theo seed} \cite{lucic18}
+\begin{itemize}
+\item Nghiên cứu lớn của Lucic và cộng sự: nhiều biến thể GAN đạt điểm tương đương khi đủ ngân sách tinh chỉnh và khởi động lại ngẫu nhiên.
+\item E4 baseline: FID từng seed \soFidMinBase{} đến \soFidMaxBase; nhãn $0{,}9$: \soFidMinLs{} đến \soFidMaxLs. Chênh lệch nhỏ hơn độ lệch chuẩn thì không kết luận.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{TTUR} \cite{heusel17}
+\begin{itemize}
+\item Mỗi mạng một tốc độ học. Bài chứng minh, dưới giả thiết nhẹ, TTUR hội tụ tới một cân bằng Nash cục bộ; bài này cũng đề xuất FID.
+\item E9 của anh Tân thử TTUR: $D$ $4\cdot10^{-4}$, $G$ $10^{-4}$. Biến thể E4 \texttt{lr\_d\_1e-3} là trường hợp $D$ nhanh gấp 5.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Hướng hiện nay: đổi khoảng cách và phạt gradient của D}
+\small
+\begin{itemize}
+\item \textbf{Vì sao cần}: khi $\pdata$ và $p_g$ gần như không giao nhau, JSD bão hòa ở $\log 2$, $D$ phân biệt hoàn hảo, gradient tới $G$ tắt \cite{arjovsky17}.
+\item \textbf{WGAN} (Arjovsky, Chintala, Bottou 2017; thư mục tài liệu B06): thay JSD bằng khoảng cách Wasserstein; $D$ thành ``critic'' cho điểm thực, không qua sigmoid.
+\item \textbf{Phạt R1} (Mescheder và cộng sự 2018; B12): cộng vào loss của $D$ số hạng
+$\dfrac{\gamma}{2}\,\E_{x\sim\pdata}\big\|\nabla_x D(x)\big\|^2$, làm $D$ phẳng quanh dữ liệu thật. Đã có biến thể \texttt{r1\_gp}, $\gamma = 1$, ở \ma{src/gan/train.py\#L101-L103}{train.py, dòng 101 đến 103}; chưa chạy trong kế hoạch chính.
+\item \textbf{R3GAN} (2025; B25): mất mát tương đối có chính quy hóa R1 và R2, bỏ các mẹo huấn luyện cũ.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 7}
+\tukiem{Vì sao cùng một decoder mà VAE mờ hơn GAN? CGAN khác DCGAN ở những dòng mã nào?}{BCE từng pixel cho đầu ra tối ưu là trung bình có điều kiện $\E[x \mid z]$; trung bình nhiều cách viết thì mờ; $D$ của GAN phạt ảnh mờ (suy luận, chưa kiểm riêng). CGAN: \texttt{G.forward} ghép one-hot vào $z$ (dòng 38, 39), \texttt{D.forward} ghép 10 kênh nhãn vào ảnh (dòng 60, 61); ảnh giả dùng nhãn của batch thật.}
+\end{frame}
+
+% =====================================================================
+% PHẦN 8
+\begin{frame}[label=p8]{Phần E9 của anh Tân: 9 biến thể GAN, mỗi biến thể 3 seed}
+\small
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Biến thể} & \textbf{Kiểm gì} & \textbf{Giả thuyết (chưa có số)} \\
+\midrule
+\texttt{lr\_1e-4}, \texttt{lr\_4e-4} & lr của $G$, $D$ chia, nhân 2 & $10^{-4}$ chậm hơn; $4\cdot10^{-4}$ dao động hơn \\
+\texttt{b1\_0.9}, \texttt{b1\_0.0} & $\beta_1$ của Adam & $0{,}9$ dao động; $0$ không kém $0{,}5$ \\
+\texttt{lrg\_1e-4+lrd\_4e-4} & TTUR \cite{heusel17} & FID không kém baseline \\
+\texttt{bs\_64}, \texttt{bs\_256} & kích thước batch & 256 ít bước hơn nên có thể kém \\
+\texttt{opt\_rmsprop} & RMSprop cho $G$, $D$ & không động lượng; có thể chậm \\
+\texttt{z\_100} & $z = 100$ như DCGAN & gần baseline $z = 32$ \\
+\bottomrule
+\end{tabularx}
+\vspace{1mm}
+27 lượt huấn luyện, 27 lượt đo, khoảng 2 giờ 10 phút GPU. Chọn theo FID trên \hl{tập kiểm định} (\texttt{fid\_val}); hơn baseline quá một độ lệch chuẩn mới gọi là tốt hơn.
+\nguon{\tep{ke_hoach_lan_chay.csv}; \tep{docs/sieu-tham-so.md} mục 4, 5.}
+\end{frame}
+
+\begin{frame}[fragile]{Mã đọc tên biến thể, lệnh chạy phần của anh Tân}
+\small
+\ma{src/hparams.py\#L30-L44}{parse\_variant}: \texttt{"lrg\_1e-4+lrd\_4e-4"} $\to$ \texttt{\{lrg: 1e-4, lrd: 4e-4\}}. \ma{src/runner.py\#L168-L176}{runner.py, dòng 168 đến 176}: \texttt{lr\_g} lấy \texttt{lrg} hoặc \texttt{lr}, \texttt{lr\_d} lấy \texttt{lrd} hoặc \texttt{lr}, \texttt{beta1} lấy \texttt{b1} (mặc định 0,5). Lọc theo người: \ma{src/runner.py\#L78-L79}{dòng 78, 79}.
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\scriptsize,frame=single]
+W=/kaggle/input/btl-eval-weights/inception_v3_google-0cc3c7bd.pth
+python3 -m tools.make_kaggle_kernel --account <tk> --slug btl-e9-tan-a --out kernels/btl-e9-tan-a \
+  --dataset-source <tk>/btl-eval-weights \
+  --cmd "train --experiment E9 --nguoi Tân --seeds 0,1 --kernel <tk>/btl-e9-tan-a" \
+  --cmd "eval --experiment E9 --nguoi Tân --seeds 0,1 --kernel <tk>/btl-e9-tan-a --inception-weights $W"
+kaggle kernels push -p kernels/btl-e9-tan-a     # kernel 2: --seeds 2, slug btl-e9-tan-b
+\end{lstlisting}
+Lưu ý: \texttt{bs\_256} chỉ 214 bước mỗi epoch (lẫn hiệu ứng ít bước); RMSprop bỏ qua $\beta_1$. Xong: tải nhật ký về \texttt{logs/}, mở PR để em Nghĩa gộp.
+\end{frame}
+
+\begin{frame}{Câu hỏi thầy hay hỏi về GAN (1)}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Câu hỏi} & \textbf{Trả lời ngắn} \\
+\midrule
+Hàm mục tiêu của GAN? & $\min_G\max_D \E[\log D(x)] + \E[\log(1-D(G(z)))]$; $D^* = \pdata/(\pdata+p_g)$; tối ưu khi $p_g = \pdata$, $C = -\log 4$. \\
+Vì sao loss không bão hòa? & Lúc đầu $D(G(z)) \approx 0$: gradient theo logit của $\log(1-D)$ là $D \approx 0$, của $-\log D$ là $1 - D \approx 1$. \\
+Kiến trúc Generator? & Decoder của AE, VAE (Linear, hai ConvT stride 2) cộng tanh; $G$ \soParG, $D$ \soParD{} tham số. \\
+Vì sao gọi $D$ ba lần, \texttt{detach}? & Bước $D$ không đẩy gradient vào $G$; bước $G$ cần gradient qua $D$ đã cập nhật. \\
+\bottomrule
+\end{tabularx}
+\nguon{\tep{docs/cau-hoi-bao-ve.md}, mục của anh Tân; \tep{docs/HUONG_DAN_DOC_MA.md}.}
+\end{frame}
+
+\begin{frame}{Câu hỏi thầy hay hỏi về GAN (2)}
+\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Câu hỏi} & \textbf{Trả lời ngắn} \\
+\midrule
+Bốn biến thể cho kết quả gì? & FID baseline \soFidBase{} ± \soFidSdBase; bỏ BN \soFidNobn{} ± \soFidSdNobn{} (gấp \soRatioNobn); lr $D$ $10^{-3}$: \soFidLrd{} ± \soFidSdLrd; nhãn $0{,}9$: \soFidLs{} ± \soFidSdLs, hai cái sau trong nhiễu. \\
+Có lượt hỏng, mode collapse? & Không: 12/12 lượt hoàn thành, mọi biến thể đủ 10 lớp. \\
+$D$ học nhanh thì sao? & Loss $D$ \soLossDLrd{} (baseline \soLossDBase), loss $G$ \soLossGLrd{} (\soLossGBase): $D$ thắng thế, FID vẫn gần baseline. \\
+Vì sao GAN có FID thấp nhất? & BCE cho ảnh trung bình, dễ mờ; $D$ phạt ảnh mờ (giải thích, chưa kiểm riêng). \\
+Vì sao lr $2\cdot10^{-4}$, $\beta_1 = 0{,}5$? & DCGAN báo $10^{-3}$ quá lớn, $\beta_1 = 0{,}9$ dao động; E9 đo lại. \\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 8}
+\tukiem{Biến thể \texttt{lrg\_1e-4+lrd\_4e-4} đặt lr của $G$ và $D$ bao nhiêu, và kiểm ý tưởng của bài nào? E9 chọn cấu hình theo tập nào?}{$G$: $10^{-4}$, $D$: $4\cdot 10^{-4}$, tức TTUR của Heusel và cộng sự 2017. Chọn theo FID trên tập kiểm định 5\,000 ảnh; tập test chỉ dùng để báo cáo.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}[allowframebreaks,label=tailieu]{Tài liệu tham khảo}
+\footnotesize\bibliographystyle{unsrt}\bibliography{../chung/tai_lieu}
+\end{frame}
+\end{document}

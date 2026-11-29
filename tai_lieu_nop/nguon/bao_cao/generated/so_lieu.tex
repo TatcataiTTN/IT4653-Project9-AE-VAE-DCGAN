@@ -1,0 +1,225 @@
+% Sinh tự động bởi gen_assets.py từ nhật ký thí nghiệm. KHÔNG sửa tay.
+\newcommand{\num}[1]{\csname num@#1\endcsname}
+\newif\ifhasAll\hasAlltrue
+\newif\ifhasDoneMfive\hasDoneMfivetrue
+\newif\ifhasDoneMfour\hasDoneMfourtrue
+\newif\ifhasDoneMone\hasDoneMonetrue
+\newif\ifhasDoneMthree\hasDoneMthreetrue
+\newif\ifhasDoneMtwo\hasDoneMtwotrue
+\newif\ifhasEfour\hasEfourtrue
+\newif\ifhasEone\hasEonetrue
+\newif\ifhasEseven\hasEseventrue
+\newif\ifhasEthree\hasEthreetrue
+\newif\ifhasEtwo\hasEtwotrue
+\newif\ifhasExt\hasExttrue
+\newif\ifhasGoalMfive\hasGoalMfivetrue
+\newif\ifhasGoalMfour\hasGoalMfourtrue
+\newif\ifhasGoalMone\hasGoalMonefalse
+\newif\ifhasGoalMthree\hasGoalMthreetrue
+\newif\ifhasGoalMtwo\hasGoalMtwotrue
+\newif\ifhasGoals\hasGoalstrue
+\expandafter\def\csname num@au.AE.128\endcsname{128 ± 0}
+\expandafter\def\csname num@au.AE.128.m\endcsname{128}
+\expandafter\def\csname num@au.AE.2\endcsname{2,00 ± 0,00}
+\expandafter\def\csname num@au.AE.2.m\endcsname{2,00}
+\expandafter\def\csname num@au.AE.32\endcsname{32,0 ± 0,0}
+\expandafter\def\csname num@au.AE.32.m\endcsname{32,0}
+\expandafter\def\csname num@au.AE.8\endcsname{8,00 ± 0,00}
+\expandafter\def\csname num@au.AE.8.m\endcsname{8,00}
+\expandafter\def\csname num@au.VAE.128\endcsname{30,7 ± 0,6}
+\expandafter\def\csname num@au.VAE.128.m\endcsname{30,7}
+\expandafter\def\csname num@au.VAE.2\endcsname{2,00 ± 0,00}
+\expandafter\def\csname num@au.VAE.2.m\endcsname{2,00}
+\expandafter\def\csname num@au.VAE.32\endcsname{31,7 ± 0,6}
+\expandafter\def\csname num@au.VAE.32.m\endcsname{31,7}
+\expandafter\def\csname num@au.VAE.8\endcsname{8,00 ± 0,00}
+\expandafter\def\csname num@au.VAE.8.m\endcsname{8,00}
+\expandafter\def\csname num@bce.AE.128\endcsname{48,6 ± 0,1}
+\expandafter\def\csname num@bce.AE.128.m\endcsname{48,6}
+\expandafter\def\csname num@bce.AE.2\endcsname{143 ± 2}
+\expandafter\def\csname num@bce.AE.2.m\endcsname{143}
+\expandafter\def\csname num@bce.AE.32\endcsname{54,7 ± 0,0}
+\expandafter\def\csname num@bce.AE.32.m\endcsname{54,7}
+\expandafter\def\csname num@bce.AE.8\endcsname{82,8 ± 0,6}
+\expandafter\def\csname num@bce.AE.8.m\endcsname{82,8}
+\expandafter\def\csname num@bce.VAE.128\endcsname{72,7 ± 0,4}
+\expandafter\def\csname num@bce.VAE.128.m\endcsname{72,7}
+\expandafter\def\csname num@bce.VAE.2\endcsname{144 ± 1}
+\expandafter\def\csname num@bce.VAE.2.m\endcsname{144}
+\expandafter\def\csname num@bce.VAE.32\endcsname{71,8 ± 1,0}
+\expandafter\def\csname num@bce.VAE.32.m\endcsname{71,8}
+\expandafter\def\csname num@bce.VAE.8\endcsname{87,4 ± 0,3}
+\expandafter\def\csname num@bce.VAE.8.m\endcsname{87,4}
+\expandafter\def\csname num@clf.acc\endcsname{0,9888}
+\expandafter\def\csname num@commit\endcsname{82fef1f, c0576a8, f942450}
+\expandafter\def\csname num@conf.AE\endcsname{0,948 ± 0,009}
+\expandafter\def\csname num@conf.AE.m\endcsname{0,948}
+\expandafter\def\csname num@conf.VAE\endcsname{0,953 ± 0,003}
+\expandafter\def\csname num@conf.VAE.m\endcsname{0,953}
+\expandafter\def\csname num@e5.fdc.AE\endcsname{72,0 ± 2,7}
+\expandafter\def\csname num@e5.fdc.DCGAN\endcsname{11,1 ± 0,7}
+\expandafter\def\csname num@e5.fdc.VAE\endcsname{124 ± 1}
+\expandafter\def\csname num@e5.fid.AE\endcsname{86,6 ± 1,3}
+\expandafter\def\csname num@e5.fid.DCGAN\endcsname{22,6 ± 0,6}
+\expandafter\def\csname num@e5.fid.VAE\endcsname{70,7 ± 1,0}
+\expandafter\def\csname num@e6.fid.DCGAN\endcsname{92,5 (n=1)}
+\expandafter\def\csname num@e6.fid.VAE\endcsname{119 (n=1)}
+\expandafter\def\csname num@e7.0\endcsname{0,827}
+\expandafter\def\csname num@e7.1\endcsname{0,109}
+\expandafter\def\csname num@e7.2\endcsname{0,899}
+\expandafter\def\csname num@e7.3\endcsname{0,800}
+\expandafter\def\csname num@e7.4\endcsname{0,725}
+\expandafter\def\csname num@e7.5\endcsname{0,838}
+\expandafter\def\csname num@e7.6\endcsname{0,846}
+\expandafter\def\csname num@e7.7\endcsname{0,530}
+\expandafter\def\csname num@e7.8\endcsname{0,904}
+\expandafter\def\csname num@e7.9\endcsname{0,559}
+\expandafter\def\csname num@e7.dmax\endcsname{8}
+\expandafter\def\csname num@e7.dmin\endcsname{1}
+\expandafter\def\csname num@e7.max\endcsname{0,904}
+\expandafter\def\csname num@e7.mean\endcsname{0,704 ± 0,246}
+\expandafter\def\csname num@e7.min\endcsname{0,109}
+\expandafter\def\csname num@e7.nbelow\endcsname{1}
+\expandafter\def\csname num@e8.acc.CGAN\endcsname{0,9925 (n=1)}
+\expandafter\def\csname num@e8.acc.CVAE\endcsname{0,9672 (n=1)}
+\expandafter\def\csname num@e8.fdm.CGAN\endcsname{6,16 (n=1)}
+\expandafter\def\csname num@e8.fdm.CVAE\endcsname{57,7 (n=1)}
+\expandafter\def\csname num@e8.fid.CGAN\endcsname{6,47 (n=1)}
+\expandafter\def\csname num@e8.fid.CVAE\endcsname{29,4 (n=1)}
+\expandafter\def\csname num@ent.AE\endcsname{3,17 ± 0,01}
+\expandafter\def\csname num@ent.AE.m\endcsname{3,17}
+\expandafter\def\csname num@ent.DCGAN\endcsname{3,30 ± 0,00}
+\expandafter\def\csname num@ent.DCGAN.m\endcsname{3,30}
+\expandafter\def\csname num@ent.VAE\endcsname{3,28 ± 0,01}
+\expandafter\def\csname num@ent.VAE.m\endcsname{3,28}
+\expandafter\def\csname num@fdm.AE\endcsname{182 ± 2}
+\expandafter\def\csname num@fdm.AE.m\endcsname{182}
+\expandafter\def\csname num@fdm.DCGAN\endcsname{33,0 ± 1,1}
+\expandafter\def\csname num@fdm.DCGAN.m\endcsname{33,0}
+\expandafter\def\csname num@fdm.VAE\endcsname{148 ± 5}
+\expandafter\def\csname num@fdm.VAE.m\endcsname{148}
+\expandafter\def\csname num@fdm4.base\endcsname{33,0 ± 1,1}
+\expandafter\def\csname num@fdm4.base.m\endcsname{33,0}
+\expandafter\def\csname num@fdm4.lrd\endcsname{31,1 ± 2,4}
+\expandafter\def\csname num@fdm4.lrd.m\endcsname{31,1}
+\expandafter\def\csname num@fdm4.ls\endcsname{34,5 ± 1,9}
+\expandafter\def\csname num@fdm4.ls.m\endcsname{34,5}
+\expandafter\def\csname num@fdm4.nobn\endcsname{64,1 ± 1,7}
+\expandafter\def\csname num@fdm4.nobn.m\endcsname{64,1}
+\expandafter\def\csname num@fid.AE\endcsname{69,6 ± 1,0}
+\expandafter\def\csname num@fid.AE.m\endcsname{69,6}
+\expandafter\def\csname num@fid.DCGAN\endcsname{12,2 ± 0,8}
+\expandafter\def\csname num@fid.DCGAN.m\endcsname{12,2}
+\expandafter\def\csname num@fid.VAE\endcsname{38,2 ± 1,0}
+\expandafter\def\csname num@fid.VAE.m\endcsname{38,2}
+\expandafter\def\csname num@fid4.base\endcsname{12,2 ± 0,8}
+\expandafter\def\csname num@fid4.base.m\endcsname{12,2}
+\expandafter\def\csname num@fid4.lrd\endcsname{13,1 ± 0,9}
+\expandafter\def\csname num@fid4.lrd.m\endcsname{13,1}
+\expandafter\def\csname num@fid4.ls\endcsname{12,5 ± 1,2}
+\expandafter\def\csname num@fid4.ls.m\endcsname{12,5}
+\expandafter\def\csname num@fid4.nobn\endcsname{25,7 ± 2,1}
+\expandafter\def\csname num@fid4.nobn.m\endcsname{25,7}
+\expandafter\def\csname num@goals.n\endcsname{5}
+\expandafter\def\csname num@goals.ok\endcsname{4}
+\expandafter\def\csname num@gpeak.base\endcsname{2,79}
+\expandafter\def\csname num@gpeak.lrd\endcsname{5,87}
+\expandafter\def\csname num@gpeak.ls\endcsname{2,83}
+\expandafter\def\csname num@gpeak.nobn\endcsname{4,34}
+\expandafter\def\csname num@gpu\endcsname{Tesla T4}
+\expandafter\def\csname num@hours\endcsname{2,3}
+\expandafter\def\csname num@kl.VAE.128\endcsname{26,2 ± 0,5}
+\expandafter\def\csname num@kl.VAE.128.m\endcsname{26,2}
+\expandafter\def\csname num@kl.VAE.2\endcsname{6,26 ± 0,36}
+\expandafter\def\csname num@kl.VAE.2.m\endcsname{6,26}
+\expandafter\def\csname num@kl.VAE.32\endcsname{26,4 ± 0,8}
+\expandafter\def\csname num@kl.VAE.32.m\endcsname{26,4}
+\expandafter\def\csname num@kl.VAE.8\endcsname{17,3 ± 0,2}
+\expandafter\def\csname num@kl.VAE.8.m\endcsname{17,3}
+\expandafter\def\csname num@ld4.base\endcsname{0,833 ± 0,006}
+\expandafter\def\csname num@ld4.base.m\endcsname{0,833}
+\expandafter\def\csname num@ld4.lrd\endcsname{0,632 ± 0,015}
+\expandafter\def\csname num@ld4.lrd.m\endcsname{0,632}
+\expandafter\def\csname num@ld4.ls\endcsname{0,953 ± 0,041}
+\expandafter\def\csname num@ld4.ls.m\endcsname{0,953}
+\expandafter\def\csname num@ld4.nobn\endcsname{0,949 ± 0,018}
+\expandafter\def\csname num@ld4.nobn.m\endcsname{0,949}
+\expandafter\def\csname num@lg4.base\endcsname{1,66 ± 0,02}
+\expandafter\def\csname num@lg4.base.m\endcsname{1,66}
+\expandafter\def\csname num@lg4.lrd\endcsname{2,68 ± 0,06}
+\expandafter\def\csname num@lg4.lrd.m\endcsname{2,68}
+\expandafter\def\csname num@lg4.ls\endcsname{1,71 ± 0,06}
+\expandafter\def\csname num@lg4.ls.m\endcsname{1,71}
+\expandafter\def\csname num@lg4.nobn\endcsname{1,29 ± 0,03}
+\expandafter\def\csname num@lg4.nobn.m\endcsname{1,29}
+\expandafter\def\csname num@minconf.AE\endcsname{0,724 ± 0,064}
+\expandafter\def\csname num@minconf.AE.m\endcsname{0,724}
+\expandafter\def\csname num@minconf.VAE\endcsname{0,631 ± 0,024}
+\expandafter\def\csname num@minconf.VAE.m\endcsname{0,631}
+\expandafter\def\csname num@modes.AE\endcsname{10}
+\expandafter\def\csname num@modes.DCGAN\endcsname{10}
+\expandafter\def\csname num@modes.VAE\endcsname{10}
+\expandafter\def\csname num@modes4.base\endcsname{10}
+\expandafter\def\csname num@modes4.lrd\endcsname{10}
+\expandafter\def\csname num@modes4.ls\endcsname{10}
+\expandafter\def\csname num@modes4.nobn\endcsname{10}
+\expandafter\def\csname num@n.E1\endcsname{24/24}
+\expandafter\def\csname num@n.E4\endcsname{12/12}
+\expandafter\def\csname num@n.E5\endcsname{9/9}
+\expandafter\def\csname num@n.E6\endcsname{2/2}
+\expandafter\def\csname num@n.E7\endcsname{10/10}
+\expandafter\def\csname num@n.E8\endcsname{2/2}
+\expandafter\def\csname num@n.done\endcsname{59}
+\expandafter\def\csname num@n.log\endcsname{132}
+\expandafter\def\csname num@n.plan\endcsname{59}
+\expandafter\def\csname num@ok4.base\endcsname{3/3}
+\expandafter\def\csname num@ok4.lrd\endcsname{3/3}
+\expandafter\def\csname num@ok4.ls\endcsname{3/3}
+\expandafter\def\csname num@ok4.nobn\endcsname{3/3}
+\expandafter\def\csname num@par.AE\endcsname{473\,281}
+\expandafter\def\csname num@par.D\endcsname{138\,817}
+\expandafter\def\csname num@par.G\endcsname{339\,521}
+\expandafter\def\csname num@par.VAE\endcsname{573\,665}
+\expandafter\def\csname num@ratio.lrd\endcsname{1,08}
+\expandafter\def\csname num@ratio.ls\endcsname{1,02}
+\expandafter\def\csname num@ratio.nobn\endcsname{2,11}
+\expandafter\def\csname num@recon.AE.128\endcsname{0,000928 ± 0,000051}
+\expandafter\def\csname num@recon.AE.128.m\endcsname{0,000928}
+\expandafter\def\csname num@recon.AE.2\endcsname{0,0405 ± 0,0006}
+\expandafter\def\csname num@recon.AE.2.m\endcsname{0,0405}
+\expandafter\def\csname num@recon.AE.32\endcsname{0,00317 ± 0,00000}
+\expandafter\def\csname num@recon.AE.32.m\endcsname{0,00317}
+\expandafter\def\csname num@recon.AE.8\endcsname{0,0143 ± 0,0003}
+\expandafter\def\csname num@recon.AE.8.m\endcsname{0,0143}
+\expandafter\def\csname num@recon.VAE.128\endcsname{0,00609 ± 0,00008}
+\expandafter\def\csname num@recon.VAE.128.m\endcsname{0,00609}
+\expandafter\def\csname num@recon.VAE.2\endcsname{0,0405 ± 0,0007}
+\expandafter\def\csname num@recon.VAE.2.m\endcsname{0,0405}
+\expandafter\def\csname num@recon.VAE.32\endcsname{0,00618 ± 0,00010}
+\expandafter\def\csname num@recon.VAE.32.m\endcsname{0,00618}
+\expandafter\def\csname num@recon.VAE.8\endcsname{0,0146 ± 0,0001}
+\expandafter\def\csname num@recon.VAE.8.m\endcsname{0,0146}
+\expandafter\def\csname num@sh.base.max\endcsname{13,3}
+\expandafter\def\csname num@sh.base.maxc\endcsname{9}
+\expandafter\def\csname num@sh.base.min\endcsname{7,81}
+\expandafter\def\csname num@sh.base.minc\endcsname{8}
+\expandafter\def\csname num@sh.lrd.max\endcsname{12,9}
+\expandafter\def\csname num@sh.lrd.maxc\endcsname{9}
+\expandafter\def\csname num@sh.lrd.min\endcsname{8,14}
+\expandafter\def\csname num@sh.lrd.minc\endcsname{0}
+\expandafter\def\csname num@sh.ls.max\endcsname{14,2}
+\expandafter\def\csname num@sh.ls.maxc\endcsname{9}
+\expandafter\def\csname num@sh.ls.min\endcsname{7,94}
+\expandafter\def\csname num@sh.ls.minc\endcsname{8}
+\expandafter\def\csname num@sh.nobn.max\endcsname{14,8}
+\expandafter\def\csname num@sh.nobn.maxc\endcsname{9}
+\expandafter\def\csname num@sh.nobn.min\endcsname{6,49}
+\expandafter\def\csname num@sh.nobn.minc\endcsname{6}
+\expandafter\def\csname num@stepcv.AE\endcsname{0,170 ± 0,006}
+\expandafter\def\csname num@stepcv.AE.m\endcsname{0,170}
+\expandafter\def\csname num@stepcv.VAE\endcsname{0,315 ± 0,018}
+\expandafter\def\csname num@stepcv.VAE.m\endcsname{0,315}
+\expandafter\def\csname num@time.AE\endcsname{99,4}
+\expandafter\def\csname num@time.DCGAN\endcsname{224}
+\expandafter\def\csname num@time.VAE\endcsname{101}
+\expandafter\def\csname num@torch\endcsname{2.11.0+cu130}

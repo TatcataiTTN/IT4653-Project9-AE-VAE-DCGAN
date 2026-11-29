@@ -42,3 +42,14 @@ _minted*/
 # kể cả khi sau này ai đó thêm quy tắc chặn *.csv vào các dòng phía trên.
 !nhat_ky_thi_nghiem.csv
 !ke_hoach_lan_chay.csv
+
+# Sản phẩm dựng của nguồn báo cáo/slide (bản PDF nộp nằm ở tai_lieu_nop/*.pdf và tai_lieu_tu_hoc/*.pdf)
+*.bbl
+*.blg
+*.vrb
+*.lof
+*.lot
+tai_lieu_nop/nguon/bao_cao/main.pdf
+tai_lieu_tu_hoc/nguon/*/*.pdf
+tai_lieu_nop/nguon/slide/out/
+tai_lieu_nop/nguon/slide/out_bv/

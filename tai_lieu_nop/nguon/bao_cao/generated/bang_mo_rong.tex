@@ -1,0 +1,13 @@
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Thí nghiệm, mô hình} & \textbf{số seed} & \textbf{FID} & \textbf{FD} & \textbf{cond\_acc} \\
+\midrule
+{Fashion-MNIST, AE} & 3 & 86,6 ± 1,3 & 72,0 ± 2,7 & không có \\
+{Fashion-MNIST, VAE} & 3 & 70,7 ± 1,0 & 124 ± 1 & không có \\
+{Fashion-MNIST, GAN} & 3 & 22,6 ± 0,6 & 11,1 ± 0,7 & không có \\
+{CelebA 64×64, VAE} & 1 & 119 (n=1) & không có & không có \\
+{CelebA 64×64, GAN} & 1 & 92,5 (n=1) & không có & không có \\
+{MNIST có nhãn, CVAE} & 1 & 29,4 (n=1) & 57,7 (n=1) & 0,9672 (n=1) \\
+{MNIST có nhãn, CGAN} & 1 & 6,47 (n=1) & 6,16 (n=1) & 0,9925 (n=1) \\
+\bottomrule
+\end{tabular}

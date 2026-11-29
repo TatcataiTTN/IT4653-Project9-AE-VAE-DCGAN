@@ -1,0 +1,937 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{../chung/preamble}
+\input{hinh/so.tex}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\R}{\mathbb{R}}
+\title{Đo chất lượng ảnh sinh và phần mở rộng}
+\subtitle{Bộ slide tự học, BTL Học sâu, Đề tài 9: AE, VAE, DCGAN trên MNIST}
+\author{Nguyễn Thu Tươi}
+\institute{Đại học Bách khoa Hà Nội}
+\begin{document}
+
+\husttitlepage
+
+% =====================================================================
+\begin{frame}[label=mucluc]{Mục lục}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{enumerate}
+\item \hyperlink{phan1}{Vì sao đo mô hình sinh khó}
+\item \hyperlink{phan2}{Khoảng cách Fréchet giữa hai Gaussian}
+\item \hyperlink{phan3}{FID, thiên lệch theo số mẫu, precision và recall}
+\item \hyperlink{phan4}{FD-MNIST, histogram nhãn và kết quả E3}
+\end{enumerate}
+\column{0.5\textwidth}
+\begin{enumerate}\setcounter{enumi}{4}
+\item \hyperlink{phan5}{Phần mở rộng: E5, E6, E7, E8}
+\item \hyperlink{phan6}{Đi qua mã đánh giá}
+\item \hyperlink{phan7}{Phần của chị Tươi trong khảo sát E9}
+\item \hyperlink{phan8}{Câu hỏi thầy hay hỏi}
+\end{enumerate}
+\end{columns}
+\vspace{6pt}
+\begin{block}{Cách dùng}
+Đọc theo thứ tự, từ ví dụ một chiều tới mã thật. Chữ màu xanh dương là liên kết tới đúng dòng mã trên GitHub; số trong ngoặc vuông là tài liệu. Nút góc dưới phải đưa về mục lục. Mọi số kết quả đọc từ \tep{results/tong_hop/tong_hop.md} hoặc do \texttt{fig.py} tính từ nhật ký.
+\end{block}
+\end{frame}
+
+% ===================================================================== PHẦN 1
+\begin{frame}[label=phan1]{Mô hình sinh không có một đáp án đúng để so}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Phân loại:} mỗi ảnh test có nhãn. Đúng hay sai đếm được.
+
+\medskip
+\textbf{Mô hình sinh:} ảnh sinh ra là ảnh \hl{mới}. Không có ảnh gốc nào để đối chiếu từng điểm ảnh.
+
+\medskip
+Điều ta muốn so là hai \hl{phân bố}: $p_g$ của ảnh sinh và $p_{\text{data}}$ của ảnh thật. Nhưng ta chỉ có mẫu, trong không gian 784 chiều.
+\column{0.5\textwidth}
+\begin{block}{Theis và cộng sự 2016}
+Log-likelihood, ước lượng Parzen và độ đẹp của mẫu \hl{gần như độc lập} khi dữ liệu nhiều chiều. Tốt theo tiêu chí này không kéo theo tốt theo tiêu chí kia \cite{theis16}.
+\end{block}
+\medskip
+GAN còn không cho log-likelihood. Vì thế cả nhóm đo bằng thước đo dựa trên \hl{mẫu}: sinh ảnh, trích đặc trưng, so thống kê.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Mỗi thước đo chỉ nhìn một khía cạnh của ảnh sinh}
+\small
+Borji điểm qua hơn 24 thước đo định lượng và 5 cách định tính, chưa có thước đo nào được đồng thuận \cite{borji19}. Bài của nhóm ghép nhiều thước đo nhỏ:
+\medskip
+
+\begin{tabular}{@{}p{3.4cm}p{4.5cm}p{4.6cm}@{}}
+\toprule
+Khía cạnh & Câu hỏi & Thước đo trong bài \\
+\midrule
+Độ thật (fidelity) & Ảnh có giống ảnh thật không? & FID, FD-MNIST, lưới ảnh \\
+Độ phủ (diversity) & Có đủ mọi kiểu ảnh không? & FID, histogram nhãn, entropy \\
+Đúng điều kiện & Xin chữ 7 có ra chữ 7? & \texttt{cond\_acc} (E8) \\
+Tái tạo & Mã ẩn giữ đủ thông tin? & \texttt{recon\_mse} (E1) \\
+Dùng vào việc khác & Phân biệt được ảnh lạ? & AUROC (E7) \\
+\bottomrule
+\end{tabular}
+\medskip
+
+FID gộp độ thật và độ phủ vào một con số. Precision và recall tách hai thứ đó ra (phần 3).
+\end{frame}
+
+\begin{frame}{Nhóm đo bằng một quy trình chung cho mọi mô hình}
+\small
+\centering
+\begin{tikzpicture}[node distance=4mm, every node/.style={font=\footnotesize}, b/.style={draw=hustprimary, rounded corners, fill=hustprimary!6, align=center, inner sep=3pt}]
+\node[b] (ck) {checkpoint\\ \texttt{model.pt}};
+\node[b, right=of ck] (g) {sinh $N = 10\,000$ ảnh\\ seed nhiễu 777};
+\node[b, above right=2mm and 6mm of g] (inc) {Inception-v3\\ 2048 chiều};
+\node[b, below right=2mm and 6mm of g] (clf) {bộ phân loại\\ 128 chiều + nhãn};
+\node[b, right=6mm of inc] (fid) {FID};
+\node[b, right=6mm of clf] (fd) {FD-MNIST, histogram,\\ entropy, \texttt{cond\_acc}};
+\draw[-{Stealth}] (ck) -- (g); \draw[-{Stealth}] (g) -- (inc); \draw[-{Stealth}] (g) -- (clf);
+\draw[-{Stealth}] (inc) -- (fid); \draw[-{Stealth}] (clf) -- (fd);
+\node[b, below=8mm of ck, fill=black!4, draw=black!50] (ae) {AE học 9 chữ số\\ (E7)};
+\node[b, right=of ae, fill=black!4, draw=black!50] (rec) {sai số tái tạo\\ từng ảnh test};
+\node[b, right=of rec, fill=black!4, draw=black!50] (au) {AUROC};
+\draw[-{Stealth}] (ae) -- (rec); \draw[-{Stealth}] (rec) -- (au);
+\end{tikzpicture}
+\raggedright
+\medskip
+
+Cùng số ảnh, cùng nhiễu, cùng ảnh thật để so (10\,000 ảnh test), cùng bộ phân loại cho mọi mô hình: \ma{src/eval/metrics.py\#L19-L21}{N\_EVAL, EVAL\_SEED}. Hàm điều phối: \ma{src/eval/metrics.py\#L55-L76}{evaluate\_checkpoint}. Nhánh dưới (E7) không sinh ảnh mà chấm điểm ảnh có sẵn.
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 1}
+\small
+\tukiem{Vì sao nhóm không chọn một con số duy nhất để xếp hạng AE, VAE và GAN? Nêu một khía cạnh mà FID không cho biết riêng.}
+{Các tiêu chí đánh giá mô hình sinh gần như độc lập với nhau \cite{theis16}, chưa có thước đo đồng thuận \cite{borji19}. FID gộp độ thật và độ phủ: FID cao không nói được mô hình sinh ảnh xấu hay sinh thiếu kiểu ảnh. Muốn biết mô hình có sinh đủ mười chữ số thì nhìn histogram nhãn và entropy; muốn biết có sinh đúng nhãn yêu cầu thì nhìn \texttt{cond\_acc}.}
+\end{frame}
+
+% ===================================================================== PHẦN 2
+\begin{frame}[label=phan2]{Khoảng cách Fréchet so hai Gaussian khớp trên đặc trưng}
+\small
+\begin{enumerate}
+\item Đưa mỗi ảnh $x$ qua một mạng cố định, được vector đặc trưng $\varphi(x) \in \R^d$.
+\item Với ảnh thật và ảnh sinh, ước lượng trung bình $\mu$ và hiệp phương sai $\Sigma$ của đặc trưng. Coi mỗi tập là một Gaussian $\mathcal{N}(\mu, \Sigma)$.
+\item Đo khoảng cách giữa hai Gaussian:
+\end{enumerate}
+\begin{block}{}
+\[
+\mathrm{FD} = \underbrace{\lVert \mu_1 - \mu_2 \rVert^2}_{\text{lệch tâm}} \;+\; \underbrace{\Tr\!\big(\Sigma_1 + \Sigma_2 - 2(\Sigma_1\Sigma_2)^{1/2}\big)}_{\text{lệch hình dạng và độ trải}}
+\]
+\end{block}
+Đây là bình phương khoảng cách Wasserstein-2 giữa hai Gaussian; Heusel và cộng sự dùng nó trên đặc trưng Inception và gọi là FID \cite{heusel17}. $\mathrm{FD} \ge 0$, bằng 0 khi hai Gaussian trùng nhau, nhỏ hơn là tốt hơn.
+\end{frame}
+
+\begin{frame}{Một chiều: FD là tổng bình phương hai độ chênh}
+\small
+\begin{columns}[c]
+\column{0.51\textwidth}
+Với $d = 1$: $\Sigma_i = \sigma_i^2$ nên $(\Sigma_1\Sigma_2)^{1/2} = \sigma_1\sigma_2$.
+\begin{align*}
+\mathrm{FD} &= (\mu_1-\mu_2)^2 + \sigma_1^2 + \sigma_2^2 - 2\sigma_1\sigma_2\\
+&= {\color{hustprimary}(\mu_1-\mu_2)^2 + (\sigma_1-\sigma_2)^2}
+\end{align*}
+\textbf{Tính tay:} ảnh thật $\mathcal{N}(0;\,1^2)$, ảnh sinh $\mathcal{N}(2;\,0{,}5^2)$.
+\[
+\mathrm{FD} = (0-2)^2 + (1-0{,}5)^2 = 4 + 0{,}25 = 4{,}25
+\]
+Hàm \texttt{frechet\_distance} của nhóm cho \fdMotChieu{} (tính trong \texttt{fig.py}).
+\column{0.47\textwidth}
+\includegraphics{fd_1d.pdf}
+\end{columns}
+\medskip
+Ảnh sinh vừa lệch tâm vừa kém đa dạng (độ trải nhỏ hơn) đều bị phạt.
+\end{frame}
+
+\begin{frame}{Hai chiều: lệch tâm và lệch hình elip đều bị phạt}
+\small
+\centering
+\includegraphics{fd_2d.pdf}
+\raggedright
+
+Đen: thật, đỏ: sinh; 300 điểm mỗi tập, elip 1 và 2 độ lệch chuẩn; FD do hàm của nhóm tính.
+\begin{itemize}
+\item Trái: cùng $\Sigma = I$, tâm lệch $(2, 1)$: $\mathrm{FD} = 2^2 + 1^2 = 5$. Giữa: cùng tâm, chỉ phần vết khác 0.
+\item Phải: elip nhỏ hơn (kém đa dạng) và lệch tâm: cả hai phần cùng góp.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Căn ma trận tính qua một ma trận đối xứng cùng trị riêng}
+\small
+Khó khăn: $\Sigma_1\Sigma_2$ \hl{không đối xứng}. Cần $\Tr\big((\Sigma_1\Sigma_2)^{1/2}\big) = \sum_i \sqrt{\lambda_i(\Sigma_1\Sigma_2)}$.
+\begin{enumerate}
+\item $\Sigma_1 = V\,\mathrm{diag}(w)\,V^\top$; đặt $B = \Sigma_1^{1/2} = V\,\mathrm{diag}(\sqrt{w})\,V^\top$.
+\item Viết $\Sigma_1\Sigma_2 = B\,(B\Sigma_2)$ và đặt $A = (B\Sigma_2)\,B = B\,\Sigma_2\,B$.
+\item $XY$ và $YX$ luôn có cùng trị riêng khác 0, nên $\lambda(\Sigma_1\Sigma_2) = \lambda(A)$.
+\item $A$ \hl{đối xứng}, nửa xác định dương: trị riêng thực, không âm, tính bằng \texttt{eigvalsh}.
+\end{enumerate}
+\[
+\Tr\big((\Sigma_1\Sigma_2)^{1/2}\big) = \sum_i \sqrt{\lambda_i\big(\Sigma_1^{1/2}\,\Sigma_2\,\Sigma_1^{1/2}\big)}
+\]
+Bước 3 không cần $\Sigma_1$ khả nghịch: vẫn đúng khi số ảnh ít hơn số chiều.
+\end{frame}
+
+\begin{frame}[fragile]{Mã fid.py làm đúng bốn bước của suy dẫn}
+\small
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{lstlisting}
+def frechet_distance(m1, s1, m2, s2) -> float:
+    w1, v1 = np.linalg.eigh(s1)
+    sqrt_s1 = (v1 * np.sqrt(np.clip(w1, 0, None))) @ v1.T
+    a = sqrt_s1 @ s2 @ sqrt_s1
+    eig = np.linalg.eigvalsh((a + a.T) / 2)
+    tr_covmean = np.sqrt(np.clip(eig, 0, None)).sum()
+    diff = m1 - m2
+    return float(diff @ diff + np.trace(s1)
+                 + np.trace(s2) - 2 * tr_covmean)
+\end{lstlisting}
+{\scriptsize Bỏ docstring; nguồn: \ma{src/eval/fid.py\#L78-L87}{fid.py L78-L87}.}
+\column{0.42\textwidth}
+\begin{itemize}
+\item \ma{src/eval/fid.py\#L81-L82}{L81-82}: bước 1, $B = V\sqrt{w}V^\top$. \texttt{clip} bỏ trị riêng âm cỡ $10^{-15}$ do làm tròn.
+\item \ma{src/eval/fid.py\#L83}{L83}: bước 2, $A = B\Sigma_2B$.
+\item \ma{src/eval/fid.py\#L84}{L84}: $(A + A^\top)/2$ ép đối xứng tuyệt đối rồi \texttt{eigvalsh}.
+\item \ma{src/eval/fid.py\#L85-L87}{L85-87}: cộng căn trị riêng, ghép công thức.
+\item Thống kê float64: \ma{src/eval/fid.py\#L72-L75}{stats}.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Đường trị riêng luôn cho số thực và nhanh hơn sqrtm}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Cách thường gặp:} \texttt{scipy.linalg.sqrtm}$(\Sigma_1\Sigma_2)$ trên ma trận không đối xứng. Làm tròn có thể sinh phần ảo hoặc giá trị không hữu hạn; mã phải bỏ phần ảo, đôi khi cộng $\varepsilon I$.
+
+\medskip
+\textbf{Thử trong \texttt{fig.py}:} $d = \sqD$, $N = \sqN$ mẫu, hạng $\Sigma = \sqRank$ (suy biến).
+\begin{itemize}
+\item Hai cách cùng cho $\mathrm{FD} = \sqFdEig$.
+\item \texttt{sqrtm} trả số phức: \sqComplex; phần ảo tới \sqImag.
+\item Trị riêng \sqTimeEig{} ms, \texttt{sqrtm} \sqTimeScipy{} ms (máy cục bộ).
+\end{itemize}
+\column{0.47\textwidth}
+\begin{block}{Kiểm thử của nhóm}
+\ma{tests/test_fid.py\#L14-L20}{test\_matches\_scipy\_sqrtm}: khớp \texttt{sqrtm} ở $d = 3, 10, 40$, sai lệch tương đối dưới $10^{-6}$.
+
+\smallskip
+\ma{tests/test_fid.py\#L23-L28}{L23-28}: $\mathrm{FD}(\mu,\Sigma,\mu,\Sigma) = 0$; dời tâm 3 đơn vị cho đúng 9.
+
+\smallskip
+\ma{tests/test_fid.py\#L31-L35}{L31-35}: đối xứng, không âm. \ma{tests/test_fid.py\#L38-L44}{L38-44}: hai nửa một tập gần nhau hơn so với nhiễu.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 2}
+\small
+\tukiem{(a) Ảnh thật $\mathcal{N}(1;\,2^2)$, ảnh sinh $\mathcal{N}(1;\,3^2)$: FD bằng bao nhiêu? (b) Vì sao mã không tính thẳng căn của $\Sigma_1\Sigma_2$?}
+{(a) $\mathrm{FD} = (1-1)^2 + (2-3)^2 = 1$: tâm trùng, chỉ phạt độ trải. (b) $\Sigma_1\Sigma_2$ không đối xứng, căn trực tiếp có thể ra số phức do làm tròn. Ma trận $A = \Sigma_1^{1/2}\Sigma_2\Sigma_1^{1/2}$ đối xứng, có cùng trị riêng (vì $XY$ và $YX$ cùng trị riêng khác 0), nên \texttt{eigvalsh} cho trị riêng thực và ổn định.}
+\end{frame}
+
+% ===================================================================== PHẦN 3
+\begin{frame}[label=phan3]{FID là FD trên đặc trưng 2048 chiều của Inception-v3}
+\small
+\centering
+\begin{tikzpicture}[node distance=2.5mm, every node/.style={font=\footnotesize}, b/.style={draw=hustprimary, rounded corners, fill=hustprimary!6, align=center, inner sep=2.5pt, minimum height=9mm}]
+\node[b] (a) {ảnh xám\\ $1{\times}28{\times}28$};
+\node[b, right=of a] (b) {lặp 3 kênh\\ $3{\times}28{\times}28$};
+\node[b, right=of b] (c) {nội suy\\ $3{\times}299{\times}299$};
+\node[b, right=of c] (d) {chuẩn hóa\\ ImageNet};
+\node[b, right=of d] (e) {Inception-v3\\ bỏ lớp \texttt{fc}};
+\node[b, right=of e, fill=hustprimary!20] (f) {$\varphi(x) \in \R^{2048}$};
+\foreach \u/\v in {a/b,b/c,c/d,d/e,e/f} \draw[-{Stealth}] (\u) -- (\v);
+\end{tikzpicture}
+\raggedright
+\medskip
+\begin{itemize}
+\item Inception-v3 \cite{szegedy16} học phân loại 1000 lớp ImageNet; lấy vector sau lớp gộp trung bình, bỏ lớp phân loại: \ma{src/eval/fid.py\#L46-L49}{fid.py L46-49}.
+\item Ảnh MNIST xám phải \hl{lặp thành 3 kênh} và \hl{phóng lên 299×299} vì mạng nhận ảnh màu cỡ đó: \ma{src/eval/fid.py\#L59-L62}{L59-62}. Ảnh CelebA đã có 3 kênh nên giữ nguyên.
+\item $\mathrm{FID} = \mathrm{FD}$ giữa 10\,000 ảnh sinh và 10\,000 ảnh test thật \cite{heusel17}; thống kê ảnh thật tính một lần rồi lưu: \ma{src/eval/metrics.py\#L41-L52}{real\_stats\_cached}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{FID của nhóm chỉ dùng để so sánh trong bài}
+\small
+\begin{columns}[T]
+\column{0.55\textwidth}
+FID công bố trong các bài báo dùng mạng Inception bản \hl{TensorFlow} gốc. Nhóm chạy Kaggle offline nên dùng \hl{trọng số của torchvision} (\texttt{inception\_v3\_google-0cc3c7bd.pth}).
+\begin{itemize}
+\item Hai bản khác trọng số và khác cách đổi cỡ ảnh, nên cùng một bộ ảnh cho hai số FID khác nhau.
+\item Vậy: so AE, VAE, GAN \hl{trong bài} thì được; so với số FID của bài báo khác thì không.
+\item Nhật ký ghi rõ \texttt{fid\_extractor} cho từng dòng: \ma{src/runner.py\#L299}{runner.py L299}.
+\end{itemize}
+\column{0.42\textwidth}
+\begin{block}{Câu trả lời mẫu}
+``FID của nhóm dùng Inception của torchvision, không phải bản TensorFlow, nên chỉ so tương đối giữa các mô hình trong bài.''
+\end{block}
+\medskip
+Ghi chú trong mã: \ma{src/eval/fid.py\#L7-L10}{fid.py L7-10}. Bảng tổng hợp lặp lại cảnh báo này dưới bảng E3.
+\end{columns}
+\end{frame}
+
+\begin{frame}{FID thiên lệch theo số mẫu, nên mọi mô hình dùng N = 10 000}
+\small
+\centering
+\includegraphics{fid_bias.pdf}
+\raggedright
+
+Chong và Forsyth \cite{chong20}: $\mathbb{E}\big[\mathrm{FID}_N\big] = \mathrm{FID}_\infty + K/N + O(1/N^2)$, với $K$ \hl{phụ thuộc mô hình}. Đồ chơi ($d = \biasD$, hai tập \hl{cùng phân bố}): FD $\approx \biasOneK$ ở $N = 1000$, $\approx \biasTenK$ ở $N = 10\,000$. Nhóm cố định \ma{src/eval/metrics.py\#L20-L21}{N\_EVAL = 10 000, EVAL\_SEED = 777}; cố định $N$ vẫn chưa xóa hết chênh lệch thiên lệch giữa hai mô hình.
+\end{frame}
+
+\begin{frame}{FID nhìn ảnh qua lăng kính các lớp ImageNet}
+\small
+\begin{block}{Kynkäänniemi và cộng sự 2023}
+Không gian đặc trưng của FID rất gần với xác suất các lớp ImageNet. Chỉ cần làm cho histogram top-N lớp ImageNet của ảnh sinh khớp với ảnh thật là FID giảm đáng kể, \hl{dù chất lượng ảnh không tốt hơn} \cite{kynkaanniemi23}.
+\end{block}
+\medskip
+Ý nghĩa với bài của nhóm (suy luận, chưa kiểm):
+\begin{itemize}
+\item Chữ số viết tay không phải lớp ImageNet nào. Inception mô tả chữ số bằng các đặc trưng học cho ảnh tự nhiên, không chắc nắm được ``đây là chữ 7''.
+\item Vì vậy nhóm thêm \hl{FD-MNIST}: cùng công thức nhưng đặc trưng từ bộ phân loại học trên chính MNIST (phần 4).
+\item Hai thước đo dùng hai bộ trích đặc trưng khác nhau, nên có thể xếp mô hình khác nhau (gặp ở Fashion-MNIST, phần 5).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Precision đo độ thật, recall đo độ phủ}
+\small
+Kynkäänniemi và cộng sự 2019 \cite{kynkaanniemi19} ước lượng ``đa tạp'' của một tập đặc trưng $\Phi$ bằng các quả cầu: tâm là mỗi điểm $\varphi'$, bán kính là khoảng cách tới láng giềng thứ $k$ của nó.
+\[
+f(\varphi, \Phi) = \begin{cases} 1 & \text{nếu } \lVert \varphi - \varphi' \rVert_2 \le \lVert \varphi' - \mathrm{NN}_k(\varphi', \Phi) \rVert_2 \text{ với ít nhất một } \varphi' \in \Phi\\ 0 & \text{ngược lại}\end{cases}
+\]
+\[
+\text{precision} = \frac{1}{|\Phi_g|}\sum_{\varphi_g \in \Phi_g} f(\varphi_g, \Phi_r), \qquad
+\text{recall} = \frac{1}{|\Phi_r|}\sum_{\varphi_r \in \Phi_r} f(\varphi_r, \Phi_g)
+\]
+\begin{itemize}
+\item Precision: tỉ lệ ảnh \hl{sinh} rơi vào vùng ảnh thật (ảnh có thật không).
+\item Recall: tỉ lệ ảnh \hl{thật} rơi vào vùng ảnh sinh (mô hình phủ đủ chưa).
+\item Nhóm \hl{chưa cài} thước đo này; báo cáo ghi là hướng phát triển.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Đồ chơi: một mô hình gọn mà thiếu, một mô hình phủ mà nhiễu}
+\small
+\centering
+\includegraphics{pr_toy.pdf}
+\raggedright
+
+Đen: thật, đỏ: sinh; $k = 3$, 400 điểm mỗi tập, tính bằng định nghĩa ở slide trước.
+\begin{itemize}
+\item A dồn vào một góc vùng thật: precision cao, recall thấp. Giống mode collapse.
+\item B tỏa rộng: phủ gần hết nhưng nhiều điểm rơi ra ngoài. Giống sinh ảnh rác.
+\end{itemize}
+FID cho mỗi mô hình một con số, không nói mô hình hỏng theo kiểu nào.
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 3}
+\small
+\tukiem{(a) Vì sao ảnh MNIST phải lặp 3 kênh và phóng lên 299×299? (b) Nhóm A đo FID bằng 5\,000 ảnh, nhóm B bằng 50\,000 ảnh: so được không? (c) FID của nhóm so với FID trong bài DCGAN được không?}
+{(a) Inception-v3 nhận ảnh màu 3 kênh cỡ 299×299. (b) Không: $\mathrm{FID}_N$ lệch lên theo $K/N$ và $K$ khác nhau giữa các mô hình \cite{chong20}; ít nhất phải cùng $N$. (c) Không: nhóm dùng Inception của torchvision, không phải bản TensorFlow; số chỉ so tương đối trong bài.}
+\end{frame}
+
+% ===================================================================== PHẦN 4
+\begin{frame}[label=phan4]{Cần thước đo thứ hai vì Inception không học chữ số}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{FD-MNIST} (cột \texttt{fid\_clf} trong nhật ký):
+\begin{itemize}
+\item Cùng công thức Fréchet như FID.
+\item Đặc trưng: vector 128 chiều trước lớp cuối của một CNN nhỏ \hl{học trên MNIST}.
+\item Chỉ số riêng của nhóm; gọi đúng tên FD-MNIST, \hl{không gọi là FID}.
+\end{itemize}
+Với Fashion-MNIST, bộ phân loại học trên Fashion-MNIST; bảng gọi là ``FD-phân loại''.
+\column{0.45\textwidth}
+\textbf{Bộ phân loại còn cho thêm:}
+\begin{itemize}
+\item nhãn của từng ảnh sinh, từ đó có histogram, số lớp có mặt, entropy;
+\item \texttt{cond\_acc} cho mô hình có điều kiện (E8);
+\item độ tin cậy dọc đường nội suy (E2).
+\end{itemize}
+\medskip
+Mọi kết luận kế thừa sai số của bộ phân loại, nên phải báo cáo độ chính xác của nó: \ma{src/eval/classifier.py\#L1-L7}{classifier.py L1-7}.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Bộ phân loại là CNN nhỏ, đạt 0,9888 trên tập test}
+\small
+\centering
+\begin{tikzpicture}[node distance=2.5mm, every node/.style={font=\footnotesize}, b/.style={draw=hustprimary, rounded corners, fill=hustprimary!6, align=center, inner sep=2pt, minimum height=11mm}]
+\node[b] (x) {ảnh\\ $1{\times}28{\times}28$};
+\node[b, right=of x] (c1) {Conv $3{\times}3$, 32\\ ReLU, MaxPool\\ $32{\times}14{\times}14$};
+\node[b, right=of c1] (c2) {Conv $3{\times}3$, 64\\ ReLU, MaxPool\\ $64{\times}7{\times}7$};
+\node[b, right=of c2] (fl) {Flatten\\ 3136};
+\node[b, right=of fl, fill=hustprimary!20] (fc) {Linear 128\\ ReLU\\ \textbf{đặc trưng}};
+\node[b, right=of fc] (o) {Linear 10\\ logit};
+\foreach \u/\v in {x/c1,c1/c2,c2/fl,fl/fc,fc/o} \draw[-{Stealth}] (\u) -- (\v);
+\end{tikzpicture}
+\raggedright
+\medskip
+\begin{itemize}
+\item Kiến trúc: \ma{src/eval/classifier.py\#L19-L35}{Classifier}; \texttt{features()} trả vector 128 chiều dùng cho FD-MNIST.
+\item Huấn luyện một lần: 5 epoch, Adam $10^{-3}$, batch 128, seed 0, trên 55\,000 ảnh train: \ma{src/eval/classifier.py\#L45-L60}{train\_classifier}.
+\item Độ chính xác test \hl{0,9888} (MNIST) và \hl{\fashAcc} (Fashion-MNIST), ghi trong \texttt{classifier\_test\_acc} của mọi dòng đo.
+\item Lưu một lần, \hl{mọi mô hình dùng chung} bộ phân loại: \ma{src/eval/classifier.py\#L63-L74}{load\_or\_train}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Histogram nhãn đếm xem mô hình có sinh đủ mười chữ số}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+Bộ phân loại gán nhãn cho 10\,000 ảnh sinh:
+\[
+\hat y_i = \arg\max_c \mathrm{softmax}(\text{logit}_i)_c,\quad p_c = \tfrac{\#\{i:\, \hat y_i = c\}}{10\,000}
+\]
+\begin{itemize}
+\item \texttt{hist}: số ảnh mỗi lớp.
+\item \texttt{n\_classes}: số lớp có $p_c \ge 1\%$ (đều thì mỗi lớp 10\%).
+\item \texttt{mean\_conf}: xác suất lớn nhất trung bình; ảnh mờ, rác thường thấp.
+\end{itemize}
+\column{0.45\textwidth}
+\begin{block}{Mode collapse}
+Mô hình chỉ sinh vài kiểu ảnh, ví dụ toàn chữ 1 và 7: \texttt{n\_classes} nhỏ, entropy thấp.
+\end{block}
+\medskip
+Ngưỡng ``coi là hỏng'' do nhóm quyết; mã chỉ ghi số: \ma{src/eval/metrics.py\#L1-L10}{metrics.py L1-10}. Ảnh rác vẫn được gán nhãn, nên xem lưới ảnh song song.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Entropy nhãn đạt tối đa 3,32 bit khi mười lớp đều nhau}
+\small
+\begin{columns}[T]
+\column{0.53\textwidth}
+\[
+H = -\sum_{c=0}^{9} p_c \log_2 p_c \quad (\text{bỏ lớp } p_c = 0)
+\]
+\textbf{Tính tay}
+\begin{itemize}
+\item Đều, $p_c = 0{,}1$: $H = \log_2 10 \approx \entDeu$.
+\item Hai lớp 50/50: $H = 1$ bit. Một lớp: $H = 0$.
+\item Một lớp 50\%, chín lớp mỗi lớp $1/18$:\\ $H = 0{,}5 + 9 \cdot \tfrac{1}{18}\log_2 18 \approx \entLech$.
+\end{itemize}
+\column{0.44\textwidth}
+\begin{block}{Đọc entropy}
+Gần 3,32 nghĩa là nhãn gần đều. Nó không nói ảnh đẹp: mười kiểu ảnh mờ đều nhau vẫn có entropy cao.
+\end{block}
+\medskip
+Mã: \ma{src/eval/metrics.py\#L32-L34}{metrics.py L32-34}. AE seed 0 (E3): $H = \entAeSeed$ bit, \texttt{fig.py} tính lại từ \texttt{hist}, khớp nhật ký.
+\end{columns}
+\end{frame}
+
+\begin{frame}{E3: GAN tốt nhất trên cả hai thước đo, AE kém nhất}
+\small
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Mô hình ($z = 32$, 3/3 lượt) & FID & FD-MNIST & lớp có mặt & entropy (bit) \\
+\midrule
+AE & $69{,}6 \pm 1{,}0$ & $182 \pm 2$ & 10 & $3{,}17 \pm 0{,}01$ \\
+VAE & $38{,}2 \pm 1{,}0$ & $148 \pm 5$ & 10 & $3{,}28 \pm 0{,}01$ \\
+DCGAN & $\mathbf{12{,}2 \pm 0{,}8}$ & $\mathbf{33{,}0 \pm 1{,}1}$ & 10 & $3{,}30 \pm 0{,}00$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\includegraphics{e3_bars.pdf}
+\end{frame}
+
+\begin{frame}{Histogram E3: AE lệch về chữ số 2 và 3, GAN gần đều}
+\small
+\centering
+\includegraphics{e3_hist.pdf}
+\raggedright
+\begin{itemize}
+\item Cả ba đủ 10 lớp (mọi lớp trên 1\%): \hl{không có mode collapse} ở E3.
+\item AE seed 0: lớp \aeHistMaxCls{} chiếm \aeHistMax\%, lớp \aeHistMinCls{} chỉ \aeHistMin\% (\ma{src/sampling.py\#L60-L61}{lấy mẫu AE}).
+\item Độ tin cậy trung bình: AE \confAE, VAE \confVAE, DCGAN \confDcGAN.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Chênh lệch E3 lớn hơn nhiều lần độ lệch chuẩn}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Cách đọc bảng}
+\begin{itemize}
+\item Mỗi ô là trung bình $\pm$ độ lệch chuẩn trên 3 seed. GAN và VAE cách nhau 26 điểm FID, độ lệch chuẩn khoảng 1: thứ tự chắc chắn.
+\item Hai thước đo \hl{xếp cùng thứ tự} trên MNIST: GAN, VAE, AE.
+\item Entropy cả ba gần 3,32; khác biệt chính nằm ở độ thật, không ở độ phủ nhãn.
+\end{itemize}
+\column{0.47\textwidth}
+\textbf{Vì sao hai thước đo có thể xếp khác nhau}
+\begin{itemize}
+\item Cùng công thức nhưng \hl{khác không gian đặc trưng}: Inception học ảnh tự nhiên, bộ phân loại học điều phân biệt các lớp chữ số.
+\item Một kiểu lỗi (mờ, méo, sai lớp) có thể bị một không gian phạt nặng còn không gian kia phạt nhẹ (suy luận).
+\item Trên MNIST hai thước đo đồng ý; trên Fashion-MNIST thì không (E5).
+\end{itemize}
+\end{columns}
+\nguon{\tep{results/tong_hop/tong_hop.md}, mục E3; hình slide trước: chấm đen là từng seed.}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 4}
+\small
+\tukiem{(a) Mô hình sinh 50\% chữ 1, 50\% còn lại chia đều cho chín chữ số khác: \texttt{n\_classes} và entropy bằng bao nhiêu? (b) Vì sao FD-MNIST không được gọi là FID?}
+{(a) Mỗi chữ số khác chiếm $50\%/9 \approx 5{,}6\% \ge 1\%$ nên \texttt{n\_classes} = 10; $H = 0{,}5 + 0{,}5\log_2 18 \approx \entLech$ bit, thấp hơn mức tối đa 3,32 dù đủ lớp. (b) FID gắn với đặc trưng Inception-v3 \cite{heusel17}; FD-MNIST dùng đặc trưng 128 chiều của bộ phân loại tự huấn luyện (độ chính xác test 0,9888), nên là chỉ số riêng của nhóm.}
+\end{frame}
+
+% ===================================================================== PHẦN 5
+\begin{frame}{Fashion-MNIST: GAN vẫn dẫn, còn AE và VAE đổi chỗ}
+\small
+\begin{columns}[c]
+\column{0.5\textwidth}
+E5: cùng mã, cùng cấu hình, trên Fashion-MNIST \cite{xiao17} (10 loại quần áo, giày, túi; 28×28 xám), 3 seed.
+\medskip
+
+{\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lccc@{}}
+\toprule
+ & FID & FD-phân loại & entropy \\
+\midrule
+AE & $86{,}6 \pm 1{,}3$ & $\mathbf{72{,}0 \pm 2{,}7}$ & $3{,}28$ \\
+VAE & $\mathbf{70{,}7 \pm 1{,}0}$ & $124 \pm 1$ & $3{,}17$ \\
+DCGAN & $22{,}6 \pm 0{,}6$ & $11{,}1 \pm 0{,}7$ & $3{,}29$ \\
+\bottomrule
+\end{tabular}}
+\medskip
+
+FID: VAE tốt hơn AE. FD-phân loại: AE tốt hơn VAE. Cả hai chênh lệch lớn hơn độ lệch chuẩn nhiều lần. Trên MNIST (E3) hai thước đo xếp cùng thứ tự.
+\column{0.48\textwidth}
+\centering
+\includegraphics{e5_scatter.pdf}
+\end{columns}
+\end{frame}
+
+\begin{frame}{VAE sinh rất ít dép quai và áo sơ mi}
+\small
+\centering
+\includegraphics{e5_hist.pdf}
+\raggedright
+\begin{itemize}
+\item Ảnh thật mỗi loại 10\%. VAE chỉ có \vaeSandal\% dép quai, \vaeShirt\% sơ mi; AE có \aeSandal\% và \aeShirt\% (trung bình 3 seed; bộ phân loại đúng \fashAcc).
+\item Entropy VAE thấp hơn AE (3,17 so với 3,28), cùng chiều với FD-phân loại.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Lưới ảnh E5: VAE mờ mà gọn, AE nét hơn mà méo}
+\small
+\centering
+\begin{tabular}{@{}ccc@{}}
+\includegraphics[width=3.7cm, trim=0 0 0 22, clip]{E5-AE-z32-s0/samples_epoch30.png} &
+\includegraphics[width=3.7cm, trim=0 0 0 22, clip]{E5-VAE-z32-s0/samples_epoch30.png} &
+\includegraphics[width=3.7cm, trim=0 0 0 22, clip]{E5-DCGAN-z32-s0/samples_epoch30.png} \\
+AE & VAE & DCGAN (seed 0, epoch 30)
+\end{tabular}
+\raggedright
+
+\textbf{Quan sát bằng mắt:} VAE trơn, mờ, quai dép gần như mất; AE nét hơn nhưng nhiều ảnh lai, méo; GAN nét nhất. \textbf{Suy luận, chưa kiểm:} bộ phân loại dựa vào chi tiết phân biệt lớp nên ảnh mờ của VAE bị gán sang lớp khác; Inception phạt nặng hình méo, lai của AE.
+\end{frame}
+
+\begin{frame}{CelebA chỉ có FID: GAN 92,5, VAE 119, một seed}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+E6: ảnh khuôn mặt CelebA \cite{liu15}, 30\,000 ảnh đầu, cắt giữa $140{\times}140$ rồi thu về $64{\times}64$ màu.
+\medskip
+
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Mô hình & $z$ & recon\_mse & FID \\
+\midrule
+VAE & 128 & 0,00706 & 119 \\
+DCGAN & 100 & --- & \textbf{92,5} \\
+\bottomrule
+\end{tabular}
+\smallskip
+
+{\footnotesize Mỗi ô một seed ($n = 1$) theo kế hoạch, nên không có độ lệch chuẩn.}
+\column{0.47\textwidth}
+\begin{itemize}
+\item \hl{Không có nhãn lớp} nên không có bộ phân loại: không có FD, histogram hay entropy; \texttt{eval} chỉ tính FID (\ma{src/runner.py\#L265-L268}{runner.py L265-268}).
+\item Ảnh đã 3 kênh nên không lặp kênh, chỉ phóng lên 299×299.
+\item Giấy phép CelebA \hl{không cho phát hành lại}: không đưa ảnh thật hay ảnh sinh vào kho mã, báo cáo hay slide.
+\item FID không so được với bài báo (torchvision, tập con).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{E7: AE học chín chữ số rồi chấm điểm bằng sai số tái tạo}
+\small
+\begin{enumerate}
+\item Chọn chữ số $d$, bỏ khỏi train và val (\ma{src/eval/anomaly.py\#L23-L28}{exclude\_digit}); huấn luyện AE $z = 32$, 30 epoch.
+\item Chấm \hl{toàn bộ} 10\,000 ảnh test bằng sai số tái tạo từng ảnh:
+\[
+s(x) = \frac{1}{784}\sum_{j=1}^{784}\big(\hat x_j - x_j\big)^2,\qquad \hat x = \sigma\big(\mathrm{Dec}(\mathrm{Enc}(x))\big)
+\]
+\item Ảnh chữ số $d$ là ``bất thường'' (dương tính), chín chữ số kia ``bình thường''; tính AUROC.
+\item Lặp cho $d = 0, \dots, 9$: 10 lượt, mỗi lượt 1 seed.
+\end{enumerate}
+Giả thuyết: chưa thấy $d$ thì tái tạo kém. Mã: \ma{src/eval/anomaly.py\#L39-L49}{reconstruction\_errors}, \ma{src/eval/anomaly.py\#L52-L60}{evaluate\_anomaly}, \ma{src/runner.py\#L155-L160}{runner.py L155-160}.
+\end{frame}
+
+\begin{frame}{AUROC là xác suất ảnh bất thường có điểm cao hơn}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Đường ROC:} quét ngưỡng $t$, báo bất thường khi $s(x) \ge t$. TPR: tỉ lệ ảnh bất thường bị báo; FPR: tỉ lệ ảnh bình thường bị báo nhầm. AUROC là diện tích dưới đường, không cần chọn ngưỡng.
+\medskip
+
+\textbf{Xác suất:} lấy ngẫu nhiên một ảnh bất thường (điểm $s^+$) và một ảnh bình thường (điểm $s^-$):
+\[
+\mathrm{AUROC} = P(s^+ > s^-) + \tfrac12 P(s^+ = s^-)
+\]
+\column{0.47\textwidth}
+\textbf{Tính bằng hạng (Mann–Whitney):} xếp hạng chung mọi điểm; $R^+$ là tổng hạng của điểm bất thường.
+\[
+U = R^+ - \frac{n^+(n^++1)}{2},\quad \mathrm{AUROC} = \frac{U}{n^+ n^-}
+\]
+$U$ đếm số cặp (bất thường, bình thường) xếp đúng. Mã: \ma{src/eval/anomaly.py\#L31-L36}{auroc}.
+\begin{block}{Mốc}
+1: tách hoàn hảo. 0,5: đoán mò. \hl{Dưới 0,5}: ảnh bất thường có điểm \hl{thấp} hơn.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ví dụ tay: ba ảnh bình thường, hai ảnh bất thường}
+\small
+\begin{columns}[c]
+\column{0.54\textwidth}
+Điểm bình thường $\{1, 3, 4\}$, điểm bất thường $\{2, 5\}$.
+
+\medskip
+\textbf{Cách 1, đếm cặp} ($2 \times 3 = 6$ cặp):
+\begin{itemize}
+\item điểm 2 lớn hơn \{1\}: 1 cặp đúng;
+\item điểm 5 lớn hơn \{1, 3, 4\}: 3 cặp đúng.
+\end{itemize}
+$\mathrm{AUROC} = 4/6 \approx 0{,}667$.
+
+\medskip
+\textbf{Cách 2, hạng:} sắp xếp 1, \hl{2}, 3, 4, \hl{5}; hạng của hai điểm bất thường là 2 và 5, $R^+ = 7$.
+\[
+U = 7 - \tfrac{2 \cdot 3}{2} = 4,\qquad \mathrm{AUROC} = \tfrac{4}{2\cdot 3} \approx 0{,}667
+\]
+Hàm \texttt{auroc} của nhóm cho \aurocTay.
+\column{0.44\textwidth}
+\centering
+\includegraphics{roc_tay.pdf}
+\end{columns}
+\end{frame}
+
+\begin{frame}{AUROC trung bình 0,704; chữ số 1 chỉ 0,109}
+\small
+\centering
+\includegraphics{e7_auroc.pdf}
+\raggedright
+\begin{itemize}
+\item Trung bình \aurocMean{} $\pm$ \aurocStd{}: độ lệch chuẩn \hl{giữa các chữ số}, không phải giữa seed.
+\item Gần đoán mò: 7, 9. \hl{Chữ số 1: 0,109}; điểm BCE còn thấp hơn (\aurocBceOne).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Chữ số 1 lạ mà vẫn được tái tạo tốt hơn chữ số quen}
+\small
+\centering
+\includegraphics{e7_mse.pdf}
+\raggedright
+
+Khi bỏ chữ số 1: MSE trung bình của \nAnomOne{} ảnh chữ 1 là \mseAnomOne$\times 10^{-3}$, \hl{thấp hơn} \mseNormOne$\times 10^{-3}$ của \nNormOne{} ảnh bình thường. Ở mọi chữ số khác, ảnh bất thường có MSE cao hơn hoặc xấp xỉ.
+\end{frame}
+
+\begin{frame}{Giải thích chữ số 1 là suy luận, có tiền lệ ở bài khác}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Suy luận của nhóm (chưa kiểm):}
+\begin{itemize}
+\item Chữ 1 là một nét thẳng, ít điểm sáng.
+\item Decoder đã học vẽ nét của các chữ khác, nên vẽ lại được một nét thẳng.
+\item Phần lớn điểm ảnh của chữ 1 là nền đen, tái tạo dễ, nên MSE trung bình trên pixel nhỏ.
+\end{itemize}
+\column{0.47\textwidth}
+\begin{block}{Nalisnick và cộng sự 2019}
+Mô hình mật độ học Fashion-MNIST lại gán likelihood \hl{cao hơn} cho MNIST; tương tự CIFAR-10 so với SVHN \cite{nalisnick19}.
+\end{block}
+\medskip
+Họ đo likelihood, nhóm đo sai số tái tạo: chỉ là hiện tượng \hl{cùng loại}. Bài học: điểm bất thường dựa trên mô hình sinh có thể ưu ái ảnh đơn giản; phải báo cáo đúng số, không chỉnh cho đẹp.
+\end{columns}
+\end{frame}
+
+\begin{frame}{CVAE và CGAN nhận thêm nhãn để sinh đúng chữ số yêu cầu}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{CVAE} \cite{kingma14semi}: $q_\phi(z \mid x, y)$ và $p_\theta(x \mid z, y)$. Encoder nhận thêm 10 kênh nhãn, decoder nhận $[z, \text{one-hot}(y)]$: \ma{src/ae_vae/models.py\#L136-L150}{models.py L136-150}.
+
+\medskip
+\textbf{CGAN} \cite{mirza14}: $G(z, y)$ và $D(x, y)$; bộ sinh ghép one-hot vào $z$: \ma{src/gan/models.py\#L32-L39}{gan/models.py L32-39}.
+
+\medskip
+Nhãn sinh cân bằng $0, 1, \dots, 9, 0, \dots$: \ma{src/sampling.py\#L17-L18}{balanced\_labels}.
+\column{0.47\textwidth}
+\textbf{Độ đúng theo điều kiện}
+\[
+\texttt{cond\_acc} = \frac{1}{n}\sum_{i=1}^{n}\mathbb{1}\big[\mathrm{clf}(G(z_i, y_i)) = y_i\big]
+\]
+Cùng ý với AC-GAN \cite{odena17}: dùng bộ phân loại huấn luyện sẵn đo ảnh sinh theo lớp. Mã: \ma{src/eval/metrics.py\#L36-L37}{metrics.py L36-37}.
+
+\medskip
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & FID & FD-MNIST & \texttt{cond\_acc} \\
+\midrule
+CVAE & 29,4 & 57,7 & 0,967 \\
+CGAN & \textbf{6,47} & \textbf{6,16} & \textbf{0,992} \\
+\bottomrule
+\end{tabular}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Lưới E8: mỗi hàng một chữ số, CGAN nét hơn CVAE}
+\small
+\begin{columns}[c]
+\column{0.29\textwidth}
+\centering
+\includegraphics[width=\linewidth, trim=0 0 0 24, clip]{E8-CVAE-z32-s0/samples_epoch30.png}\\
+CVAE, epoch 30
+\column{0.29\textwidth}
+\centering
+\includegraphics[width=\linewidth, trim=0 0 0 24, clip]{E8-CGAN-z32-s0/samples_epoch30.png}\\
+CGAN, epoch 30
+\column{0.4\textwidth}
+\textbf{Quan sát:} cả hai sinh đúng chữ số của hàng; CVAE mờ hơn, vài ảnh hàng 5 và 7 khó đọc.
+
+\medskip
+Một seed ($n = 1$). \texttt{cond\_acc} \hl{không bị chặn cứng} bởi độ chính xác test của bộ phân loại: ảnh sinh có thể rõ nét, điển hình hơn ảnh test. CGAN đạt 0,9925, cao hơn 0,9888. Chỉ số chỉ cho biết bộ phân loại đồng ý với nhãn, không bảo đảm ảnh đúng.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 5}
+\small
+\tukiem{(a) Điểm bình thường $\{2, 4, 6\}$, điểm bất thường $\{1, 3\}$: AUROC bằng bao nhiêu và đọc thế nào? (b) Vì sao trên Fashion-MNIST hai thước đo xếp AE và VAE ngược nhau?}
+{(a) Cặp đúng: 3 lớn hơn \{2\} là 1 cặp, 1 không lớn hơn ai: $\mathrm{AUROC} = 1/6 \approx 0{,}167$, dưới 0,5: ảnh bất thường có điểm thấp hơn, như chữ số 1 ở E7. (b) Hai thước đo khác bộ trích đặc trưng. Bộ phân loại thấy VAE sinh rất ít dép quai, sơ mi (lệch phân bố nhãn); Inception phạt hình méo, lai của AE. Phần giải thích là suy luận; nhóm báo cáo cả hai số.}
+\end{frame}
+
+% ===================================================================== PHẦN 6
+\begin{frame}[fragile,label=phan6]{label\_stats: từ softmax tới histogram, entropy, cond\_acc}
+\small
+\begin{columns}[T]
+\column{0.64\textwidth}
+\begin{lstlisting}
+probs = torch.cat([torch.softmax(clf(x), 1) for x in batches])
+pred = probs.argmax(1)
+hist = torch.bincount(pred, minlength=10).cpu()
+share = hist.double() / hist.sum()
+ent = -sum(float(p) * math.log2(float(p)) for p in share if p > 0)
+out = {"hist": hist.tolist(),
+       "n_classes": int((share >= PRESENT_SHARE).sum()),
+       "entropy_bits": ent,
+       "mean_conf": float(probs.max(1).values.mean())}
+if labels is not None:
+    out["cond_acc"] = float((pred == labels).float().mean())
+\end{lstlisting}
+\column{0.38\textwidth}
+\begin{itemize}
+\item Rút gọn từ \ma{src/eval/metrics.py\#L29-L37}{metrics.py L29-37} (vòng batch viết gọn).
+\item \texttt{minlength=10}: lớp không xuất hiện vẫn có ô bằng 0.
+\item \texttt{if p > 0}: quy ước $0 \log 0 = 0$.
+\item \texttt{PRESENT\_SHARE} = 0,01: \ma{src/eval/metrics.py\#L19}{L19}.
+\item \texttt{labels} chỉ có ở CVAE, CGAN.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{evaluate\_checkpoint: một lần sinh, hai bộ đặc trưng}
+\small
+\begin{columns}[T]
+\column{0.6\textwidth}
+\begin{lstlisting}
+kind, model, ck = load_checkpoint(ckpt_path, device)
+labels = balanced_labels(n, device) if kind in CONDITIONAL else None
+imgs = generate(kind, model, ck, n,
+                make_generator(EVAL_SEED, device), device, labels=labels)
+if clf is not None:
+    f = classifier_features(clf, imgs)
+    out["fid_clf"] = fd_to_real(f, real_clf_stats)
+    out.update(label_stats(clf, imgs, labels=labels))
+if inception is not None:
+    f = inception(imgs)
+    out["fid"] = fd_to_real(f, real_inc_stats)
+\end{lstlisting}
+\column{0.38\textwidth}
+\begin{itemize}
+\item Rút gọn từ \ma{src/eval/metrics.py\#L61-L76}{metrics.py L61-76}, bỏ nhánh tập kiểm định của E9.
+\item Cùng \hl{một} bộ 10\,000 ảnh đi qua cả hai mạng, nên FID và FD-MNIST so được với nhau.
+\item CelebA: \texttt{clf} là \texttt{None}, chỉ còn FID.
+\item \texttt{fd\_to\_real}: \ma{src/eval/fid.py\#L90-L92}{fid.py L90-92}.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{anomaly.py: điểm là MSE từng ảnh, AUROC tính bằng hạng}
+\small
+\begin{lstlisting}
+def auroc(score_pos, score_neg) -> float:
+    pos, neg = np.asarray(score_pos, dtype=np.float64), np.asarray(score_neg, dtype=np.float64)
+    ranks = rankdata(np.concatenate([neg, pos]))
+    n_pos, n_neg = len(pos), len(neg)
+    return float((ranks[n_neg:].sum() - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg))
+
+logits = model.decode(model.encode(xb))
+mse.append((torch.sigmoid(logits) - xb).pow(2).flatten(1).mean(1).cpu())
+\end{lstlisting}
+\begin{itemize}
+\item Nguồn: \ma{src/eval/anomaly.py\#L31-L36}{anomaly.py L31-36}, \ma{src/eval/anomaly.py\#L46-L47}{L46-47}. \texttt{ranks[n\_neg:]} là hạng các điểm dương: đúng $U = R^+ - n^+(n^++1)/2$.
+\item \texttt{flatten(1).mean(1)}: MSE trên 784 điểm ảnh của \hl{từng ảnh}; bản BCE ghi vào \texttt{auroc\_bce}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Lệnh eval: bỏ lượt đã đo, gắn nhãn E3 cho z = 32}
+\small
+\texttt{python -m src.runner eval --experiment E1 --z 32 --inception-weights <tệp>}
+\begin{enumerate}
+\item Bỏ lượt E9 ``heldout'' vì AUROC đã có lúc huấn luyện: \ma{src/runner.py\#L242-L244}{L242-244}.
+\item Bỏ lượt phân kỳ, chưa có checkpoint, đã có dòng \texttt{-eval}: \ma{src/runner.py\#L249-L258}{L249-258}.
+\item Nạp Inception, hoặc bỏ FID với \texttt{--no-fid}: \ma{src/runner.py\#L226-L235}{\_inception}.
+\item Bộ phân loại và thống kê ảnh test thật, lưu đệm: \ma{src/runner.py\#L263-L273}{L263-273}.
+\item Đo: \ma{src/runner.py\#L288-L289}{evaluate\_checkpoint}; E1 $z = 32$, E4 baseline ghi nhãn \hl{E3}: \ma{src/runner.py\#L290}{L290}.
+\item Ghi dòng \texttt{<run\_id>-eval} kèm \texttt{hist}, \texttt{entropy\_bits}, \texttt{fid\_extractor}: \ma{src/runner.py\#L291-L301}{L291-301}.
+\end{enumerate}
+Toàn bộ hàm: \ma{src/runner.py\#L238-L314}{cmd\_eval}.
+\end{frame}
+
+\begin{frame}{Lệnh fidn: cùng checkpoint, đổi số ảnh sinh n}
+\small
+\texttt{python -m src.runner fidn --ids E1-AE-z32-s0 --inception-weights <tệp .pth>}
+\medskip
+\begin{itemize}
+\item Mặc định \texttt{--sizes} 1000, 2000, 5000, 10000, 20000: \ma{src/runner.py\#L367}{L367}, tham số \ma{src/runner.py\#L442}{L442}.
+\item Chỉ cho MNIST, Fashion-MNIST (cần bộ phân loại): \ma{src/runner.py\#L373-L374}{L373-374}.
+\item Với mỗi $n$: gọi \texttt{evaluate\_checkpoint(..., n=n)}, ghi dòng \texttt{<run\_id>-fidn<n>}, thí nghiệm E9: \ma{src/runner.py\#L385-L395}{L385-395}.
+\item Ảnh thật để so vẫn là 10\,000 ảnh test; chỉ số ảnh sinh thay đổi. Cùng \texttt{EVAL\_SEED}, nên $n$ nhỏ là phần đầu của dãy nhiễu.
+\item \texttt{--nguoi Tươi} lọc các dòng kế hoạch có \texttt{ghi\_chu} bắt đầu bằng ``Tươi'': \ma{src/runner.py\#L78-L79}{L78-79}, \ma{src/runner.py\#L441}{L441}.
+\end{itemize}
+\nguon{toàn bộ hàm: \ma{src/runner.py\#L358-L396}{cmd\_fidn}.}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 6}
+\small
+\tukiem{(a) Trong \texttt{auroc}, vì sao nối \texttt{[neg, pos]} rồi lấy \texttt{ranks[n\_neg:]}? (b) Chạy lại \texttt{eval} sau khi bị ngắt có làm trùng dòng nhật ký không?}
+{(a) Sau khi nối, các điểm dương nằm ở cuối mảng; \texttt{ranks[n\_neg:]} là hạng của chúng, cộng lại được $R^+$ trong công thức Mann–Whitney. \texttt{rankdata} cho hạng trung bình khi trùng điểm, ứng với phần $\tfrac12 P(=)$. (b) Không: lượt đã có dòng \texttt{<run\_id>-eval} bị bỏ qua, trừ khi thêm \texttt{--force}.}
+\end{frame}
+
+% ===================================================================== PHẦN 7
+\begin{frame}[label=phan7]{Phần E9 của chị Tươi: 20 lượt bất thường, 15 lần đo FID}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+Theo \tep{docs/sieu-tham-so.md} mục 5:
+\begin{itemize}
+\item \textbf{Bất thường theo chiều ẩn:} AE $z = 8$ và $z = 128$, mỗi giá trị 10 chữ số bị loại, seed 0: \hl{20 lượt huấn luyện}. Dòng kế hoạch: \ma{ke_hoach_lan_chay.csv?plain=1\#L145-L164}{ke\_hoach\_lan\_chay.csv L145-164}.
+\item \textbf{FID theo số ảnh sinh:} huấn luyện lại 3 checkpoint (AE, VAE $z = 32$, DCGAN baseline, seed 0), đo ở 5 giá trị $n$: \hl{15 lần đo}.
+\item Ước tính khoảng 1 giờ GPU T4 trên tài khoản Kaggle của chị Tươi.
+\end{itemize}
+\column{0.45\textwidth}
+\begin{block}{Trạng thái}
+Bảng tổng hợp ghi E9 \hl{0/104}: chưa có số. Mọi điều ở slide sau là \hl{giả thuyết}.
+\end{block}
+\medskip
+Ba lượt huấn luyện lại trùng cấu hình E1, E4 nên phải cho lại đúng số cũ; \texttt{merge\_logs} ghi là ``chạy lại xác nhận'', thêm một bằng chứng tái lập trên tài khoản khác.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Giả thuyết cần kiểm, chưa có số đo}
+\small
+\begin{columns}[T]
+\column{0.49\textwidth}
+\begin{block}{FID theo số ảnh sinh $n$}
+\begin{itemize}
+\item FID giảm khi $n$ tăng, gần thẳng theo $1/n$ \cite{chong20}; ngoại suy về $1/n = 0$ ước lượng $\mathrm{FID}_\infty$.
+\item Độ dốc $K$ khác nhau giữa ba họ.
+\item Thứ tự ba họ giữ nguyên ở mọi $n$, vì chênh lệch ở $n = 10\,000$ lớn (12,2; 38,2; 69,6).
+\end{itemize}
+\end{block}
+\column{0.49\textwidth}
+\begin{block}{Bất thường theo chiều ẩn}
+\begin{itemize}
+\item $z = 128$: AE tái tạo gần mọi thứ (E1: MSE 0,000928), kể cả chữ số lạ: AUROC có thể \hl{giảm} so với 0,704.
+\item $z = 8$: nút thắt hẹp, tái tạo mọi ảnh kém hơn (E1: 0,0143); AUROC có thể tăng hoặc giảm.
+\item Chữ số 1 nhiều khả năng vẫn dưới 0,5.
+\end{itemize}
+\end{block}
+\end{columns}
+\smallskip
+Cách kiểm: so từng chữ số với E7 ($z = 32$); mỗi ô 1 seed nên chỉ nói khác khi chênh rõ.
+\end{frame}
+
+\begin{frame}{Lệnh chạy trên Kaggle với --nguoi Tươi}
+\small
+Thay \texttt{<tk>} bằng tài khoản Kaggle; \texttt{W} là trọng số Inception trong dataset \texttt{btl-eval-weights}.
+\begin{block}{}
+\scriptsize\ttfamily\raggedright
+W=/kaggle/input/btl-eval-weights/inception\_v3\_google-0cc3c7bd.pth\\
+python3 -m tools.make\_kaggle\_kernel --account <tk> --slug btl-e9-tuoi \textbackslash\\
+\quad --out kernels/btl-e9-tuoi --dataset-source <tk>/btl-eval-weights \textbackslash\\
+\quad --cmd "train --experiment E9 --nguoi Tươi --kernel <tk>/btl-e9-tuoi" \textbackslash\\
+\quad --cmd "train --ids E1-AE-z32-s0,E1-VAE-z32-s0,E4-DCGAN-z32-baseline-s0 --force --kernel <tk>/btl-e9-tuoi" \textbackslash\\
+\quad --cmd "fidn --ids E1-AE-z32-s0,E1-VAE-z32-s0,E4-DCGAN-z32-baseline-s0 --kernel <tk>/btl-e9-tuoi --inception-weights \$W"\\
+kaggle kernels push -p kernels/btl-e9-tuoi
+\end{block}
+\begin{itemize}
+\item Ba lệnh: 20 lượt AE bất thường; huấn luyện lại 3 checkpoint; 15 dòng \texttt{-fidn<n>}.
+\item Xong thì tải nhật ký của kernel về \texttt{logs/<ten>.csv}, mở PR; em Nghĩa gộp nhật ký, sinh bảng.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra phần 7}
+\small
+\tukiem{(a) Vì sao đo FID ở nhiều $n$ trên \hl{cùng} một checkpoint mà không dùng 3 checkpoint khác nhau? (b) Nếu AUROC trung bình ở $z = 128$ là 0,69 so với 0,704 ở $z = 32$, có kết luận ``$z$ lớn làm kém đi'' được không?}
+{(a) Giữ mô hình cố định thì mọi thay đổi của FID chỉ do $n$, tức đo đúng thiên lệch theo số mẫu. (b) Không: mỗi chữ số chỉ 1 seed, độ lệch chuẩn giữa các chữ số là 0,246; chênh 0,014 quá nhỏ. Cần so từng chữ số và nói rõ đây là kết quả một seed.}
+\end{frame}
+
+% ===================================================================== PHẦN 8
+\begin{frame}[label=phan8]{Câu thầy hay hỏi về FID và FD-MNIST}
+\small
+\begin{tabular}{@{}p{4.1cm}p{8.9cm}@{}}
+\toprule
+Câu hỏi & Trả lời ngắn \\
+\midrule
+FID tính thế nào? & FD giữa hai Gaussian khớp trên đặc trưng 2048 chiều của Inception-v3: $\lVert\mu_1-\mu_2\rVert^2 + \Tr(\Sigma_1+\Sigma_2-2(\Sigma_1\Sigma_2)^{1/2})$. \\
+So với bài báo khác được không? & Không. Inception của torchvision, không phải bản TensorFlow; chỉ so trong bài. \\
+Vì sao đúng 10\,000 ảnh? & FID thiên lệch theo số mẫu \cite{chong20}; cùng số mẫu, cùng nhiễu thì so mới công bằng. \\
+FD-MNIST khác FID ở đâu? & Cùng công thức, đặc trưng từ bộ phân loại MNIST tự huấn luyện (0,9888). Chỉ số riêng, không gọi là FID. \\
+Ba họ ở $z = 32$? & FID: GAN 12,2; VAE 38,2; AE 69,6. FD-MNIST xếp cùng thứ tự. \\
+\bottomrule
+\end{tabular}
+\nguon{\tep{docs/cau-hoi-bao-ve.md}, mục của chị Tươi.}
+\end{frame}
+
+\begin{frame}{Câu thầy hay hỏi về phần mở rộng}
+\small
+\begin{tabular}{@{}p{4.1cm}p{8.9cm}@{}}
+\toprule
+Câu hỏi & Trả lời ngắn \\
+\midrule
+Fashion-MNIST cho thấy gì? & GAN thấp nhất (FID 22,6). FID: VAE tốt hơn AE (70,7; 86,6); FD: AE tốt hơn (72,0; 124). Báo cả hai. \\
+Phát hiện bất thường ra sao? & AUROC trung bình 0,704; chữ số 1 chỉ 0,109: chữ lạ tái tạo tốt hơn chữ quen, tương tự \cite{nalisnick19}. \\
+CGAN và CVAE đạt bao nhiêu? & \texttt{cond\_acc}: CGAN 0,9925, CVAE 0,9672; FID 6,47 và 29,4 (một seed). \\
+Có đo precision, recall không? & Chưa; là hướng phát triển \cite{kynkaanniemi19,kynkaanniemi23}. \\
+Vì sao CelebA không có ảnh? & Giấy phép không cho phát hành lại; chỉ báo số FID. \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Tự kiểm tra cuối: trả lời trong một phút}
+\small
+\tukiem{Thầy hỏi: ``FID của GAN là 12,2, vậy GAN sinh ảnh tốt gấp ba VAE à?'' Trả lời thế nào?}
+{Không đọc FID theo tỉ lệ. FID là khoảng cách giữa hai Gaussian trên đặc trưng Inception, chỉ nói GAN gần ảnh thật hơn VAE trong không gian đó, chênh lệch lớn hơn nhiều lần độ lệch chuẩn 3 seed. FID là bản torchvision nên chỉ so trong bài; FD-MNIST cho cùng thứ tự (33,0 so với 148); cả ba họ đủ 10 lớp. Muốn tách độ thật và độ phủ thì cần precision, recall, nhóm chưa đo.}
+\end{frame}
+
+% =====================================================================
+\begin{frame}[allowframebreaks=0.9,label=tailieu]{Tài liệu tham khảo}
+\footnotesize\bibliographystyle{unsrt}\bibliography{../chung/tai_lieu}
+\end{frame}
+
+\end{document}

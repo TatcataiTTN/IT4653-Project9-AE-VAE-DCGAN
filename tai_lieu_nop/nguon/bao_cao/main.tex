@@ -1,0 +1,144 @@
+% ============================================================================================================
+% MẪU BÁO CÁO BÀI TẬP LỚN (extreport 12pt, giãn dòng 1,2, lề 2,7/2,2/2,3 cm, mục lục + danh sách hình + danh sách bảng).
+% Biên dịch: bash build.sh   (XeLaTeX, -shell-escape cho minted; cần pygmentize)
+% KHÔNG đổi cỡ chữ, giãn dòng, lề để ép trang; muốn bớt trang thì cắt nội dung (xem HUONG-DAN-GOI-QUY-TRINH.md mục 7).
+% ============================================================================================================
+\documentclass[12pt,a4paper]{extreport}
+
+\usepackage{fontspec}
+% Phông thân: Times New Roman nếu có, không thì TeX Gyre Termes (cùng dáng Times).
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage[vietnamese]{babel}
+\usepackage[left=2.7cm,right=2.2cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.2}
+\usepackage{graphicx}
+\graphicspath{{figures/}{figures/papers/}{figures/demo/}}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[colorlinks=true,linkcolor={blue!55!black},citecolor={green!45!black},urlcolor={blue!70!black}]{hyperref}   % liên kết có màu: tham chiếu, trích dẫn, URL
+\usepackage{xurl}
+\usepackage{placeins}
+\usepackage{tocloft}
+% Mục lục và danh sách hình/bảng dày hơn, cỡ chữ nhỏ: tiết kiệm 3-4 trang.
+\setlength{\cftbeforechapskip}{2pt}\setlength{\cftbeforesecskip}{0pt}\setlength{\cftbeforefigskip}{0pt}\setlength{\cftbeforetabskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\renewcommand{\cftchapfont}{\bfseries\footnotesize}\renewcommand{\cftsecfont}{\footnotesize}\renewcommand{\cftfigfont}{\footnotesize}\renewcommand{\cfttabfont}{\footnotesize}
+\renewcommand{\cftsecpagefont}{\footnotesize}\renewcommand{\cftfigpagefont}{\footnotesize}\renewcommand{\cfttabpagefont}{\footnotesize}\renewcommand{\cftchappagefont}{\bfseries\footnotesize}
+\usepackage{multirow}
+\usepackage[ruled,vlined,linesnumbered,noend]{algorithm2e}
+\SetAlCapFnt{\small}\SetAlCapNameFnt{\small}\SetAlFnt{\small}
+\SetAlgorithmName{Thuật toán}{thuật toán}{Danh sách thuật toán}
+% Hình, bảng tự do chạy vào chỗ trống (tránh trang trống do [H]).
+\floatplacement{figure}{!htbp}\floatplacement{table}{!htbp}
+% Không tạo trang chỉ có hình mà bỏ trống quá nửa (không đổi cỡ chữ, giãn dòng, lề).
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.12}\renewcommand{\floatpagefraction}{0.8}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\definecolor{hustred}{HTML}{CE1628}
+\definecolor{hustnavy}{HTML}{003366}
+
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{takeaway}[1][]{colback=blue!4,colframe=hustnavy,title=#1,
+  fonttitle=\bfseries,breakable,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newtcolorbox{caveat}[1][]{colback=orange!5,colframe=orange!55!black,title=#1,
+  fonttitle=\bfseries,breakable,left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+% Mã nguồn: dùng minted (Pygments); listings làm sai dấu tiếng Việt với XeLaTeX + fontspec.
+\definecolor{codebg}{RGB}{247,247,247}
+\usepackage{minted}
+\setminted{fontsize=\footnotesize,breaklines=true,breakautoindent=false,linenos=true,numbersep=6pt,
+  frame=single,framesep=3pt,bgcolor=codebg,tabsize=4}
+\newfloat{listing}{htbp}{lol}[chapter]
+\floatname{listing}{Đoạn mã}
+% Phông mã: Latin Modern Mono, nạp theo TÊN TỆP (kpathsea tìm trong TeX Live, đủ dấu tiếng Việt, không phụ thuộc phông hệ điều hành).
+% Không dùng Menlo (tệp .ttc làm XeLaTeX treo khi minted dùng chữ đậm) và không ghi cứng đường dẫn TeX Live.
+\setmonofont{lmmono10-regular.otf}[BoldFont=lmmonolt10-bold.otf,ItalicFont=lmmono10-italic.otf,BoldItalicFont=lmmonolt10-boldoblique.otf,Scale=0.95]
+
+% Hình cắt từ bài báo: luôn ghi nguồn trong chú thích. #1 = bề rộng, #2 = tệp, #3 = chú thích đầy đủ, #4 = nhãn, #5 = chú thích ngắn (danh sách hình).
+\newcommand{\paperfig}[5][0.9]{%
+  \begin{figure}[!htbp]\centering
+    \includegraphics[width=#1\linewidth]{#2}
+    \caption[#5]{#3}\label{#4}
+  \end{figure}}
+% Hình vẽ lại bằng TikZ (chữ 8 pt): \tikzfig{tệp không đuôi}{chú thích đầy đủ}{nhãn}{chú thích ngắn}
+\newcommand{\tikzfig}[4]{%
+  \begin{figure}[!htbp]\centering
+    \adjustbox{max width=\linewidth}{\input{figures/tikz/#1}}
+    \caption[#4]{#2}\label{#3}
+  \end{figure}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+% URL kho mã (kho riêng tư trong lúc làm; chuyển công khai hoặc mời giảng viên trước hạn nộp).
+\newcommand{\repourl}{\url{https://github.com/TatcataiTTN/IT4653-Project9-AE-VAE-DCGAN}}
+\sloppy
+% Mỗi chương một trang mới và chặn hình, bảng trôi sang chương sau.
+\let\oldchapter\chapter
+\renewcommand{\chapter}{\FloatBarrier\oldchapter}
+
+\input{generated/so_lieu}
+\begin{document}
+
+% ===== BÌA =====
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+    \normalsize{\textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\
+    \normalsize{\textbf{TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}}\\[0.3cm]
+    \vspace{0.2cm}
+    \IfFileExists{figures/hust_logo.png}{\includegraphics[width=2.5cm]{hust_logo.png}}{}
+    \vspace{0.3cm}
+
+    \Large{\textbf{BÁO CÁO BÀI TẬP LỚN}}\\[0.15cm]
+    \Large{\textbf{MÔN HỌC SÂU VÀ ỨNG DỤNG (IT4653)}}\\[1.0cm]
+
+    \LARGE{\textbf{MÔ HÌNH SINH ẢNH}}\\[0.2cm]
+    \Large{\textbf{Autoencoder, VAE và DCGAN}}\\[0.3cm]
+    \large{Đề tài 9: so sánh ba họ mô hình sinh trên MNIST, kèm Fashion-MNIST và CelebA}\\[1.2cm]
+
+    \begin{flushleft}
+    \small
+    \hspace{1.5cm}\begin{tabular}{@{}ll@{}}
+    \textbf{Nhóm thực hiện:} & Đề tài 9 \\[0.15cm]
+    \textbf{Thành viên:} & Trần Hoàng Long (20251057M) \\
+                         & Nguyễn Thu Tươi (20261230M) \\
+                         & Đào Duy Tân (20251334M) \\
+                         & Trương Tuấn Nghĩa (20251196M) \\[0.3cm]
+    \textbf{Kho mã:} & \repourl \\[0.15cm]
+    \end{tabular}
+    \end{flushleft}
+
+    \vfill
+    \large{\textbf{Hà Nội, tháng 11 năm 2026}}
+\end{center}
+\end{titlepage}
+
+\begin{abstract}
+\noindent Các mô hình sinh ảnh hiện nay, từ GAN tới mô hình khuếch tán, phần lớn kế thừa hai ý tưởng gốc: cận dưới biến phân (ELBO) của autoencoder biến phân và trò chơi đối nghịch của GAN. Hiểu hai ý tưởng này trên một bài toán nhỏ, có kiểm soát, giúp giải thích vì sao các mô hình lớn hơn chọn hàm mục tiêu như vậy và vì sao chúng gặp những khó khăn quen thuộc như ảnh mờ hay huấn luyện bất ổn.
+Báo cáo so sánh autoencoder (AE), VAE và DCGAN trên MNIST trong cùng điều kiện: chung một decoder, cùng ngân sách huấn luyện, ba seed cho mỗi cấu hình, và mọi lượt chạy ghi vào nhật ký để bảng và hình sinh lại được từ đó. Nhóm khảo sát ảnh hưởng của chiều ẩn tới tái tạo, cấu trúc không gian ẩn qua bản đồ hai chiều và nội suy, chất lượng ảnh sinh bằng FID, và độ ổn định của GAN qua bốn biến thể huấn luyện; phần mở rộng lặp lại trên Fashion-MNIST và CelebA, thêm phát hiện bất thường và sinh ảnh theo nhãn.
+Kết quả cho thấy GAN sinh ảnh gần dữ liệu thật nhất, AE tái tạo tốt nhất khi chiều ẩn đủ lớn, còn VAE chấp nhận tái tạo kém hơn để có không gian ẩn lấy mẫu được và ảnh sinh tốt hơn AE. Trong các cách chỉnh DCGAN đã thử, chỉ việc bỏ BatchNorm làm chất lượng ảnh giảm rõ. Một số khác biệt nhỏ, như độ mượt khi nội suy, nằm trong dao động giữa các seed nên báo cáo không kết luận. \num{goals.ok} trên \num{goals.n} mục tiêu đo được đặt ra từ đầu đạt.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+{\setstretch{1.0}\tableofcontents\listoffigures\listoftables}
+
+\input{sections/01_gioi_thieu}
+\input{sections/02_co_so_phuong_phap}
+\input{sections/03_thi_nghiem}
+\input{sections/04_ket_luan}
+
+\input{sections/97_tai_lieu_tham_khao}
+\input{sections/96_phu_luc_tai_lap}
+
+\end{document}

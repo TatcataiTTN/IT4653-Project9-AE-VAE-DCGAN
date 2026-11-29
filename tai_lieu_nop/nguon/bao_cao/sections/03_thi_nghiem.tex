@@ -1,0 +1,137 @@
+\chapter{Thí nghiệm, phân tích và thảo luận}
+\label{chuong:thi-nghiem}
+
+\section{Thí nghiệm và kết quả}
+\label{muc:ket-qua}
+
+Mọi số trong chương lấy từ nhật ký thí nghiệm (\num{n.log} dòng). Mỗi ô là trung bình $\pm$ độ lệch chuẩn mẫu trên ba seed; \texttt{recon\_mse}, FID và FD-MNIST đo trên tập test. FID và FD-MNIST càng nhỏ càng tốt.
+
+\ifhasEone
+\paragraph{Chiều ẩn (E1).} Bảng~\ref{tab:e1} cho kết quả của 24 lượt. \texttt{recon\_mse} của AE giảm từ \num{recon.AE.2.m} ở $z = 2$ xuống \num{recon.AE.128.m} ở $z = 128$. VAE giảm từ \num{recon.VAE.2.m} xuống \num{recon.VAE.32.m} ở $z = 32$ rồi dừng lại (\num{recon.VAE.128.m} ở $z = 128$). Ở $z = 2$ hai mô hình bằng nhau trong phạm vi nhiễu (AE \num{recon.AE.2}, VAE \num{recon.VAE.2}). Khoảng cách chỉ rõ từ $z = 32$, khi sai số của VAE gần gấp đôi AE. Ở $z = 128$, VAE chỉ có \num{au.VAE.128} trên 128 chiều hoạt động: gần 100 chiều thêm vào không mang thông tin về ảnh.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/bang_e1}}
+\caption[Sai số tái tạo theo chiều ẩn]{Sai số tái tạo theo chiều ẩn $z$ (tập test, ba seed). \texttt{recon\_mse}: MSE trên pixel khi giải mã từ $z = \mu$; BCE và KL tính trên mỗi ảnh; chiều hoạt động: số chiều có phương sai của $\mu_j$ lớn hơn $0{,}01$.}
+\label{tab:e1}
+\end{table}
+
+\else
+\paragraph{Chiều ẩn (E1).} \textcolor{red}{[Chờ kết quả trong nhật ký chính thức; đoạn này sinh từ số liệu khi có.]}
+\fi
+
+\ifhasEtwo
+\paragraph{Bản đồ ẩn và nội suy (E2).} Hình~\ref{fig:e2} (trái) vẽ mã 2 chiều của 5\,000 ảnh test, tô theo lớp. Bên phải là nội suy tuyến tính giữa các cặp ảnh khác lớp ở $z = 32$. Ba số đo trong Bảng~\ref{tab:e2} không chỉ cùng một hướng. Độ tin cậy trung bình dọc đường của VAE (\num{conf.VAE}) và của AE (\num{conf.AE}) chênh nhau ít hơn độ lệch chuẩn của AE. Độ tin cậy thấp nhất của VAE lại thấp hơn (\num{minconf.VAE} so với \num{minconf.AE}), và \texttt{step\_cv} của VAE gần gấp đôi (\num{stepcv.VAE} so với \num{stepcv.AE}), tức ảnh của VAE đổi dồn vào vài bước giữa.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/bang_e2}}
+\caption[Độ tin cậy dọc đường nội suy]{Độ tin cậy của bộ phân loại dọc đường nội suy ($z = 32$, tám cặp ảnh, 10 bước, ba seed). \texttt{step\_cv} nhỏ nghĩa là các bước đều nhau.}
+\label{tab:e2}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[b]{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth]{e2_ban_do_an.png}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.43\linewidth}\centering
+  \includegraphics[width=\linewidth]{e2_noi_suy.png}
+\end{minipage}
+\caption[Bản đồ ẩn 2D và nội suy]{Trái: bản đồ không gian ẩn $z = 2$ của AE và VAE (5\,000 ảnh test, seed 0), tô theo lớp. Phải: nội suy tuyến tính giữa hai ảnh khác lớp ở $z = 32$, hàng của AE đặt cạnh hàng của VAE (seed 0).}
+\label{fig:e2}
+\end{figure}
+\else
+\paragraph{Bản đồ ẩn và nội suy (E2).} \textcolor{red}{[Chờ kết quả trong nhật ký chính thức; đoạn này sinh từ số liệu khi có.]}
+\fi
+
+\ifhasEthree
+\paragraph{So sánh ba họ (E3).} Ở $z = 32$, FID (Bảng~\ref{tab:e3}, Hình~\ref{fig:fid}) là \num{fid.DCGAN} cho GAN, \num{fid.VAE} cho VAE và \num{fid.AE} cho AE; khoảng cách giữa ba họ lớn hơn độ lệch chuẩn hàng chục lần. FD-MNIST xếp cùng thứ tự (\num{fdm.DCGAN.m}, \num{fdm.VAE.m}, \num{fdm.AE.m}). Cả ba mô hình sinh đủ 10 lớp, nên chênh lệch FID không đến từ việc thiếu lớp; entropy nhãn của AE thấp nhất (\num{ent.AE} bit so với \num{ent.DCGAN} của GAN), tức ảnh của AE dồn về một số lớp. Hình~\ref{fig:luoi} đặt lưới ảnh của ba mô hình ở cùng epoch 30 và cùng nhiễu: ảnh AE đứt nét hoặc biến dạng, ảnh VAE mờ, ảnh GAN rõ nét.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/bang_e3}}
+\caption[FID và FD-MNIST của ba họ]{FID và FD-MNIST của AE, VAE và GAN ở $z = 32$ (10\,000 ảnh sinh so với tập test, ba seed). Số lớp có mặt: nhỏ nhất trên ba seed.}
+\label{tab:e3}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{hinh_fid.pdf}
+\caption[FID của ba họ và bốn biến thể GAN]{FID của ba họ ở $z = 32$ (trái) và của bốn biến thể GAN (phải); chấm đen là từng seed.}
+\label{fig:fid}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{hinh_luoi.pdf}
+\caption[Lưới ảnh sinh của AE, VAE và GAN]{Lưới ảnh sinh ở epoch 30, $z = 32$, seed 0, cùng nhiễu cố định. Từ trái sang phải: AE (lấy mẫu từ Gaussian khớp mã huấn luyện), VAE, GAN baseline.}
+\label{fig:luoi}
+\end{figure}
+\else
+\paragraph{So sánh ba họ (E3).} \textcolor{red}{[Chờ kết quả trong nhật ký chính thức; đoạn này sinh từ số liệu khi có.]}
+\fi
+
+\paragraph{Bốn biến thể của GAN (E4).} Bảng~\ref{tab:e4} cho kết quả của 12 lượt; không lượt nào có loss không hữu hạn. Bỏ BatchNorm đưa FID từ \num{fid4.base} lên \num{fid4.nobn}, gấp \num{ratio.nobn} lần baseline\ifhasEthree\ (Hình~\ref{fig:fid}, phải)\fi. Hai biến thể còn lại lệch \num{ratio.lrd} lần ($D$ học với tốc độ $10^{-3}$) và \num{ratio.ls} lần (nhãn thật $0{,}9$), cùng cỡ với độ lệch chuẩn giữa các seed. Trên đường loss (Hình~\ref{fig:loss}), loss của $G$ có đỉnh trung bình \num{gpeak.nobn} ở giai đoạn đầu khi bỏ BatchNorm và \num{gpeak.lrd} khi $D$ học nhanh, so với \num{gpeak.base} ở baseline.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/bang_e4}}
+\caption[Bốn biến thể của GAN]{Bốn biến thể của GAN ($z = 32$, ba seed). ``Đạt'': số lượt hoàn thành trên số lượt chạy. Số lớp: nhỏ nhất trên ba seed.}
+\label{tab:e4}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{hinh_loss.pdf}
+\caption[Đường loss của D và G]{Loss của $D$ (đỏ) và $G$ (xanh) theo bước, trung bình trượt 200 bước; mỗi đường là một seed.}
+\label{fig:loss}
+\end{figure}
+
+Về mode collapse, ảnh sinh ở cả bốn biến thể có đủ 10 lớp (Hình~\ref{fig:nhan}). Ở baseline, tỉ lệ các lớp nằm trong khoảng \num{sh.base.min}\% đến \num{sh.base.max}\%; bỏ BatchNorm lệch nhiều nhất, từ \num{sh.nobn.min}\% (lớp \num{sh.nobn.minc}) đến \num{sh.nobn.max}\% (lớp \num{sh.nobn.maxc}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{hinh_nhan.pdf}
+\caption[Phân bố nhãn của ảnh sinh]{Phân bố nhãn của ảnh sinh theo biến thể, gộp ba seed (đường đứt: $10\%$ nếu đều).}
+\label{fig:nhan}
+\end{figure}
+
+\ifhasExt
+\paragraph{Phần mở rộng.} Bảng~\ref{tab:morong} gom kết quả trên Fashion-MNIST (ba seed), CelebA $64{\times}64$ và hai mô hình có nhãn (một seed theo kế hoạch, nên các số này không có độ lệch chuẩn).
+Trên Fashion-MNIST, GAN vẫn có FID thấp nhất (\num{e5.fid.DCGAN}), nhưng hai thước đo xếp AE và VAE ngược nhau: FID cho VAE tốt hơn (\num{e5.fid.VAE} so với \num{e5.fid.AE}), còn FD trên bộ phân loại Fashion-MNIST cho AE tốt hơn (\num{e5.fdc.AE} so với \num{e5.fdc.VAE}). Chênh lệch ở cả hai thước đo lớn hơn độ lệch chuẩn nhiều lần, nên thứ tự giữa AE và VAE phụ thuộc vào mạng trích đặc trưng; nhóm báo cáo cả hai, không chọn một.
+Trên CelebA sau 20 epoch, GAN có FID \num{e6.fid.DCGAN} và VAE \num{e6.fid.VAE}, cùng thứ tự với MNIST.
+Với CVAE \cite{kingma14semi} và CGAN \cite{mirza14}, \texttt{cond\_acc} (cách chấm bằng bộ phân loại như \cite{odena17}) là tỉ lệ ảnh sinh theo nhãn $y$ mà bộ phân loại gán đúng $y$: \num{e8.acc.CGAN} cho CGAN và \num{e8.acc.CVAE} cho CVAE. Thêm nhãn làm FID giảm ở cả hai họ (CGAN \num{e8.fid.CGAN} so với GAN \num{fid.DCGAN.m}; CVAE \num{e8.fid.CVAE} so với VAE \num{fid.VAE.m}); một phần chênh lệch có thể do mô hình có nhãn sinh đúng 1\,000 ảnh mỗi lớp, sát với phân bố lớp của tập test.\ifhasEseven
+Phát hiện bất thường dùng AE ($z = 32$) huấn luyện trên chín chữ số và chấm chữ số còn lại bằng sai số tái tạo. AUROC trung bình trên mười chữ số là \num{e7.mean} (độ lệch chuẩn giữa các chữ số), cao nhất \num{e7.max} (chữ số \num{e7.dmax}). Chữ số 1 cho \num{e7.1}, dưới mức đoán ngẫu nhiên $0{,}5$: chữ số lạ này được tái tạo tốt hơn các chữ số quen, giống hiện tượng mô hình sinh gán điểm tốt cho dữ liệu đơn giản ngoài phân bố huấn luyện \cite{nalisnick19}. Chữ số 7 và 9 gần mức ngẫu nhiên (\num{e7.7} và \num{e7.9}). Nhóm cho rằng chữ số 1 ít nét mực nên sai số tuyệt đối nhỏ; giải thích này chưa được kiểm.\fi
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/bang_mo_rong}}
+\caption[Kết quả mở rộng]{Kết quả phần mở rộng. FD: khoảng cách Fréchet trên đặc trưng bộ phân loại của chính bộ dữ liệu đó; CelebA không có nhãn lớp nên chỉ có FID. CelebA và hai mô hình có nhãn chạy một seed theo kế hoạch.}
+\label{tab:morong}
+\end{table}
+\fi
+
+\section{Phân tích và thảo luận}
+\label{muc:phan-tich}
+
+\ifhasEone
+\paragraph{Vì sao AE tái tạo tốt hơn VAE từ $z = 32$.} Hàm mất mát của VAE có thêm số hạng KL; ở $z = 32$ số hạng này là \num{kl.VAE.32} nat trên mỗi ảnh. KL giới hạn lượng thông tin mã giữ lại về ảnh, còn AE không có giới hạn này. Ở $z$ nhỏ, cả hai mô hình đều bị giới hạn bởi số chiều trước khi bị giới hạn bởi KL, nên sai số gần bằng nhau. Khi $z$ tăng từ 32 lên 128, KL kéo phần chiều thừa về prior: KL gần như không đổi (\num{kl.VAE.32} và \num{kl.VAE.128}), VAE giữ \num{au.VAE.128} chiều hoạt động và sai số không giảm thêm \cite{kingma14,burda16}; đây là dạng nhẹ của posterior collapse \cite{bowman16}. Đây là cách giải thích của nhóm dựa trên số chiều hoạt động đo được; chưa có thí nghiệm thay đổi trọng số của KL như $\beta$-VAE \cite{higgins17} để kiểm.
+\fi
+
+\ifhasEtwo
+\paragraph{Vì sao nội suy của VAE không tốt hơn AE.} Theo định nghĩa đã chốt, M3 đạt vì độ tin cậy trung bình của VAE không thấp hơn AE; nhưng chênh lệch nằm trong nhiễu, còn độ tin cậy thấp nhất và \texttt{step\_cv} nghiêng về AE. Vì vậy nhóm không kết luận VAE nội suy mượt hơn AE. Ảnh giữa đường của VAE mờ vì decoder của VAE học trung bình trên một vùng mã, nên ở vùng nằm giữa hai lớp nó trả về trung bình của nhiều nét. Một lý do khác tính được bằng toán: nếu $z_1, z_2 \sim \mathcal{N}(0, I_d)$ độc lập thì $\lVert (z_1 + z_2)/2 \rVert^2 \approx d/2$, chỉ bằng một nửa $\lVert z \rVert^2 \approx d$ của mã điển hình, nên điểm giữa đoạn nội suy rơi vào vùng decoder ít gặp khi huấn luyện. Lập luận về chuẩn của điểm giữa là lý do White đề xuất nội suy cầu \cite{white16}; cả hai giải thích là suy luận của nhóm, chưa kiểm bằng nội suy cầu.
+\fi
+
+\ifhasEthree
+\paragraph{Vì sao GAN có FID thấp nhất.} Decoder của AE và VAE huấn luyện bằng BCE trên từng pixel nên với mỗi mã cho ra ảnh trung bình có điều kiện; khi mã chưa xác định hết nét chữ, ảnh trung bình là ảnh mờ (Hình~\ref{fig:luoi}). GAN không có hàm tái tạo: $D$ phân biệt được ảnh mờ với ảnh thật nên phạt chúng, và $G$ buộc phải chọn một nét cụ thể. AE còn chịu thêm một lỗi: mã lấy từ Gaussian khớp mã huấn luyện, nhưng phân bố mã của AE có các cụm tách rời và đuôi dài, không giống Gaussian (Hình~\ref{fig:e2}, trái, ở $z = 2$), nên nhiều điểm lấy mẫu rơi ra ngoài vùng decoder đã thấy. Hai cơ chế này phù hợp với thứ tự FID; nhóm chưa kiểm riêng từng cơ chế.
+\fi
+
+\paragraph{Vì sao bỏ BatchNorm làm FID tăng.} BatchNorm chuẩn hóa kích hoạt theo batch và là một phần của công thức ổn định DCGAN \cite{radford16}; khi bỏ nó, $G$ mất một cơ chế giữ thang kích hoạt, nên giai đoạn đầu dao động mạnh hơn. Nhóm chưa tách riêng BatchNorm ở $G$ và ở $D$.
+
+\paragraph{Lỗi và hạn chế.} (1) Mỗi cấu hình chỉ có ba seed, trong khi kết quả GAN dao động theo seed \cite{lucic18}, nên chênh lệch chỉ cỡ một độ lệch chuẩn (AE so với VAE ở $z = 2$, độ tin cậy trung bình khi nội suy, GAN baseline so với nhãn $0{,}9$ và so với tốc độ học $10^{-3}$ của $D$) không đủ để kết luận. (2) FID dùng Inception-v3 của torchvision, không phải bản TensorFlow của FID công bố \cite{heusel17}, nên chỉ so sánh giữa các mô hình của bài này; FD-MNIST là chỉ số riêng của nhóm; FID gộp độ chính xác và độ phủ vào một số, chưa tách được như precision và recall \cite{kynkaanniemi19}. (3) Số epoch cố định là 30 và siêu tham số không được chọn lại cho từng mô hình, nên thứ tự có thể đổi với ngân sách khác. (4) Histogram nhãn sai cỡ sai số của bộ phân loại (độ chính xác \num{clf.acc}).

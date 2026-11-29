@@ -1,0 +1,89 @@
+\FloatBarrier
+\vspace{1.2em}
+\noindent{\large\bfseries Phụ lục A. Tái lập kết quả}\addcontentsline{toc}{chapter}{Phụ lục A. Tái lập kết quả}
+\medskip
+\setcounter{table}{0}\renewcommand{\thetable}{A.\arabic{table}}
+
+\paragraph{Kho mã.} \repourl\ (README ở gốc kho mô tả bố cục; \texttt{src/} chứa mã, \texttt{tools/} chứa công cụ gộp nhật ký và sinh bảng, \texttt{tests/} chứa kiểm thử, \texttt{results/} chứa kết quả từng lượt và bảng tổng hợp \texttt{results/tong\_hop/}, \texttt{tai\_lieu\_nop/} chứa bản PDF của báo cáo và slide). Mã chạy các lượt trong nhật ký mang commit \num{commit}.
+
+\paragraph{Môi trường.} Các lượt chạy thực hiện trên Kaggle với GPU \num{gpu}, PyTorch \num{torch}, không có internet; dữ liệu và trọng số gắn vào kernel dưới dạng dataset. Python và phiên bản các thư viện khác là của image Kaggle GPU tại thời điểm chạy, nhật ký không ghi. Kiểm thử \texttt{pytest} (60 ca) chạy trên CPU với dữ liệu giả. Báo cáo biên dịch bằng XeLaTeX.
+
+\paragraph{Lệnh chạy.} Từ gốc kho mã:
+\begin{enumerate}[leftmargin=1.2cm,itemsep=1pt]
+  \item \texttt{python -m src.runner train --experiment E1} và \texttt{E4}, rồi \texttt{python -m src.runner eval --experiment E1 --z 32} và \texttt{eval --experiment E4 --inception-weights <tệp>}: huấn luyện và đo.
+  \item \texttt{python -m tools.merge\_logs logs/*.csv --write}: gộp nhật ký của các kernel vào \texttt{nhat\_ky\_thi\_nghiem.csv}.
+  \item \texttt{python -m tools.make\_tables}: sinh bảng tổng hợp (trung bình $\pm$ độ lệch chuẩn) và hình từ nhật ký; số trong báo cáo lấy từ cùng nguồn và cùng công thức.
+\end{enumerate}
+Hạt giống cố định trong mã (\texttt{set\_seed}, chế độ tất định), nên cùng mã và cùng seed trên cùng loại GPU cho cùng con số.
+
+\paragraph{Thời gian chạy.} \ifhasEone Một lượt AE hoặc VAE 30 epoch mất trung bình \num{time.AE} giây (AE) và \num{time.VAE} giây (VAE) trên GPU nói trên; \fi Một lượt DCGAN mất trung bình \num{time.DCGAN} giây. Tổng thời gian GPU của các lượt huấn luyện trong nhật ký là \num{hours} giờ.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.5cm}p{5.7cm}p{1.9cm}p{4.6cm}@{}}
+\toprule
+\textbf{Bộ dữ liệu} & \textbf{Nguồn tải} & \textbf{Dung lượng} & \textbf{Giấy phép tra được} \\
+\midrule
+MNIST & Kaggle \path{hojjatk/mnist-dataset} (gốc: LeCun et al. \cite{lecun98}); dùng tệp IDX & 55 MB & trang gốc không nêu \\
+Fashion-MNIST & Kaggle \path{zalando-research/fashionmnist}; dùng tệp IDX & 55 MB & MIT (kho GitHub của Zalando) \\
+CelebA & Kaggle \path{jessicali9530/celeba-dataset} (gốc: Liu et al. \cite{liu15}) & 1,43 GB & chỉ cho nghiên cứu phi thương mại, không được sao chép hay phát hành lại bộ dữ liệu (trang MMLAB, CUHK) \\
+Trọng số Inception-v3 & torchvision, tệp \texttt{inception\_v3\_google-0cc3c7bd.pth} & không đo & trang gốc không nêu riêng cho trọng số \\
+\bottomrule
+\end{tabular}
+\caption{Nguồn tải, dung lượng và giấy phép của từng bộ dữ liệu. Ảnh CelebA không có trong kho mã.}
+\label{tab:du-lieu}
+\end{table}
+
+\bigskip
+\noindent{\large\bfseries Phụ lục B. Phân công và khai báo sử dụng công cụ AI}\addcontentsline{toc}{chapter}{Phụ lục B. Phân công và khai báo sử dụng công cụ AI}
+\medskip
+\renewcommand{\thetable}{B.\arabic{table}}\setcounter{table}{0}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{3.2cm}p{2.0cm}p{5.0cm}p{2.4cm}p{1.6cm}@{}}
+\toprule
+\textbf{Họ tên} & \textbf{MSSV} & \textbf{Phụ trách} & \textbf{Kiểm tra chéo bài của} & \textbf{Tỉ lệ} \\
+\midrule
+Trần Hoàng Long & 20251057M & Autoencoder, VAE, khảo sát chiều ẩn, nội suy & Nguyễn Thu Tươi & \\
+Đào Duy Tân & 20251334M & DCGAN, bốn biến thể, mode collapse & Trần Hoàng Long & \\
+Trương Tuấn Nghĩa & 20251196M & Bộ chạy, nhật ký, bảng và hình tự động, Fashion-MNIST, kho mã, biên tập báo cáo và slide & Đào Duy Tân & \\
+Nguyễn Thu Tươi & 20261230M & FID, bộ phân loại, CelebA, bất thường, sinh theo nhãn & Trương Tuấn Nghĩa & \\
+\bottomrule
+\end{tabular}
+\caption{Bảng phân công và kiểm tra chéo. Cột tỉ lệ đóng góp (tổng 100\%) nhóm điền khi chốt, theo bằng chứng trong lịch sử commit và nhật ký chạy.}
+\label{tab:phan-cong-day-du}
+\end{table}
+
+\paragraph{Khai báo sử dụng công cụ AI.} Nhóm dùng Claude Code (Anthropic) cho các việc sau. (1) Lập kế hoạch thí nghiệm và kế hoạch công việc. (2) Viết và kiểm thử mã trong \texttt{src/}, \texttt{tools/} và \texttt{tests/}: mô hình AE, VAE, DCGAN, CVAE, CGAN; đo FID, FD-MNIST, mode collapse và AUROC; bộ chạy theo kế hoạch; công cụ đóng gói kernel Kaggle, gộp nhật ký và sinh bảng, hình. (3) Chạy các lượt trên Kaggle và kiểm tra kết quả. (4) Soạn khung báo cáo và slide từ bộ mẫu của nhóm và điền số từ nhật ký. Nhóm chịu trách nhiệm về mã và nội dung nộp, đọc và giải thích được từng phần của mình; chi tiết ngày và người dùng nằm ở mục Khai báo AI trong README của kho mã.
+
+\bigskip
+\noindent{\large\bfseries Phụ lục C. Siêu tham số và lý do chọn}\addcontentsline{toc}{chapter}{Phụ lục C. Siêu tham số và lý do chọn}
+\medskip
+\renewcommand{\thetable}{C.\arabic{table}}\setcounter{table}{0}
+
+Cấu hình chính đặt trước mọi lượt chạy, theo bài gốc và giá trị mặc định phổ biến; tập test chỉ dùng để báo cáo. Bảng đầy đủ, câu hỏi thường gặp và kế hoạch khảo sát độ nhạy (thí nghiệm E9, chọn theo tập kiểm định) nằm ở \texttt{docs/sieu-tham-so.md} của kho mã.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{3.6cm}p{3.4cm}p{7.6cm}@{}}
+\toprule
+\textbf{Tham số} & \textbf{Giá trị} & \textbf{Lý do} \\
+\midrule
+Bộ tối ưu AE, VAE & Adam, $\beta_1 = 0{,}9$, lr $10^{-3}$ & Mặc định của Adam \cite{kingma15}; ít nhạy với tốc độ học \\
+Bộ tối ưu GAN & Adam, $\beta_1 = 0{,}5$, lr $2\cdot10^{-4}$ cho $G$ và $D$ & DCGAN báo lr $10^{-3}$ quá lớn và $\beta_1 = 0{,}9$ gây dao động \cite{radford16} \\
+Batch, số epoch & 128; 30 & Batch của DCGAN; 30 epoch là ngân sách chung. Từ epoch 20 đến 30, sai số kiểm định của VAE $z = 32$ giảm thêm 0,3\%, của AE $z = 32$ giảm 4,2\% (AE chưa hội tụ hẳn) \\
+Trọng số KL $\beta$ & 1 & VAE chuẩn, loss bằng $-$ELBO; $\beta \ne 1$ là $\beta$-VAE \cite{higgins17} \\
+Tích chập & kernel 4, stride 2, padding 1 & Giảm đúng một nửa mỗi lớp, $28 \to 14 \to 7$ \cite{dumoulin16} \\
+Khởi tạo, kích hoạt GAN & $\mathcal{N}(0; 0{,}02)$; LeakyReLU $0{,}2$ & Theo DCGAN \cite{radford16,maas13} \\
+Chiều ẩn & 2, 8, 32, 128; 32 khi so ba họ & Đề bài yêu cầu; $z = 2$ để vẽ bản đồ ẩn \\
+Số ảnh khi đo FID & 10\,000 & FID thiên lệch theo số mẫu \cite{chong20} \\
+Seed & 0, 1, 2 & Kết quả GAN dao động theo seed \cite{lucic18} \\
+\bottomrule
+\end{tabular}
+\caption{Siêu tham số chính và lý do chọn.}
+\label{tab:sieu-tham-so}
+\end{table}

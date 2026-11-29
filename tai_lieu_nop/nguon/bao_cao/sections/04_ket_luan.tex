@@ -1,0 +1,17 @@
+% Ô "đạt hay không" do gen_assets.py tính từ nhật ký; lời văn dùng cờ \ifhasGoalM... nên đổi theo kết quả đo, không theo kỳ vọng.
+\chapter{Kết luận và hướng phát triển}
+\label{chuong:ket-luan}
+
+Bảng~\ref{tab:dat-muc-tieu} đối chiếu kết quả với các mục tiêu ở mục~\ref{muc:muc-tieu}\ifhasGoals; \num{goals.ok} trên \num{goals.n} mục tiêu đạt\fi.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\adjustbox{max width=\linewidth}{\input{generated/bang_muc_tieu}}
+\caption[Đánh giá các mục tiêu]{Đánh giá các mục tiêu; cột cuối do mã tính từ nhật ký.}
+\label{tab:dat-muc-tieu}
+\end{table}
+
+\paragraph{Điều rút ra.} GAN cho ảnh gần dữ liệu thật nhất\ifhasDoneMfour\ifhasGoalMfour{} (M4 đạt)\fi\fi; AE tái tạo tốt hơn VAE rõ ràng từ $z = 32$, nhưng ở $z = 2$ hai mô hình bằng nhau trong nhiễu nên M1 không đạt. Độ tin cậy khi nội suy của VAE và AE chênh nhau trong nhiễu, nên nhóm không kết luận VAE nội suy mượt hơn dù M3 đạt theo định nghĩa. Trong ba cách chỉnh DCGAN, chỉ bỏ BatchNorm làm FID khác baseline rõ hơn dao động giữa các seed (gấp \num{ratio.nobn} lần); không lượt nào hỏng và mọi biến thể sinh đủ 10 lớp.
+
+\paragraph{Hướng phát triển.} (1) Kiểm giải thích ``KL giới hạn thông tin'' bằng cách đổi trọng số KL như $\beta$-VAE \cite{higgins17} hoặc tăng dần trọng số KL khi huấn luyện \cite{bowman16}, rồi đo lại số chiều hoạt động và sai số tái tạo ở $z = 128$. (2) Đo lại nội suy bằng nội suy cầu \cite{white16}, để biết ảnh mờ giữa đường của VAE đến từ decoder hay từ việc điểm giữa rơi vào vùng ít dữ liệu. (3) Bổ sung precision và recall \cite{kynkaanniemi19} cùng một bộ trích đặc trưng không học trên ImageNet \cite{kynkaanniemi23}, vì trên Fashion-MNIST hai thước đo hiện có xếp AE và VAE ngược nhau. (4) Đưa một mô hình khuếch tán \cite{ho20,kingma21} hoặc flow matching \cite{lipman23} dùng cùng decoder vào so sánh với ba họ cổ điển.

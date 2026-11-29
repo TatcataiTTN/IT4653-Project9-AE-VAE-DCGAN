@@ -1,0 +1,27 @@
+% Văn phong theo HUONG-DAN-GOI-QUY-TRINH.md mục 8: câu ngắn, số thay tính từ, không kể quy trình làm bài, không em dash.
+% Mọi số trong lời văn là macro \num{...} do gen_assets.py sinh từ nhật ký; không gõ số tay.
+\chapter{Giới thiệu và mục tiêu đo được}
+\label{chuong:gioi-thieu}
+
+\section{Bối cảnh và động lực}
+
+Mô hình sinh học phân phối của dữ liệu để tạo ra ví dụ mới, và học được một biểu diễn gọn của dữ liệu là một mục tiêu lâu dài của học sâu \cite{bengio13}. Autoencoder sâu \cite{hinton06} nén ảnh vào một mã ít chiều rồi dựng lại; VAE \cite{kingma14,rezende14} đặt mã ấy vào một mô hình xác suất để lấy mẫu được; GAN \cite{goodfellow14}, rồi DCGAN \cite{radford16}, bỏ hàm tái tạo và học qua trò chơi giữa hai mạng. Ba họ này vẫn là nền của các mô hình sinh năm 2026: mô hình khuếch tán \cite{ho20,song21} có hàm mục tiêu viết được dưới dạng ELBO của một VAE nhiều tầng \cite{kingma21}, còn flow matching \cite{lipman23} cùng mục tiêu với bộ sinh của GAN và decoder của VAE: biến nhiễu Gaussian thành ảnh. Bài tổng quan \cite{bondtaylor21} cho thấy mỗi họ đánh đổi giữa tốc độ huấn luyện và lấy mẫu, chất lượng mẫu, độ đa dạng và khả năng mở rộng lên ảnh độ phân giải cao.
+
+Tài liệu mô tả hai hiện tượng trái chiều \cite{goodfellow16,salimans16}: VAE huấn luyện ổn định nhưng ảnh mờ, GAN cho ảnh nét hơn nhưng dễ mất ổn định và dễ sinh thiếu một số lớp (mode collapse). Đo hai hiện tượng này cũng không đơn giản, vì mỗi thước đo của mô hình sinh nhìn một khía cạnh khác nhau \cite{theis16,borji19}. Một bài toán nhỏ như MNIST cho phép đặt ba họ vào cùng một điều kiện: cùng decoder, cùng ngân sách, nhiều seed, nên khác biệt đo được đến từ hàm mục tiêu chứ không từ dung lượng mô hình. Báo cáo trả lời ba câu hỏi: (1) chiều ẩn ảnh hưởng tới tái tạo và cấu trúc không gian ẩn của AE và VAE thế nào; (2) ba họ xếp hạng ra sao về chất lượng ảnh sinh khi điều kiện như nhau; (3) những thành phần nào của DCGAN quyết định chất lượng và độ ổn định.
+
+\section{Đóng góp và phân công}
+
+Nhóm đóng góp bộ mã PyTorch cho AE, VAE, DCGAN và hai biến thể có nhãn, chạy lại được bằng một lệnh; \num{n.done} trên \num{n.plan} lượt của kế hoạch có kết quả trong nhật ký, gồm đủ 36 lượt bắt buộc\ifhasExt{} và phần mở rộng\else{} (phần mở rộng đang chạy)\fi. Bảng, hình và số trong báo cáo đọc từ nhật ký, không gõ tay. Trần Hoàng Long phụ trách AE và VAE, Đào Duy Tân phụ trách DCGAN, Trương Tuấn Nghĩa phụ trách bộ chạy, nhật ký, Fashion-MNIST và biên tập báo cáo, Nguyễn Thu Tươi phụ trách đo chất lượng ảnh và phần mở rộng (Phụ lục B).
+
+\section{Mục tiêu đo được}
+\label{muc:muc-tieu}
+
+M1 đến M4 là bốn giả thuyết viết trong kế hoạch ngày 22/11/2026, trước mọi lượt chạy.
+Ngưỡng $20\%$ của M5 đặt sau một lượt chạy thử một seed.
+\begin{description}[leftmargin=1.2cm,labelwidth=1cm,font=\bfseries]
+  \item[M1] \texttt{recon\_mse} trung bình của AE nhỏ hơn của VAE ở cả bốn chiều ẩn $z \in \{2, 8, 32, 128\}$.
+  \item[M2] \texttt{recon\_mse} giảm khi $z$ tăng từ 2 qua 8 đến 32, ở cả AE và VAE.
+  \item[M3] Độ tin cậy trung bình của bộ phân loại dọc đường nội suy của VAE không thấp hơn của AE.
+  \item[M4] Ở $z = 32$, FID xếp GAN thấp hơn VAE và VAE thấp hơn AE (trung bình ba seed).
+  \item[M5] Bỏ BatchNorm làm FID trung bình của GAN tăng ít nhất $20\%$ so với baseline.
+\end{description}
