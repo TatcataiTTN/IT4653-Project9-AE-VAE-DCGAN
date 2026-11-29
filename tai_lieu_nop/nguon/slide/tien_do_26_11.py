@@ -22,6 +22,7 @@ sys.path.insert(0, HERE)
 
 import chart_style as C                                                    # noqa: E402
 from deck_kit import Deck, arrow, box, callout, img, src, svg, tbl, txt     # noqa: E402
+import ket_qua_them as KQ                                                    # noqa: E402
 import bao_ve_them as BV                                                    # noqa: E402
 from tools.make_tables import VARIANT_ORDER, build_records, fmt, mean_std   # noqa: E402
 from tools.merge_logs import coverage, read_csv_strict, read_plan          # noqa: E402
@@ -261,6 +262,7 @@ def main(argv=None):
                      ["M3", "Nội suy của VAE không kém AE về độ tin cậy"], ["M4", "FID ở z = 32 xếp GAN < VAE < AE"],
                      ["M5", "Bỏ BatchNorm làm FID tăng ít nhất 20%"]]
         BV.motivation_theory(d, goal_rows, recs, plan, pick, col, VN)
+        KQ.data_slide(d, imgdir)
 
     # 2. tiến độ tổng
     rows2 = [[k, f"{g[0]:g}", VN(f"{g[1]:.1f}")] for k, g in prog.items()]
@@ -321,6 +323,7 @@ def main(argv=None):
         d.slide(t5, img("e1_recon.png", 1040) + callout("info", "Trung bình ba seed", info) + src(f"Ở z = {min(Z)} hai mô hình gần bằng nhau: AE {FMT(L('AE', min(Z)))}, VAE {FMT(L('VAE', min(Z)))}."), "Kết quả")
     # chưa có E1: không thêm slide, bảng ở slide các lượt chạy đã nêu trạng thái
     if a.bao_ve:
+        KQ.e1_slides(d, imgdir, REPO)
         BV.latent_map_slide(d, a.results, imgdir)
 
     # 5b. nội suy
@@ -341,6 +344,8 @@ def main(argv=None):
         info5b = (f"Độ tin cậy trung bình: AE {FMT(ca)}, VAE {FMT(cv)}. Thấp nhất giữa đường: AE {FMT(ma)}, VAE {FMT(mv)}.")
         d.slide(t5b, img("interp.png", 1040) + callout("info", f"Bộ phân loại đo dọc đường, {len(ca)} seed", info5b)
                 + src("Hai trong tám cặp ảnh test, z = 32, seed 0; mỗi hàng 10 bước nội suy."), "Kết quả")
+    if a.bao_ve:
+        KQ.e2_slides(d, imgdir)
 
     # 6. FID
     p6 = fig_fid(recs, os.path.join(imgdir, "fid.png"))
@@ -360,6 +365,8 @@ def main(argv=None):
                 + src("FID dùng Inception-v3 của torchvision: chỉ so sánh tương đối trong bài."), "Kết quả")
     else:
         d.slide("FID đang được tính", callout("warn", "Chưa có số", "FID sẽ có khi các lượt đo hoàn thành."), "Kết quả")
+    if a.bao_ve:
+        KQ.epoch_slide(d, imgdir)
 
     # 6b. đường loss GAN
     p6b = fig_loss(recs, a.results, os.path.join(imgdir, "loss.png"))
@@ -372,6 +379,7 @@ def main(argv=None):
         d.slide(t6b, img("loss.png", 1080) + callout("info", "Mode collapse", info) + src("Nguồn: results/E4-*/losses.csv; trung bình trượt 200 bước, mỗi đường một seed."), "Kết quả")
 
     if a.bao_ve:
+        KQ.gan_slides(d, imgdir)
         BV.label_hist_slide(d, recs, pick, imgdir, VN)
 
     # 7. lưới ảnh
@@ -379,12 +387,15 @@ def main(argv=None):
     if p7:
         t7 = "GAN sinh ảnh nét hơn VAE và AE" if (f_gan is not None and f_vae is not None and f_ae is not None and f_gan < f_vae and f_gan < f_ae) else "Ảnh sinh của AE, VAE và GAN ở epoch 30"
         d.slide(t7, img("grids.png", 1160) + callout("info", "Cùng điều kiện", "Epoch 30, seed 0, z = 32. AE lấy z từ Gaussian khớp tập train nên nhiều ảnh không ra chữ số."), "Kết quả")
+    if a.bao_ve:
+        KQ.gan_variant_slide(d, imgdir)
 
 
     # 8. phần mở rộng
     if a.bao_ve:
         BV.diagram_slides(d, imgdir, ["H4"], "Mở rộng", REPO)
         BV.extension_slides(d, recs, pick, col, a.results, imgdir, VN, FMT)
+        KQ.ext_slides(d, imgdir, REPO)
     ext_exps = ("E5", "E6", "E7", "E8")
     done_ext = {e: cov[e]["done"] == cov[e]["total"] for e in ext_exps}
     rows8 = []

@@ -1,0 +1,51 @@
+% Phụ lục E: kết quả chi tiết. Hình vẽ bằng ../hinh_ket_qua/ve_hinh.py từ results/ và nhật ký; số trong lời văn là macro \kq... (out/so_lieu.tex)
+% hoặc \num{...} (generated/so_lieu.tex), không gõ tay. Ảnh lưới là ảnh do mô hình sinh (seed 0, nhiễu cố định), không phải ảnh dữ liệu.
+\newcommand{\hinhE}[3]{% tệp, chú thích, độ rộng
+\begin{figure}[H]
+\centering
+\includegraphics[width=#3\linewidth]{#1.pdf}
+\caption*{#2}
+\addcontentsline{lof}{figure}{#2}
+\end{figure}}
+
+\clearpage
+\noindent{\large\bfseries Phụ lục E. Kết quả chi tiết}\addcontentsline{toc}{chapter}{Phụ lục E. Kết quả chi tiết}
+\label{pl:ket-qua}
+
+Phụ lục này bổ sung cho chương 3 những gì không đủ chỗ trong thân bài: đường học theo epoch, ảnh do mô hình sinh ra ở từng giai đoạn, không gian ẩn của cả ba seed và ảnh của các thí nghiệm mở rộng. Hình vẽ bằng \texttt{tai\_lieu\_nop/nguon/hinh\_ket\_qua/ve\_hinh.py} trực tiếp từ \texttt{results/} và nhật ký; các con số trong lời văn cũng do script này ghi ra. Những nhận xét đọc bằng mắt từ ảnh được ghi rõ là quan sát, những giải thích chưa kiểm bằng thí nghiệm riêng được ghi là suy luận.
+
+\medskip\noindent\textbf{E.1. Dữ liệu.} Hình~E.1 là tám ảnh đầu tiên của mỗi lớp trong tập test của hai bộ dữ liệu. Fashion-MNIST \cite{xiao17} cùng khổ $28\times28$ và cùng mười lớp với MNIST \cite{lecun98}, nhưng có vân vải, dây giày và họa tiết, tức nhiều chi tiết nhỏ hơn nét chữ số. Nhóm dùng nó để kiểm kết luận về ba họ có giữ nguyên khi dữ liệu khó hơn hay không.
+
+\hinhE{F01_du_lieu}{Hình E.1. Ảnh thật của MNIST và Fashion-MNIST (tập test), mỗi hàng một lớp.}{0.92}
+
+\medskip\noindent\textbf{E.2. Đường học và cân bằng giữa tái tạo và KL.} Trên tập kiểm định (Hình~E.2), AE ở mọi $z$ vẫn giảm sai số đến epoch 30: từ epoch 20 đến 30, sai số ở $z = 32$ giảm \kqAEgiam\%. VAE gần như đã phẳng, chỉ giảm \kqVAEgiam\%, và đường $z = 32$ trùng với đường $z = 128$. Hình~E.3 tách $-$ELBO thành hai số hạng. KL ở epoch 30 tăng theo $z$ (\kqKLhai{}, \kqKLtam{} rồi \kqKLbahai{} nat mỗi ảnh ở $z = 2, 8, 32$) nhưng dừng lại ở \kqKLmothaitam{} nat khi $z = 128$; BCE ở $z = 32$ và $z = 128$ cũng gần bằng nhau (\kqBCEbahai{} và \kqBCEmothaitam). Hình~E.4 cho thấy hệ quả: ở $z = 128$ VAE chỉ dùng khoảng \kqActive{} chiều, các chiều còn lại sập về phân phối tiên nghiệm. Suy luận của nhóm là số hạng KL đặt một ngân sách thông tin cho mã \cite{higgins17,bowman16}; giả thuyết này sẽ được kiểm bằng các biến thể $\beta$ của khảo sát E9. Cột phải của Hình~E.4 là chi phí: một lượt GAN mất khoảng \kqTgGAN{} giây trên GPU T4, gấp hơn hai lần AE (\kqTgAE{} giây) và VAE (\kqTgVAE{} giây), vì mỗi batch có hai lần cập nhật.
+
+\hinhE{F02_hoc_e1}{Hình E.2. Sai số tái tạo trên tập kiểm định theo epoch (trung bình 3 seed, dải mờ là $\pm$ độ lệch chuẩn, thang log).}{1.0}
+\hinhE{F03_vae_bce_kl}{Hình E.3. VAE: BCE, KL và $-$ELBO trên tập kiểm định theo epoch, bốn giá trị $z$.}{1.0}
+\hinhE{F16_kl_chieu_thoi_gian}{Hình E.4. KL ở epoch 30, số chiều hoạt động của VAE và thời gian một lượt huấn luyện ($z = 32$).}{1.0}
+
+\medskip\noindent\textbf{E.3. Ảnh sinh theo chiều ẩn và theo epoch.} Hình~E.5 là ảnh sinh ở epoch 30 với cùng nhiễu. Quan sát: AE ở $z = 128$ sinh ra nhiều nét rời không thành chữ số, trong khi VAE ở $z = 128$ vẫn ra chữ số. Suy luận: AE không có phân phối tiên nghiệm nên nhóm khớp một Gaussian lên mã của tập huấn luyện; ở 128 chiều, Gaussian này phủ cả những vùng mà decoder chưa từng thấy, còn VAE ép mã về $\mathcal{N}(0, I)$ nên lấy mẫu từ prior an toàn hơn. Hình~E.6 theo dõi cùng 16 ảnh qua các epoch. AE và VAE đã có hình dạng gần như cuối cùng sau epoch 1 và chỉ nét dần; GAN ở epoch 1 còn là các mảng sáng rời rạc và đến epoch 5 mới thành chữ số. Đây là khác biệt giữa cực tiểu một hàm mất mát cố định và học qua phản hồi của một bộ phân biệt cũng đang học.
+
+\hinhE{F04_anh_sinh_theo_z}{Hình E.5. Ảnh sinh ở epoch 30 theo chiều ẩn $z$ (seed 0, 25 ảnh đầu của lưới).}{0.95}
+\hinhE{F05_anh_sinh_theo_epoch}{Hình E.6. Cùng nhiễu cố định qua các epoch 1, 5, 10, 20, 30 ($z = 32$, seed 0).}{0.95}
+
+\medskip\noindent\textbf{E.4. Không gian ẩn và nội suy.} Hình~E.7 là bản đồ ẩn hai chiều của cả ba seed; ở cả ba, mã của VAE nằm gọn quanh gốc hơn mã của AE, đúng như tác dụng của số hạng KL, còn hướng của từng cụm đổi theo seed vì bài toán đối xứng quay. Hình~E.8 là bốn đường nội suy của seed 1. Quan sát: ở giữa đường, AE thường cho hình có nét của cả hai chữ số chồng lên nhau, VAE cho hình mờ hơn nhưng liền nét. Hình~E.9 đo điều này bằng bộ phân loại: độ tin cậy ở bước 4 và 5 còn \kqAEgiua{} với AE và \kqVAEgiua{} với VAE, và độ tin cậy thấp nhất của VAE thấp hơn AE ở cả ba seed. Vì vậy nhóm giữ kết luận ở chương 3: chưa thể nói nội suy của VAE mượt hơn AE \cite{white16}.
+
+\hinhE{F07_ban_do_an_3_seed}{Hình E.7. Bản đồ ẩn $z = 2$ của 5\,000 ảnh test, ba seed, tô màu theo chữ số.}{0.58}
+\hinhE{F07b_noi_suy_seed1}{Hình E.8. Nội suy tuyến tính giữa mã của bốn cặp ảnh test ($z = 32$, seed 1); mỗi cặp hai hàng, AE trên, VAE dưới.}{0.85}
+\hinhE{F06_noi_suy_tin_cay}{Hình E.9. Độ tin cậy của bộ phân loại dọc đường nội suy (8 cặp, 3 seed) và độ tin cậy thấp nhất theo từng seed.}{1.0}
+
+\medskip\noindent\textbf{E.5. GAN: loss theo epoch, BatchNorm và bốn biến thể.} Hình~E.10 là loss trung bình mỗi epoch. Ở epoch 1, loss của $D$ khi bỏ BatchNorm chỉ \kqLossDmotNoBN{} so với \kqLossDmot{} của baseline, tức $D$ thắng thế ngay từ đầu; biến thể tốc độ học của $D$ bằng $10^{-3}$ có loss của $G$ cao nhất ở \kqLrdGmax{} trên 30 epoch. Không biến thể nào về mức cân bằng lý thuyết $2\log 2$ của loss $D$ \cite{goodfellow14}, nhưng loss thấp không đồng nghĩa ảnh xấu: FID của biến thể $10^{-3}$ (\num{fid4.lrd}) vẫn nằm trong nhiễu so với baseline. Hình~E.11 cho thấy cái giá của việc bỏ BatchNorm \cite{ioffe15} theo thời gian: ảnh ở epoch 1 có các sọc ngang lặp lại và đến epoch 10 mới thành chữ số rõ, trong khi baseline đã ra chữ số ở epoch 5. Hình~E.12 đặt bốn biến thể cạnh nhau ở epoch 30: bằng mắt khó phân biệt baseline, tốc độ học $10^{-3}$ và nhãn $0{,}9$, khớp với việc FID của ba biến thể này nằm trong độ lệch giữa các seed.
+
+\hinhE{F08_gan_loss_epoch}{Hình E.10. Loss của $D$ và $G$ theo epoch, bốn biến thể (trung bình 3 seed); đường chấm là mức cân bằng lý thuyết.}{1.0}
+\hinhE{F10_gan_bn_theo_epoch}{Hình E.11. Baseline và biến thể bỏ BatchNorm qua các epoch, cùng nhiễu.}{0.95}
+\hinhE{F09_gan_bien_the_anh}{Hình E.12. Bốn biến thể GAN ở epoch 30, seed 0, cùng nhiễu.}{1.0}
+
+\medskip\noindent\textbf{E.6. Phần mở rộng.} Trên Fashion-MNIST (Hình~E.13), quan sát cho thấy VAE sinh đúng dáng áo, quần, giày nhưng mất vân vải, AE có nhiều hình méo, còn GAN giữ nhiều chi tiết hơn. Hình~E.14 đặt hai thước đo cạnh nhau: FID xếp VAE (\num{e5.fid.VAE}) trên AE (\num{e5.fid.AE}), còn FD trên bộ phân loại Fashion-MNIST xếp ngược lại (AE \num{e5.fdc.AE}, VAE \num{e5.fdc.VAE}). Suy luận: Inception nhạy với độ nét và kết cấu, còn bộ phân loại nhạy với việc ảnh có thuộc rõ một lớp hay không. Hình~E.15 là ảnh CelebA $64\times64$ do mô hình sinh ra (không phải ảnh dữ liệu \cite{liu15}): VAE cho khuôn mặt cân đối nhưng mờ như ảnh trung bình, DCGAN rõ tóc và mắt hơn nhưng nhiều mặt lệch và loang màu; FID lần lượt \num{e6.fid.VAE} và \num{e6.fid.DCGAN}. Với phát hiện bất thường (Hình~E.16), mô hình bỏ chữ số 1 có sai số kiểm định cao nhất ở \kqEbayWorst{} trên 30 epoch, trong khi chữ số 1 lại là chữ số có AUROC thấp nhất (\num{e7.1}); suy luận của nhóm là chữ số 1 dễ tái tạo vì nhiều chữ số khác có nét dọc, hiện tượng gần với điều Nalisnick và cộng sự mô tả \cite{nalisnick19}. Cuối cùng, Hình~E.17 và E.18 là mô hình có nhãn: mỗi hàng là một chữ số yêu cầu. CGAN đúng nhãn ở \num{e8.acc.CGAN} ảnh, CVAE ở \num{e8.acc.CVAE}; quan sát qua các epoch cho thấy phần lớn các hàng đã đúng chữ số ngay từ epoch 1, các epoch sau chủ yếu làm nét đẹp hơn \cite{mirza14,kingma14semi}.
+
+\hinhE{F11_fashion}{Hình E.13. Ảnh sinh trên Fashion-MNIST ở epoch 30 (seed 0).}{1.0}
+\hinhE{F11b_fashion_fid_fd}{Hình E.14. FID và FD trên bộ phân loại Fashion-MNIST (trung bình $\pm$ độ lệch chuẩn, 3 seed).}{0.6}
+\hinhE{F12_celeba_sinh}{Hình E.15. CelebA $64\times64$: ảnh do VAE và DCGAN sinh ở epoch 20 (một seed).}{0.95}
+\hinhE{F15_e7_duong_hoc}{Hình E.16. Mười AE, mỗi AE bỏ một chữ số khi huấn luyện: sai số kiểm định theo epoch, tô màu theo AUROC.}{1.0}
+\hinhE{F13_co_dieu_kien}{Hình E.17. CVAE và CGAN ở epoch 30: mỗi hàng là một chữ số yêu cầu.}{1.0}
+\hinhE{F14_co_dieu_kien_theo_epoch}{Hình E.18. CVAE (trên) và CGAN (dưới) qua các epoch 1, 5, 10, 30.}{1.0}

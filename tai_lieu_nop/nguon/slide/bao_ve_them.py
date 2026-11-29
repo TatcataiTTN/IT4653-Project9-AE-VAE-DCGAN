@@ -272,7 +272,7 @@ def extension_slides(d, recs, pick, col, results, imgdir, VN, FMT):
         d.slide("GAN vẫn có FID thấp nhất khi đổi bộ dữ liệu" if gan_low else "Kết quả trên Fashion-MNIST và CelebA",
                 tbl(["Dữ liệu, mô hình", "FID", "FD"], rows, "dense")
                 + (callout("warn", "Hai thước đo xếp ngược", "Trên Fashion-MNIST, FID cho VAE tốt hơn AE còn FD cho AE tốt hơn VAE; nhóm báo cáo cả hai.") if rev else "")
-                + src(f"Nguồn dữ liệu: Xiao 2017 {cite('xiao17')}; Liu 2015 {cite('liu15')}. Ảnh CelebA không đưa lên slide (giấy phép chỉ cho nghiên cứu)."), "Mở rộng")
+                + src(f"Nguồn dữ liệu: Xiao 2017 {cite('xiao17')}; Liu 2015 {cite('liu15')}. Ảnh CelebA ở slide sau là ảnh do mô hình sinh, không phải ảnh dữ liệu."), "Mở rộng")
     au = {int(r["variant"].split("_")[-1]): r["auroc"] for r in pick(recs, experiment="E7") if r["auroc"] is not None}
     if au:
         fig, ax = C.new_fig((9.8, 3.4))

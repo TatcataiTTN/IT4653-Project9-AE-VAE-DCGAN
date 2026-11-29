@@ -13,7 +13,7 @@
 \usepackage{setspace}
 \setstretch{1.2}
 \usepackage{graphicx}
-\graphicspath{{figures/}{figures/papers/}{figures/demo/}{../../../docs/so-do/pdf/}}
+\graphicspath{{figures/}{figures/papers/}{figures/demo/}{../../../docs/so-do/pdf/}{../hinh_ket_qua/out/pdf/}}
 \usepackage{booktabs}
 \usepackage{adjustbox}
 \usepackage{array}
@@ -88,6 +88,7 @@
 \renewcommand{\chapter}{\FloatBarrier\oldchapter}
 
 \input{generated/so_lieu}
+\input{../hinh_ket_qua/out/so_lieu}   % số của Phụ lục E (\kq...), sinh bởi ../hinh_ket_qua/ve_hinh.py
 \begin{document}
 
 % ===== BÌA =====
@@ -140,5 +141,6 @@ Kết quả cho thấy GAN sinh ảnh gần dữ liệu thật nhất, AE tái t
 
 \input{sections/97_tai_lieu_tham_khao}
 \input{sections/96_phu_luc_tai_lap}
+\input{sections/98_phu_luc_ket_qua}
 
 \end{document}

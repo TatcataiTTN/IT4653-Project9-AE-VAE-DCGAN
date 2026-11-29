@@ -4,7 +4,7 @@
 \section{Thí nghiệm và kết quả}
 \label{muc:ket-qua}
 
-Mọi số trong chương lấy từ nhật ký thí nghiệm (\num{n.log} dòng). Mỗi ô là trung bình $\pm$ độ lệch chuẩn mẫu trên ba seed; \texttt{recon\_mse}, FID và FD-MNIST đo trên tập test. FID và FD-MNIST càng nhỏ càng tốt.
+Mọi số trong chương lấy từ nhật ký thí nghiệm (\num{n.log} dòng). Mỗi ô là trung bình $\pm$ độ lệch chuẩn mẫu trên ba seed; \texttt{recon\_mse}, FID và FD-MNIST đo trên tập test. FID và FD-MNIST càng nhỏ càng tốt. Đường học theo epoch, ảnh sinh qua từng giai đoạn và ảnh của phần mở rộng ở Phụ lục~E.
 
 \ifhasEone
 \paragraph{Chiều ẩn (E1).} Bảng~\ref{tab:e1} cho kết quả của 24 lượt. \texttt{recon\_mse} của AE giảm từ \num{recon.AE.2.m} ở $z = 2$ xuống \num{recon.AE.128.m} ở $z = 128$. VAE giảm từ \num{recon.VAE.2.m} xuống \num{recon.VAE.32.m} ở $z = 32$ rồi dừng lại (\num{recon.VAE.128.m} ở $z = 128$). Ở $z = 2$ hai mô hình bằng nhau trong phạm vi nhiễu (AE \num{recon.AE.2}, VAE \num{recon.VAE.2}). Khoảng cách chỉ rõ từ $z = 32$, khi sai số của VAE gần gấp đôi AE. Ở $z = 128$, VAE chỉ có \num{au.VAE.128} trên 128 chiều hoạt động: gần 100 chiều thêm vào không mang thông tin về ảnh.
