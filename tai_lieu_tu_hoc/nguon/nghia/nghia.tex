@@ -35,6 +35,7 @@
 \item \hyperlink{phan6}{Siêu tham số của dự án, bằng chứng 30 epoch}
 \item \hyperlink{phan7}{Thiết kế khảo sát E9, phần việc của em}
 \item \hyperlink{phan8}{Kết quả để biên tập, câu thầy hay hỏi}
+\item[\textbullet] \hyperlink{sodo}{Phụ lục: bảy sơ đồ draw.io}
 \end{enumerate}
 \hspace{1.2em}\hyperlink{tailieu}{Tài liệu tham khảo}
 \end{columns}
@@ -74,6 +75,9 @@
 \vspace{4pt}
 \small Cùng decoder, batch, số epoch, cách chia dữ liệu: khác biệt đo được đến từ \hl{hàm mục tiêu}, không từ dung lượng mô hình \cite{kingma14,goodfellow14,radford16}.
 \end{frame}
+
+\sodoHI
+\sodoHVII
 
 \begin{frame}{Kế hoạch có \soKeHoach{} lượt chính và \soEchin{} lượt khảo sát}
 \begin{columns}[T]
@@ -310,6 +314,8 @@ Kết quả & \texttt{status} (ok, diverged, error), \texttt{notes} & 2\\
 
 Thứ tự cố định ở \ma{src/run_log.py\#L18-L22}{LOG\_COLUMNS}; ghi bằng \ma{src/run_log.py\#L68-L94}{log\_run}, không ghi tay. Lượt hỏng (\texttt{diverged}) vẫn ghi. Hiện có \soDong{} dòng, \soOk{} dòng \texttt{ok}.
 \end{frame}
+
+\sodoHVI
 
 \begin{frame}{Bộ ghi từ chối cột lạ, bộ chạy từ chối lượt chạy thử}
 \small
@@ -902,6 +908,12 @@ Sao không tìm lưới? & Riêng VAE 243 lượt; đổi từng tham số cả 
 \end{frame}
 
 % =====================================================================
+\sodomucluc
+\sodoHII
+\sodoHIII
+\sodoHIV
+\sodoHV
+
 \begin{frame}[allowframebreaks,label=tailieu]{Tài liệu tham khảo}
 \footnotesize\bibliographystyle{unsrt}\bibliography{../chung/tai_lieu}
 \end{frame}

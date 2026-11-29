@@ -275,7 +275,9 @@ def main(argv=None):
     seeds = sorted({int(r["seed"]) for r in plan.values() if r["experiment"] in ("E1", "E4")})
     if a.bao_ve:
         BV.architecture_slide(d, diagram(), rows)
+        BV.diagram_slides(d, imgdir, ["H2", "H3"], "Phương pháp", REPO)
         BV.method_slides(d, rows)
+        BV.diagram_slides(d, imgdir, ["H5"], "Phương pháp", REPO)
         BV.hyperparam_slides(d, plan)
     else:
         d.slide("Ba mô hình khác nhau ở hàm mục tiêu",
@@ -381,6 +383,7 @@ def main(argv=None):
 
     # 8. phần mở rộng
     if a.bao_ve:
+        BV.diagram_slides(d, imgdir, ["H4"], "Mở rộng", REPO)
         BV.extension_slides(d, recs, pick, col, a.results, imgdir, VN, FMT)
     ext_exps = ("E5", "E6", "E7", "E8")
     done_ext = {e: cov[e]["done"] == cov[e]["total"] for e in ext_exps}
@@ -443,6 +446,7 @@ def main(argv=None):
                 + callout("warn", "Hạn chế", "Ba seed mỗi cấu hình; FID dùng Inception-v3 của torchvision nên chỉ so sánh trong bài.")
                 + src("Đạt hay không do mã tính từ nhật ký. Công cụ AI Claude Code hỗ trợ viết mã, đã khai trong README và báo cáo."), "Kết luận", smax=1.3)
         BV.research(d, recs, pick, col, VN)
+        BV.diagram_slides(d, imgdir, ["H6", "H7"], "Phụ lục", REPO)
         BV.references(d)
     plan_who = {"README chạy lại được trên máy sạch": "em Nghĩa", "Viết phần phân tích và giải thích": "mỗi người theo phần mình", "Báo cáo 8 đến 12 trang": "mỗi người viết phần mình, em Nghĩa biên tập",
                 "Slide": "Em Nghĩa ghép, mỗi người trình bày phần mình", "Tập bảo vệ chéo": "cả nhóm"}

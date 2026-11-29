@@ -80,7 +80,7 @@ CelebA 64 \cite{liu15} & $3 \times 64 \times 64$ & 19\,000 / 1\,000 / 10\,000 & 
 \section{Phương pháp}
 \label{muc:phuong-phap}
 
-\paragraph{Kiến trúc.} AE, VAE và bộ sinh của GAN dùng chung một decoder (Bảng~\ref{tab:kien-truc}); như vậy khác biệt giữa ba họ đến từ hàm mục tiêu, không đến từ dung lượng mô hình. Kích thước đầu ra của tích chập là $H_{\text{out}} = (H_{\text{in}} + 2p - k)/s + 1$ và của tích chập chuyển vị là $H_{\text{out}} = (H_{\text{in}} - 1)s - 2p + k$ \cite{dumoulin16}; với $k = 4$, $s = 2$, $p = 1$, ảnh đi $28 \to 14 \to 7$ ở encoder và ngược lại ở decoder. Ở $z = 32$, \ifhasEone AE có \num{par.AE} tham số, VAE \num{par.VAE} (thêm một đầu $\log\sigma^2$), \fi bộ sinh \num{par.G} và bộ phân biệt \num{par.D}.
+\paragraph{Kiến trúc.} AE, VAE và bộ sinh của GAN dùng chung một decoder (Bảng~\ref{tab:kien-truc}; sơ đồ từng lớp ở Phụ lục~D); như vậy khác biệt giữa ba họ đến từ hàm mục tiêu, không đến từ dung lượng mô hình. Kích thước đầu ra của tích chập là $H_{\text{out}} = (H_{\text{in}} + 2p - k)/s + 1$ và của tích chập chuyển vị là $H_{\text{out}} = (H_{\text{in}} - 1)s - 2p + k$ \cite{dumoulin16}; với $k = 4$, $s = 2$, $p = 1$, ảnh đi $28 \to 14 \to 7$ ở encoder và ngược lại ở decoder. Ở $z = 32$, \ifhasEone AE có \num{par.AE} tham số, VAE \num{par.VAE} (thêm một đầu $\log\sigma^2$), \fi bộ sinh \num{par.G} và bộ phân biệt \num{par.D}.
 
 \begin{table}[!htbp]
 \centering

@@ -28,9 +28,10 @@
 \item \hyperlink{phan6}{Đi qua mã đánh giá}
 \item \hyperlink{phan7}{Phần của chị Tươi trong khảo sát E9}
 \item \hyperlink{phan8}{Câu hỏi thầy hay hỏi}
+\item[\textbullet] \hyperlink{sodo}{Phụ lục: bảy sơ đồ draw.io}
 \end{enumerate}
 \end{columns}
-\vspace{6pt}
+\vspace{0pt}
 \begin{block}{Cách dùng}
 Đọc theo thứ tự, từ ví dụ một chiều tới mã thật. Chữ màu xanh dương là liên kết tới đúng dòng mã trên GitHub; số trong ngoặc vuông là tài liệu. Nút góc dưới phải đưa về mục lục. Mọi số kết quả đọc từ \tep{results/tong_hop/tong_hop.md} hoặc do \texttt{fig.py} tính từ nhật ký.
 \end{block}
@@ -252,6 +253,8 @@ def frechet_distance(m1, s1, m2, s2) -> float:
 \item $\mathrm{FID} = \mathrm{FD}$ giữa 10\,000 ảnh sinh và 10\,000 ảnh test thật \cite{heusel17}; thống kê ảnh thật tính một lần rồi lưu: \ma{src/eval/metrics.py\#L41-L52}{real\_stats\_cached}.
 \end{itemize}
 \end{frame}
+
+\sodoHV
 
 \begin{frame}{FID của nhóm chỉ dùng để so sánh trong bài}
 \small
@@ -479,7 +482,7 @@ DCGAN & $\mathbf{12{,}2 \pm 0{,}8}$ & $\mathbf{33{,}0 \pm 1{,}1}$ & 10 & $3{,}30
 \end{frame}
 
 % ===================================================================== PHẦN 5
-\begin{frame}{Fashion-MNIST: GAN vẫn dẫn, còn AE và VAE đổi chỗ}
+\begin{frame}[label=phan5]{Fashion-MNIST: GAN vẫn dẫn, còn AE và VAE đổi chỗ}
 \small
 \begin{columns}[c]
 \column{0.5\textwidth}
@@ -688,6 +691,8 @@ CGAN & \textbf{6,47} & \textbf{6,16} & \textbf{0,992} \\
 \end{tabular}
 \end{columns}
 \end{frame}
+
+\sodoHIV
 
 \begin{frame}{Lưới E8: mỗi hàng một chữ số, CGAN nét hơn CVAE}
 \small
@@ -930,6 +935,13 @@ Vì sao CelebA không có ảnh? & Giấy phép không cho phát hành lại; ch
 \end{frame}
 
 % =====================================================================
+\sodomucluc
+\sodoHI
+\sodoHII
+\sodoHIII
+\sodoHVI
+\sodoHVII
+
 \begin{frame}[allowframebreaks=0.9,label=tailieu]{Tài liệu tham khảo}
 \footnotesize\bibliographystyle{unsrt}\bibliography{../chung/tai_lieu}
 \end{frame}

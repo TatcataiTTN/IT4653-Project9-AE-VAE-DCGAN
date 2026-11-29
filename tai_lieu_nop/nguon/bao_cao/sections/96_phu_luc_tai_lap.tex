@@ -87,3 +87,58 @@ Seed & 0, 1, 2 & Kết quả GAN dao động theo seed \cite{lucic18} \\
 \caption{Siêu tham số chính và lý do chọn.}
 \label{tab:sieu-tham-so}
 \end{table}
+
+\clearpage
+\noindent{\large\bfseries Phụ lục D. Sơ đồ kiến trúc và mã nguồn}\addcontentsline{toc}{chapter}{Phụ lục D. Sơ đồ kiến trúc và mã nguồn}
+\label{pl:so-do}
+
+Bảy sơ đồ dưới đây vẽ bằng draw.io. Kích thước tensor và số tham số trong hình không gõ tay: \texttt{docs/so-do/src/model\_info.py} chạy thử chính các lớp trong \texttt{src/} rồi \texttt{gen\_pages.py} sinh tệp \texttt{.drawio}, nên hình luôn khớp với mã. Tệp nguồn sửa được bằng draw.io ở thư mục \href{https://github.com/TatcataiTTN/IT4653-Project9-AE-VAE-DCGAN/tree/main/docs/so-do}{\texttt{docs/so-do}} của kho mã.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{H1_ba_ho_mot_decoder.pdf}
+\caption*{Sơ đồ 1. Ba họ mô hình dùng chung một decoder: AE, VAE và DCGAN chỉ khác hàm mục tiêu.}
+\addcontentsline{lof}{figure}{Sơ đồ 1. Ba họ mô hình dùng chung một decoder: AE, VAE và DCGAN chỉ khác hàm mục tiêu.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{H2_encoder_decoder.pdf}
+\caption*{Sơ đồ 2. Encoder và decoder từng lớp với kích thước tensor và số tham số (MNIST, $z = 32$).}
+\addcontentsline{lof}{figure}{Sơ đồ 2. Encoder và decoder từng lớp với kích thước tensor và số tham số (MNIST, $z = 32$).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{H3_dcgan.pdf}
+\caption*{Sơ đồ 3. DCGAN: bộ sinh $G$ (decoder cộng tanh) và bộ phân biệt $D$, kèm hàm mất mát và cách khởi tạo.}
+\addcontentsline{lof}{figure}{Sơ đồ 3. DCGAN: bộ sinh $G$ (decoder cộng tanh) và bộ phân biệt $D$, kèm hàm mất mát và cách khởi tạo.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{H4_cvae_cgan.pdf}
+\caption*{Sơ đồ 4. Hai cách đưa nhãn $y$ vào mô hình có điều kiện: CVAE và CGAN (E8).}
+\addcontentsline{lof}{figure}{Sơ đồ 4. Hai cách đưa nhãn $y$ vào mô hình có điều kiện: CVAE và CGAN (E8).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{H5_do_chat_luong.pdf}
+\caption*{Sơ đồ 5. Đường đo chất lượng ảnh sinh: bộ phân loại CNN, FID và FD-MNIST.}
+\addcontentsline{lof}{figure}{Sơ đồ 5. Đường đo chất lượng ảnh sinh: bộ phân loại CNN, FID và FD-MNIST.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{H6_uml_lop.pdf}
+\caption*{Sơ đồ 6. Sơ đồ lớp UML của các mô hình trong \texttt{src/}.}
+\addcontentsline{lof}{figure}{Sơ đồ 6. Sơ đồ lớp UML của các mô hình trong \texttt{src/}.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{H7_luong_chay.pdf}
+\caption*{Sơ đồ 7. Luồng chạy từ kế hoạch tới bảng trong báo cáo.}
+\addcontentsline{lof}{figure}{Sơ đồ 7. Luồng chạy từ kế hoạch tới bảng trong báo cáo.}
+\end{figure}

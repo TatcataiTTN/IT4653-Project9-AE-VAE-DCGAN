@@ -37,6 +37,7 @@
 \item \hyperlink{p6}{Kết quả E4: bốn biến thể}
 \item \hyperlink{p7}{So với AE, VAE; CGAN; hướng mới}
 \item \hyperlink{p8}{Phần E9 của anh Tân, câu hỏi bảo vệ}
+\item[\textbullet] \hyperlink{sodo}{Phụ lục: bảy sơ đồ draw.io}
 \end{enumerate}
 \end{column}
 \end{columns}
@@ -322,6 +323,8 @@ LeakyReLU trong $D$ & LeakyReLU, độ dốc $0{,}2$ \\
 \bottomrule
 \end{tabularx}
 \end{frame}
+
+\sodoHIII
 
 \begin{frame}{Generator chính là decoder của AE, thêm tanh ở cuối}
 \small
@@ -696,6 +699,9 @@ Loss không bão hòa giữ gradient lớn khi $D(G(z))$ nhỏ (phần 3), nên 
 \nguon{\tep{results/tong_hop/tong_hop.md}, mục E3.}
 \end{frame}
 
+\sodoHI
+\sodoHIV
+
 \begin{frame}{Cùng decoder, ảnh của GAN nét hơn ảnh của AE và VAE}
 \small
 \begin{center}
@@ -849,6 +855,12 @@ Vì sao lr $2\cdot10^{-4}$, $\beta_1 = 0{,}5$? & DCGAN báo $10^{-3}$ quá lớn
 \end{frame}
 
 % =====================================================================
+\sodomucluc
+\sodoHII
+\sodoHV
+\sodoHVI
+\sodoHVII
+
 \begin{frame}[allowframebreaks,label=tailieu]{Tài liệu tham khảo}
 \footnotesize\bibliographystyle{unsrt}\bibliography{../chung/tai_lieu}
 \end{frame}

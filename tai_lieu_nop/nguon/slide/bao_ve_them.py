@@ -357,3 +357,35 @@ def references(d):
     for k in range(n):
         part = REFS[k * size:(k + 1) * size]
         d.slide(f"Tài liệu tham khảo ({k + 1}/{n})", tbl(["#", "Trích dẫn"], [[f"[{k * size + i + 1}]", r] for i, (_, r) in enumerate(part)], "refs"), "Tài liệu")
+
+# Sơ đồ draw.io (docs/so-do/png, sinh bằng docs/so-do/src/gen_pages.py từ chính các lớp trong src/)
+DIAGRAMS = {
+    "H2": ("H2_encoder_decoder.png", "Encoder nén 28×28 về 7×7, decoder dựng ngược lại",
+           "Kích thước tensor và số tham số trong hình do mã chạy thử các lớp của src/ae_vae/models.py."),
+    "H3": ("H3_dcgan.png", "G là decoder cộng tanh; D chấm thật hay giả bằng một logit",
+           "Khởi tạo và tối ưu theo Radford 2016; loss BCE-with-logits, G dùng dạng không bão hòa."),
+    "H5": ("H5_do_chat_luong.png", "FID và FD-MNIST khác nhau ở bộ đặc trưng",
+           "Cùng 10 000 ảnh sinh, seed 777 cho mọi mô hình; thống kê ảnh thật lưu cache."),
+    "H4": ("H4_cvae_cgan.png", "Nhãn vào CVAE và CGAN bằng one-hot và 10 kênh ảnh",
+           "Ghép one-hot(y) vào z; ghép 10 kênh hằng vào ảnh ở encoder của CVAE và ở D của CGAN."),
+    "H6": ("H6_uml_lop.png", "Phụ lục: sơ đồ lớp UML của mã mô hình",
+           "AE, VAE chứa Encoder và Decoder; Generator dùng lại Decoder; CVAE kế thừa VAE."),
+    "H7": ("H7_luong_chay.png", "Phụ lục: một lệnh chạy đi tới bảng trong báo cáo thế nào",
+           "Mọi số trong báo cáo, slide đọc lại từ nhật ký; merge_logs từ chối khi hai lần chạy lệch số."),
+}
+
+
+def diagram_slides(d, imgdir, keys, sect, repo):
+    """Mỗi sơ đồ một slide. Ảnh lấy từ docs/so-do/png của kho mã; thiếu ảnh thì bỏ qua."""
+    for k in keys:
+        name, title, note = DIAGRAMS[k]
+        p = os.path.join(repo, "docs", "so-do", "png", name)
+        if not os.path.exists(p):
+            continue
+        # Cắt thanh tiêu đề, phụ đề và chú giải của trang A4 (slide đã có tiêu đề) để hình to hơn trong khung 16:9
+        from PIL import Image
+        im = Image.open(p)
+        h = im.height
+        im.crop((0, round(h * 96 / 827), im.width, round(h * 784 / 827))).save(os.path.join(imgdir, name))
+        d.slide(title, img(name, 880) + src(note + " Nguồn draw.io: docs/so-do/."), sect)
+

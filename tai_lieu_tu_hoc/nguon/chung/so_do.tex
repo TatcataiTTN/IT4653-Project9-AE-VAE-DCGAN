@@ -1,0 +1,32 @@
+% Bảy sơ đồ draw.io dùng chung cho 4 bộ slide tự học. Hình ở docs/so-do/pdf/ (sinh bằng docs/so-do/src/gen_pages.py từ chính các lớp
+% trong src/, nên số tham số và kích thước tensor khớp mã). Mỗi sơ đồ một frame có nhãn sodo-H1 ... sodo-H7; \sodomucluc là trang
+% mục lục của phụ lục (nhãn sodo), bấm từng dòng để tới sơ đồ. Mỗi bộ chèn sơ đồ liên quan vào đúng phần, phần còn lại để ở phụ lục.
+% Cắt thanh tiêu đề (68 pt) và chú giải màu (31 pt) của trang A4 vì frame đã có tiêu đề; chú giải màu giải thích ở \sodomucluc.
+\newcommand{\sodo}[4]{%
+\begin{frame}[label=sodo-#1]{#3}
+\centering
+\includegraphics[width=\textwidth,height=0.79\textheight,keepaspectratio,trim={0 31pt 0 68pt},clip]{#2}
+\nguon{#4 Tệp: \tep{docs/so-do/#2.drawio}.}
+\end{frame}}
+\newcommand{\sodoHI}{\sodo{H1}{H1_ba_ho_mot_decoder}{Sơ đồ 1. Ba họ mô hình dùng chung một decoder}{Cột xám là cùng một lớp Decoder trong \tep{src/ae_vae/models.py}.}}
+\newcommand{\sodoHII}{\sodo{H2}{H2_encoder_decoder}{Sơ đồ 2. Encoder và decoder từng lớp (MNIST, $z = 32$)}{Số trong hình do \tep{docs/so-do/src/model_info.py} chạy thử các lớp.}}
+\newcommand{\sodoHIII}{\sodo{H3}{H3_dcgan}{Sơ đồ 3. DCGAN: $G$ là decoder cộng tanh, $D$ ra một logit}{Mã: \tep{src/gan/models.py}, \tep{src/gan/train.py}.}}
+\newcommand{\sodoHIV}{\sodo{H4}{H4_cvae_cgan}{Sơ đồ 4. Đưa nhãn $y$ vào CVAE và CGAN (E8)}{Mã: \tep{src/ae_vae/models.py}, \tep{src/gan/models.py}.}}
+\newcommand{\sodoHV}{\sodo{H5}{H5_do_chat_luong}{Sơ đồ 5. Bộ phân loại, FID và FD-MNIST}{Mã: \tep{src/eval/fid.py}, \tep{src/eval/metrics.py}.}}
+\newcommand{\sodoHVI}{\sodo{H6}{H6_uml_lop}{Sơ đồ 6. UML lớp của các mô hình}{Hình thoi đặc: chứa; tam giác rỗng: kế thừa.}}
+\newcommand{\sodoHVII}{\sodo{H7}{H7_luong_chay}{Sơ đồ 7. Luồng chạy: từ kế hoạch tới bảng trong báo cáo}{Mã: \tep{src/runner.py}, \tep{tools/merge_logs.py}, \tep{tools/make_tables.py}.}}
+\newcommand{\sodomucluc}{%
+\begin{frame}[label=sodo]{Phụ lục: bảy sơ đồ draw.io về mô hình và mã}
+\begin{enumerate}
+\item \hyperlink{sodo-H1}{Ba họ mô hình dùng chung một decoder}
+\item \hyperlink{sodo-H2}{Encoder và decoder từng lớp, kích thước và số tham số}
+\item \hyperlink{sodo-H3}{DCGAN: Generator, Discriminator, hàm mất mát}
+\item \hyperlink{sodo-H4}{CVAE và CGAN: hai cách đưa nhãn vào}
+\item \hyperlink{sodo-H5}{Bộ phân loại, FID và FD-MNIST}
+\item \hyperlink{sodo-H6}{UML lớp của các mô hình}
+\item \hyperlink{sodo-H7}{Luồng chạy từ kế hoạch tới báo cáo}
+\end{enumerate}
+\begin{block}{Đọc màu}
+Xanh dương: tensor, dữ liệu. Vàng: lớp có tham số. Xanh lá: phép không tham số (ghép, làm phẳng, lấy mẫu). Tím: đầu ra. Xanh ngọc: hàm mất mát, ghi chú. Xám: phần dùng chung. Sửa hình bằng draw.io ở \tep{docs/so-do/}, rồi chạy \texttt{python3 gen\_pages.py} và \texttt{sh export\_all.sh} trong \tep{docs/so-do/src/}.
+\end{block}
+\end{frame}}

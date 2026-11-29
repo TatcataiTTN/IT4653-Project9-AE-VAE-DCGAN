@@ -1,0 +1,330 @@
+{
+ "encoder": {
+  "conv": [
+   {
+    "layer": "Conv2d",
+    "repr": "Conv2d(1, 32, kernel_size=(4, 4), stride=(2, 2), padding=(1, 1))",
+    "shape": [
+     32,
+     14,
+     14
+    ],
+    "params": 544
+   },
+   {
+    "layer": "ReLU",
+    "repr": "ReLU()",
+    "shape": [
+     32,
+     14,
+     14
+    ],
+    "params": 0
+   },
+   {
+    "layer": "Conv2d",
+    "repr": "Conv2d(32, 64, kernel_size=(4, 4), stride=(2, 2), padding=(1, 1))",
+    "shape": [
+     64,
+     7,
+     7
+    ],
+    "params": 32832
+   },
+   {
+    "layer": "ReLU",
+    "repr": "ReLU()",
+    "shape": [
+     64,
+     7,
+     7
+    ],
+    "params": 0
+   },
+   {
+    "layer": "Flatten",
+    "repr": "Flatten(start_dim=1, end_dim=-1)",
+    "shape": [
+     3136
+    ],
+    "params": 0
+   }
+  ],
+  "mu": {
+   "shape": [
+    32
+   ],
+   "params": 100384
+  },
+  "logvar": {
+   "shape": [
+    32
+   ],
+   "params": 100384
+  },
+  "flat": [
+   3136
+  ]
+ },
+ "decoder": {
+  "fc": {
+   "shape": [
+    6272
+   ],
+   "params": 206976
+  },
+  "view": [
+   128,
+   7,
+   7
+  ],
+  "net": [
+   {
+    "layer": "BatchNorm2d",
+    "repr": "BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)",
+    "shape": [
+     128,
+     7,
+     7
+    ],
+    "params": 256
+   },
+   {
+    "layer": "ReLU",
+    "repr": "ReLU()",
+    "shape": [
+     128,
+     7,
+     7
+    ],
+    "params": 0
+   },
+   {
+    "layer": "ConvTranspose2d",
+    "repr": "ConvTranspose2d(128, 64, kernel_size=(4, 4), stride=(2, 2), padding=(1, 1))",
+    "shape": [
+     64,
+     14,
+     14
+    ],
+    "params": 131136
+   },
+   {
+    "layer": "BatchNorm2d",
+    "repr": "BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)",
+    "shape": [
+     64,
+     14,
+     14
+    ],
+    "params": 128
+   },
+   {
+    "layer": "ReLU",
+    "repr": "ReLU()",
+    "shape": [
+     64,
+     14,
+     14
+    ],
+    "params": 0
+   },
+   {
+    "layer": "ConvTranspose2d",
+    "repr": "ConvTranspose2d(64, 1, kernel_size=(4, 4), stride=(2, 2), padding=(1, 1))",
+    "shape": [
+     1,
+     28,
+     28
+    ],
+    "params": 1025
+   }
+  ]
+ },
+ "params": {
+  "AE": 473281,
+  "VAE": 573665,
+  "AE_enc": 133760,
+  "VAE_enc": 234144,
+  "dec": 339521,
+  "CVAE": 641505,
+  "G": 339521,
+  "D": 138817,
+  "G_nobn": 339137,
+  "D_nobn": 138561,
+  "CG": 402241,
+  "CD": 149057,
+  "clf": 421642
+ },
+ "disc": [
+  {
+   "layer": "Conv2d",
+   "repr": "Conv2d(1, 64, kernel_size=(4, 4), stride=(2, 2), padding=(1, 1))",
+   "shape": [
+    64,
+    14,
+    14
+   ],
+   "params": 1088
+  },
+  {
+   "layer": "LeakyReLU",
+   "repr": "LeakyReLU(negative_slope=0.2)",
+   "shape": [
+    64,
+    14,
+    14
+   ],
+   "params": 0
+  },
+  {
+   "layer": "Conv2d",
+   "repr": "Conv2d(64, 128, kernel_size=(4, 4), stride=(2, 2), padding=(1, 1))",
+   "shape": [
+    128,
+    7,
+    7
+   ],
+   "params": 131200
+  },
+  {
+   "layer": "BatchNorm2d",
+   "repr": "BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)",
+   "shape": [
+    128,
+    7,
+    7
+   ],
+   "params": 256
+  },
+  {
+   "layer": "LeakyReLU",
+   "repr": "LeakyReLU(negative_slope=0.2)",
+   "shape": [
+    128,
+    7,
+    7
+   ],
+   "params": 0
+  },
+  {
+   "layer": "Flatten",
+   "repr": "Flatten(start_dim=1, end_dim=-1)",
+   "shape": [
+    6272
+   ],
+   "params": 0
+  },
+  {
+   "layer": "Linear",
+   "repr": "Linear(in_features=6272, out_features=1, bias=True)",
+   "shape": [
+    1
+   ],
+   "params": 6273
+  }
+ ],
+ "clf": [
+  {
+   "layer": "Conv2d",
+   "repr": "Conv2d(1, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))",
+   "shape": [
+    32,
+    28,
+    28
+   ],
+   "params": 320
+  },
+  {
+   "layer": "ReLU",
+   "repr": "ReLU()",
+   "shape": [
+    32,
+    28,
+    28
+   ],
+   "params": 0
+  },
+  {
+   "layer": "MaxPool2d",
+   "repr": "MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)",
+   "shape": [
+    32,
+    14,
+    14
+   ],
+   "params": 0
+  },
+  {
+   "layer": "Conv2d",
+   "repr": "Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))",
+   "shape": [
+    64,
+    14,
+    14
+   ],
+   "params": 18496
+  },
+  {
+   "layer": "ReLU",
+   "repr": "ReLU()",
+   "shape": [
+    64,
+    14,
+    14
+   ],
+   "params": 0
+  },
+  {
+   "layer": "MaxPool2d",
+   "repr": "MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)",
+   "shape": [
+    64,
+    7,
+    7
+   ],
+   "params": 0
+  },
+  {
+   "layer": "Flatten",
+   "repr": "Flatten(start_dim=1, end_dim=-1)",
+   "shape": [
+    3136
+   ],
+   "params": 0
+  },
+  {
+   "layer": "Linear",
+   "repr": "Linear(in_features=3136, out_features=128, bias=True)",
+   "shape": [
+    128
+   ],
+   "params": 401536
+  },
+  {
+   "layer": "ReLU",
+   "repr": "ReLU()",
+   "shape": [
+    128
+   ],
+   "params": 0
+  },
+  {
+   "layer": "Linear",
+   "repr": "Linear(in_features=128, out_features=10, bias=True)",
+   "shape": [
+    10
+   ],
+   "params": 1290
+  }
+ ],
+ "cvae": {
+  "enc_in_ch": 11,
+  "dec_in": 42,
+  "enc_first_params": 5664
+ },
+ "cgan": {
+  "d_in_ch": 11,
+  "g_in": 42
+ }
+}

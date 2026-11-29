@@ -7,7 +7,7 @@
 \newcommand{\titlePageTitleX}{-0.2cm}
 \newcommand{\titlePageTitleY}{0.2cm}
 \usetheme[169,blue]{HUST}
-\graphicspath{{../chung/images/}{hinh/}{../../../results/}}
+\graphicspath{{../chung/images/}{hinh/}{../../../results/}{../../../docs/so-do/pdf/}}
 \usepackage{amsmath,amssymb,mathtools}
 \usepackage{booktabs,array,tabularx}
 \usepackage{tikz}
@@ -34,9 +34,11 @@
 \newcommand{\hl}[1]{\textcolor{hustprimary}{\textbf{#1}}}
 \newcommand{\nguon}[1]{\par\vspace{3pt}{\scriptsize\color{black!65}Nguồn: #1\par}}
 % Nút về mục lục ở góc dưới phải mọi slide (vùng navigation symbols)
-\setbeamertemplate{navigation symbols}{\hyperlink{mucluc}{\beamerbutton{Mục lục}}\hspace{2pt}\hyperlink{tailieu}{\beamerbutton{Tài liệu}}}
+\setbeamertemplate{navigation symbols}{\hyperlink{mucluc}{\beamerbutton{Mục lục}}\hspace{2pt}\hyperlink{tailieu}{\beamerbutton{Tài liệu}}\hspace{2pt}\hyperlink{sodo}{\beamerbutton{Sơ đồ}}}
 % Slide tự kiểm tra: \tukiem{câu hỏi}{đáp án}
 \newcommand{\tukiem}[2]{\begin{block}{Tự kiểm tra}#1\end{block}\pause\begin{exampleblock}{Đáp án}#2\end{exampleblock}}
 
 % Theme HUST tắt navigation symbols ở slide nội dung, nên vẽ hai nút Mục lục, Tài liệu ở footline của mọi slide
 \setbeamertemplate{footline}{\hfill\raisebox{3pt}{\usebeamertemplate***{navigation symbols}}\hspace{4pt}}
+% Bảy sơ đồ draw.io dùng chung (\sodoHI ... \sodoHVII, \sodomucluc)
+\input{../chung/so_do}
