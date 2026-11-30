@@ -44,7 +44,7 @@ IT4653-Project9-AE-VAE-DCGAN/
 ├── docs/                        bien-ban-hop.md (biên bản, mới nhất trên cùng); HUONG_DAN_DOC_MA.md (ai đọc gì, phải giải thích gì)
 └── .github/                     mẫu issue và pull request
 ```
-Bản PDF báo cáo, slide bảo vệ, slide báo cáo tiến độ 26/11 và kịch bản ở `tai_lieu_nop/`; câu hỏi tập bảo vệ ở `docs/cau-hoi-bao-ve.md`; slide tự học của từng người ở [`tai_lieu_tu_hoc/`](tai_lieu_tu_hoc/). Nguồn LaTeX của báo cáo, mã sinh slide bảo vệ và nguồn các bộ tự học nằm trong `nguon/` của hai thư mục đó, ai cũng sửa và dựng lại được (lệnh trong README của từng thư mục). Bảy sơ đồ draw.io về kiến trúc mô hình, UML lớp và luồng chạy ở [`docs/so-do/`](docs/so-do/). Script tái lập kết quả chính là `python -m src.runner` (xem mục Cài đặt và chạy lại).
+Bản PDF báo cáo, slide bảo vệ và kịch bản ở `tai_lieu_nop/`; câu hỏi tập bảo vệ ở `docs/cau-hoi-bao-ve.md`; slide tự học của từng người ở [`tai_lieu_tu_hoc/`](tai_lieu_tu_hoc/). Nguồn LaTeX của báo cáo, mã sinh slide bảo vệ và nguồn các bộ tự học nằm trong `nguon/` của hai thư mục đó, ai cũng sửa và dựng lại được (lệnh trong README của từng thư mục). Bảy sơ đồ draw.io về kiến trúc mô hình, UML lớp và luồng chạy ở [`docs/so-do/`](docs/so-do/). Script tái lập kết quả chính là `python -m src.runner` (xem mục Cài đặt và chạy lại).
 
 ## Cài đặt và chạy lại
 ```bash

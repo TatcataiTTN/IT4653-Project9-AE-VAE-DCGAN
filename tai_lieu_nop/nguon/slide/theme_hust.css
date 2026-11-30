@@ -45,8 +45,8 @@
 .mdeck-slide .agenda>li b{color:var(--hred)}
 .mdeck-slide .agenda .rng{float:right;font-size:22px;font-weight:400;color:var(--muted);margin-top:6px}
 .mdeck-slide .agenda .sub{font-size:23px;font-weight:400;color:var(--text);margin-top:2px}
-.mdeck-slide .agenda.pl>li{font-size:25px;margin-bottom:10px;padding:6px 14px}
-.mdeck-slide .agenda.pl .sub{font-size:21px}
+.mdeck-slide .agenda.pl>li{font-size:29px;margin-bottom:16px;padding:10px 16px}
+.mdeck-slide .agenda.pl .sub{font-size:25px;line-height:1.5}
 .mdeck-slide .agenda.pl .sub a.go{color:var(--hnavy)}
 .mdeck-slide.divider{background-image:url(../assets/section.png);padding:0;align-items:center;justify-content:center}
 .mdeck-slide.divider .dv{background:rgba(0,51,102,.9);border-radius:18px;padding:34px 48px;max-width:860px;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35)}
@@ -57,3 +57,6 @@
 .mdeck-slide.divider li::before{content:"▸ ";color:#ff9aa5}
 .mdeck-slide.divider p.who{font-size:24px;color:#d6e2f3;margin:8px 0 0}
 .mdeck-slide.divider .snum{color:#fff}.mdeck-slide.divider .ssect{color:#d6e2f3}
+.mdeck-slide ul.reflist{list-style:none;padding:0;margin:0}
+.mdeck-slide ul.reflist li{font-size:20px;line-height:1.25;margin:0 0 7px;padding-left:46px;text-indent:-46px}
+.mdeck-slide ul.reflist .rn{display:inline-block;width:46px;text-indent:0;color:var(--hred);font-weight:700}

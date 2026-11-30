@@ -10,6 +10,7 @@ xong = 1, ban_nhap = 0,5, chua = 0, log:E.. = số lượt có kết quả (ok h
 """
 import argparse
 import csv
+import json
 import os
 import re
 import statistics
@@ -482,6 +483,19 @@ def main(argv=None):
         so = {"ae": VN(f"{f_ae:.1f}"), "vae": VN(f"{f_vae:.1f}"), "gan": VN(f"{f_gan:.1f}"), "nobn": VN(f"{f_nobn / f_gan:.1f}"),
               "au": VN(f"{au128:.0f}"), "runs": all_total, "ok": n_ok, "goals": len(g),
               "e5": None not in fe5.values() and fe5["DCGAN"] < min(fe5["AE"], fe5["VAE"])}
+        f1 = lambda x, nd=1: VN(f"{x:.{nd}f}") if x is not None else "chưa có"                       # noqa: E731
+        so["kl"] = f1(mean(pick(recs, experiment="E1", model="VAE", latent_dim=32), "kl"), 0)
+        so["mv"] = f1(statistics.fmean(mv), 3) if mv else "chưa có"
+        so["ma"] = f1(statistics.fmean(ma), 3) if ma else "chưa có"
+        clf = next((json.loads(r["config_json"]).get("classifier_test_acc") for r in rows
+                    if r["dataset"] == "MNIST" and "classifier_test_acc" in (r.get("config_json") or "")), None)
+        so["clf"] = f1(float(clf), 4) if clf else "chưa có"
+        au7 = {int(r["variant"].split("_")[-1]): r["auroc"] for r in pick(recs, experiment="E7") if r["auroc"] is not None}
+        one = lambda e, m, k, nd: f1(mean(pick(recs, experiment=e, model=m), k), nd)                  # noqa: E731
+        so["ext"] = {"f5g": one("E5", "DCGAN", "fid", 1), "f5v": one("E5", "VAE", "fid", 1), "f5a": one("E5", "AE", "fid", 1),
+                     "f6g": one("E6", "DCGAN", "fid", 1), "f6v": one("E6", "VAE", "fid", 1),
+                     "au": f1(statistics.fmean(au7.values()), 3) if au7 else "chưa có", "au1": f1(au7.get(1), 3),
+                     "cg": one("E8", "CGAN", "cond_acc", 4), "cv": one("E8", "CVAE", "cond_acc", 4)}
         BC.sap_xep(d, so, os.path.join(os.path.dirname(a.out), "bo_cuc.json"))
     d.build(a.out)
     print(f"tiến độ: {pct:.1f}% ({', '.join(f'{k}: {g[1]:.1f}/{g[0]:g}' for k, g in prog.items())})")
