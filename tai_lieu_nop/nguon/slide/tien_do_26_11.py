@@ -24,6 +24,7 @@ import chart_style as C                                                    # noq
 from deck_kit import Deck, arrow, box, callout, img, src, svg, tbl, txt     # noqa: E402
 import ket_qua_them as KQ                                                    # noqa: E402
 import bao_ve_them as BV                                                    # noqa: E402
+import bo_cuc_bao_ve as BC                                                  # noqa: E402
 from tools.make_tables import VARIANT_ORDER, build_records, fmt, mean_std   # noqa: E402
 from tools.merge_logs import coverage, read_csv_strict, read_plan          # noqa: E402
 
@@ -474,6 +475,14 @@ def main(argv=None):
 
     # 11. kết
     d.end("Mô hình sinh ảnh: AE, VAE và DCGAN", note="Hỏi đáp.")
+    if a.bao_ve:
+        # sắp lại theo dàn ý báo cáo: mục lục, tổng quan, slide mở chương, phụ lục (xem bo_cuc_bao_ve.py)
+        fe5 = {m: mean(pick(recs, experiment="E5", model=m), "fid") for m in ("AE", "VAE", "DCGAN")}
+        au128 = mean(pick(recs, experiment="E1", model="VAE", latent_dim=max(Z)), "active_units")
+        so = {"ae": VN(f"{f_ae:.1f}"), "vae": VN(f"{f_vae:.1f}"), "gan": VN(f"{f_gan:.1f}"), "nobn": VN(f"{f_nobn / f_gan:.1f}"),
+              "au": VN(f"{au128:.0f}"), "runs": all_total, "ok": n_ok, "goals": len(g),
+              "e5": None not in fe5.values() and fe5["DCGAN"] < min(fe5["AE"], fe5["VAE"])}
+        BC.sap_xep(d, so, os.path.join(os.path.dirname(a.out), "bo_cuc.json"))
     d.build(a.out)
     print(f"tiến độ: {pct:.1f}% ({', '.join(f'{k}: {g[1]:.1f}/{g[0]:g}' for k, g in prog.items())})")
     print(f"lượt bắt buộc: {required_done}/{required_total}, hỏng: {len(bad_required)}")

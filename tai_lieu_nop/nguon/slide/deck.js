@@ -44,6 +44,11 @@ document.addEventListener('DOMContentLoaded', function(){
     document.addEventListener('fullscreenchange', () => setTimeout(fit, 60));
     prevBtn.addEventListener('click', () => go(i - 1));
     nextBtn.addEventListener('click', () => go(i + 1));
+    // liên kết trong slide: data-go="12" (số slide) hoặc data-go="muc-luc" (id của slide)
+    deck.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', (e) => {
+      e.preventDefault(); const g = a.dataset.go;
+      if (/^\d+$/.test(g)) go(+g - 1); else { const k = slides.findIndex(s => s.id === g); if (k >= 0) go(k); }
+    }));
     deck.tabIndex = 0;
     deck.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') go(i + 1);

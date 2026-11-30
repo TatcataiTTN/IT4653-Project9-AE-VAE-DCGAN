@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 HTML = pathlib.Path(sys.argv[1]).resolve()
 MAXS, TARGET = 1.4, 630
-JS = """([i, v]) => {const s=document.querySelectorAll('.mdeck-slide')[i];s.classList.add('active');s.style.setProperty('--s',v);
+JS = """([i, v, k]) => {const s=document.querySelectorAll('.mdeck-slide')[i];s.classList.add('active');s.style.setProperty('--s',v);s.style.setProperty('--ik',k);
  const st=s.getBoundingClientRect();let low=0;
  s.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||!r.height)return;
   if(e.closest('h2')||e.classList.contains('snum')||e.classList.contains('ssect'))return;const b=r.bottom-st.top;if(b>low)low=b;});
@@ -25,23 +25,31 @@ with sync_playwright() as p:
             continue
         sm = pg.evaluate("i=>parseFloat(document.querySelectorAll('.mdeck-slide')[i].dataset.smax||0)", i)
         lo, hi = 1.0, (sm if sm else MAXS)
-        low, ov = pg.evaluate(JS, [i, 1.0])
+        low, ov = pg.evaluate(JS, [i, 1.0, 1.0])
         if low > TARGET or ov > 2:
-            res[i] = 1.0; print(i + 1, "đã đầy ở s=1:", round(low), ov); continue
+            # tràn ở cỡ gốc: thu ảnh (--ik, ảnh chèn bằng img() của deck_kit) tới khi vừa, chữ giữ nguyên cỡ
+            klo, khi = 0.55, 1.0
+            for _ in range(9):
+                mid = (klo + khi) / 2
+                low, ov = pg.evaluate(JS, [i, 1.0, mid])
+                if low <= TARGET and ov <= 2: klo = mid
+                else: khi = mid
+            res[i] = (1.0, round(int(klo * 100) / 100, 2)); print(i + 1, "thu ảnh ik =", res[i][1]); continue
         for _ in range(9):                       # tìm nhị phân hệ số lớn nhất còn vừa khung
             mid = (lo + hi) / 2
-            low, ov = pg.evaluate(JS, [i, mid])
+            low, ov = pg.evaluate(JS, [i, mid, 1.0])
             if low <= TARGET and ov <= 2: lo = mid
             else: hi = mid
-        res[i] = round(max(1.0, int(lo * 100) / 100 - 0.02), 2); print(i + 1, "s =", res[i])
+        res[i] = (round(max(1.0, int(lo * 100) / 100 - 0.02), 2), 1.0); print(i + 1, "s =", res[i][0])
     b.close()
 parts = re.split(r'(<div class="mdeck-slide[^"]*"[^>]*>)', HTML.read_text(encoding="utf-8"))
 out, k = [], -1
 for part in parts:
     if part.startswith('<div class="mdeck-slide'):
         k += 1
-        if "th0" in part and res.get(k, 1.0) != 1.0:
-            part = re.sub(r' style="--s:[\d.]+"', "", part)[:-1] + f' style="--s:{res[k]}">'
+        if "th0" in part and res.get(k, (1.0, 1.0)) != (1.0, 1.0):
+            sv, kv = res[k]
+            part = re.sub(r' style="[^"]*"', "", part)[:-1] + f' style="--s:{sv};--ik:{kv}">'
     out.append(part)
 HTML.write_text("".join(out), encoding="utf-8")
 print("đã ghi hệ số phóng vào", HTML)

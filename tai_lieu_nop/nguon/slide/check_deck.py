@@ -4,7 +4,7 @@ import sys, pathlib
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"   # sửa nếu không phải macOS
 from playwright.sync_api import sync_playwright
 JS="""()=>{const out=[];document.querySelectorAll('.mdeck-slide').forEach((s,i)=>{s.classList.add('active');s.style.visibility='hidden';
- const cs=s.classList.contains('cover')||s.classList.contains('endcard');
+ const cs=s.classList.contains('cover')||s.classList.contains('endcard')||s.classList.contains('divider');
  const st=s.getBoundingClientRect(),sc=st.height/720;let minF=99,minEl='',low=0,bad=0,svgMin=99;
  s.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width||!r.height)return;
   const own=[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim());

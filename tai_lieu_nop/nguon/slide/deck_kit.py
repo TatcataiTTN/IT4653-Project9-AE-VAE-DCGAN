@@ -40,7 +40,7 @@ def code(text):
 
 def img(name, w=1000, folder="img"):
     """Ảnh biểu đồ đặt trong out/img/. w = chiều rộng hiển thị (px) = chiều rộng đã vẽ, để chữ trong hình giữ cỡ gốc."""
-    return f'<img class="chart" src="{folder}/{name}" style="width:{w}px" alt="">'
+    return f'<img class="chart" src="{folder}/{name}" style="width:calc({w}px*var(--ik,1))" alt="">'
 
 def cols(a, b, ratio="1fr 1fr"):
     return f'<div style="display:grid;grid-template-columns:{ratio};gap:30px;align-items:start">{a}<div>{b}</div></div>'
@@ -104,8 +104,8 @@ class Deck:
         for i, (kind, sect, h) in enumerate(self.items):
             if kind == "cover":
                 parts.append(h.replace("__N__", str(n)))
-            elif kind == "slide":
-                tag = f'<div class="ssect">{sect}</div><div class="snum">{i + 1}/{n}</div>'
+            elif kind in ("slide", "divider"):
+                tag = f'<a class="ssect" data-go="muc-luc">{sect}</a><div class="snum">{i + 1}/{n}</div>'
                 parts.append(h[: h.rindex("</div>")] + tag + "</div>")
             else:
                 parts.append(h)
