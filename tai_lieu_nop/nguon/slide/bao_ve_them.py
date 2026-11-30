@@ -206,10 +206,10 @@ def hyperparam_slides(d, plan):
         if r["experiment"] == "E9":
             who = r["ghi_chu"].split(";")[0].strip()
             cnt[who] = cnt.get(who, 0) + 1
-    rows = [["Anh Long", "VAE, AE: lr, batch, β, AdamW, SGD, RMSprop", cnt.get("Long", 0)],
-            ["Anh Tân", "GAN: lr, β₁, TTUR, batch, RMSprop, z = 100", cnt.get("Tân", 0)],
-            ["Em Nghĩa", "60 epoch và lịch cosine cho AE, VAE, GAN", cnt.get("Nghĩa", 0)],
-            ["Chị Tươi", "Bất thường với z = 8, 128; FID theo số ảnh", cnt.get("Tươi", 0)]]
+    rows = [["Trần Hoàng Long", "VAE, AE: lr, batch, β, AdamW, SGD, RMSprop", cnt.get("Long", 0)],
+            ["Đào Duy Tân", "GAN: lr, β₁, TTUR, batch, RMSprop, z = 100", cnt.get("Tân", 0)],
+            ["Trương Tuấn Nghĩa", "60 epoch và lịch cosine cho AE, VAE, GAN", cnt.get("Nghĩa", 0)],
+            ["Nguyễn Thu Tươi", "Bất thường với z = 8, 128; FID theo số ảnh", cnt.get("Tươi", 0)]]
     d.slide(f"Khảo sát {sum(cnt.values())} lượt, chọn theo tập kiểm định",
             tbl(["Người", "Đổi một tham số mỗi lượt", "Số lượt"], [[a, b, str(c)] for a, b, c in rows], "dense")
             + callout("warn", "Giới hạn", "Đổi từng tham số quanh cấu hình gốc, ba seed; không thấy tương tác giữa các tham số.")

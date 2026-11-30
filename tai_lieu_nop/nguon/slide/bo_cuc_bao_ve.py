@@ -21,6 +21,8 @@ from deck_kit import callout, cols, src, tbl
 
 # Người trình bày (khớp Kich_ban_bao_ve.md)
 NG, LO, TA, TU = "em Nghĩa", "anh Long", "anh Tân", "chị Tươi"
+# Trên slide ghi họ tên đầy đủ; cách xưng hô (anh, chị, em) chỉ dùng trong kịch bản nói
+HO_TEN = {NG: "Trương Tuấn Nghĩa", LO: "Trần Hoàng Long", TA: "Đào Duy Tân", TU: "Nguyễn Thu Tươi"}
 
 CHUONG = {
     1: ("Giới thiệu và mục tiêu đo được", "Chương 1 · Giới thiệu"),
@@ -243,7 +245,7 @@ def _muc_luc(chap_ranges, pl_start, ref_start):
 def _divider(k, items, speakers):
     sub = "".join(f'<li>{_go(n, f"{m} {name}")}</li>' for m, name, n in items)
     return (f'<div class="mdeck-slide divider"><div class="dv"><div class="kicker">Chương {k}</div><h2>{CHUONG[k][0]}</h2>'
-            f'<ul>{sub}</ul><p class="who">Trình bày: {", ".join(speakers)}</p></div></div>')
+            f'<ul>{sub}</ul><p class="who">Trình bày: {", ".join(HO_TEN[x] for x in speakers)}</p></div></div>')
 
 
 def _pl_index(groups):
