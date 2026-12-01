@@ -1,15 +1,15 @@
 # Kịch bản bảo vệ bài tập lớn, Đề tài 9 (nhóm 4 người)
 
-*Phần chính khoảng 16 phút nếu nói khoảng 140 từ mỗi phút, còn lại để hỏi đáp. Số trong ngoặc vuông là số slide trong `Slide_bao_ve.pdf` (41 slide: 35 slide chính, 6 slide phụ lục). Bộ slide đi đúng bốn chương của báo cáo: chương 1 slide 4 đến 8, chương 2 slide 9 đến 18, chương 3 slide 19 đến 29, chương 4 slide 30 đến 32. Tiêu đề slide ghi số mục của báo cáo và chủ đề; câu kết luận nằm ngay dưới. Slide 2 (mục lục) và chữ ở chân mỗi slide bấm được. Từ slide 36 là phụ lục, chỉ mở khi thầy hỏi. Mọi con số đọc từ `nhat_ky_thi_nghiem.csv`. Hướng phát triển là đề xuất, chưa làm.*
+*Phần chính khoảng 19 phút nếu nói khoảng 140 từ mỗi phút, còn lại để hỏi đáp. Số trong ngoặc vuông là số slide trong `Slide_bao_ve.pdf` (44 slide: 39 slide chính, 5 slide phụ lục). Bộ slide đi đúng bốn chương của báo cáo: chương 1 slide 4 đến 8, chương 2 slide 9 đến 22, chương 3 slide 23 đến 33, chương 4 slide 34 đến 36. Tiêu đề slide ghi số mục của báo cáo và chủ đề; câu kết luận nằm ngay dưới. Slide 2 (mục lục) và chữ ở chân mỗi slide bấm được. Từ slide 40 là phụ lục, chỉ mở khi thầy hỏi. Mọi con số đọc từ `nhat_ky_thi_nghiem.csv`. Hướng phát triển là đề xuất, chưa làm.*
 
 | Người nói | Phần phụ trách | Slide | Thời lượng |
 |---|---|---|---|
-| **Trương Tuấn Nghĩa** | Mở đầu, tổng quan, chương 1 và lộ trình phát triển, mã nguồn, luồng chạy và tái lập, hạn chế, chương 4 | 1 đến 8, 17 đến 18, 29 đến 33, 35 | khoảng 6 phút |
-| **Trần Hoàng Long** | Lý thuyết AE, VAE; dữ liệu; kiến trúc AE, VAE; kết quả E1, E2 | 9 đến 10, 13 đến 14, 19 đến 22 | khoảng 4 phút |
-| **Đào Duy Tân** | Lý thuyết GAN, DCGAN; kiến trúc DCGAN; kết quả E4; phân tích vì sao | 11, 15, 25, 28 | khoảng 3 phút |
-| **Nguyễn Thu Tươi** | Thước đo FID; kiến trúc CVAE, CGAN; kết quả E3; mở rộng E5, E7, E8 | 12, 16, 23 đến 24, 26 đến 27 | khoảng 3 phút |
+| **Trương Tuấn Nghĩa** | Mở đầu, tổng quan, chương 1 và lộ trình phát triển, mã nguồn, luồng chạy, nhật ký và tái lập, hạn chế, chương 4 | 1 đến 8, 20 đến 22, 33 đến 37, 39 | khoảng 7 phút |
+| **Trần Hoàng Long** | Lý thuyết AE, VAE; dữ liệu; đầu vào, đầu ra; kiến trúc AE, VAE; kết quả E1, E2 | 9 đến 10, 14 đến 16, 23 đến 26 | khoảng 5 phút |
+| **Đào Duy Tân** | Lý thuyết GAN, DCGAN; hàm mất mát; kiến trúc DCGAN; tối ưu; kết quả E4; phân tích vì sao | 11 đến 12, 17, 19, 29, 32 | khoảng 4 phút |
+| **Nguyễn Thu Tươi** | Thước đo FID; kiến trúc CVAE, CGAN; kết quả E3; mở rộng E5, E7, E8 | 13, 18, 27 đến 28, 30 đến 31 | khoảng 3 phút |
 
-Thứ tự nói: em Nghĩa [1 đến 8], anh Long [9 đến 10], anh Tân [11], chị Tươi [12], anh Long [13 đến 14], anh Tân [15], chị Tươi [16], em Nghĩa [17 đến 18], anh Long [19 đến 22], chị Tươi [23 đến 24], anh Tân [25], chị Tươi [26 đến 27], anh Tân [28], em Nghĩa [29 đến 35].
+Thứ tự nói: em Nghĩa [1 đến 8], anh Long [9 đến 10], anh Tân [11 đến 12], chị Tươi [13], anh Long [14 đến 16], anh Tân [17], chị Tươi [18], anh Tân [19], em Nghĩa [20 đến 22], anh Long [23 đến 26], chị Tươi [27 đến 28], anh Tân [29], chị Tươi [30 đến 31], anh Tân [32], em Nghĩa [33 đến 39].
 
 **[1]** *(em Nghĩa)* Em chào thầy và các bạn. Nhóm em gồm bốn thành viên, trình bày Đề tài 9: so sánh ba họ mô hình sinh ảnh là autoencoder, VAE và DCGAN.
 
@@ -35,85 +35,91 @@ Thứ tự nói: em Nghĩa [1 đến 8], anh Long [9 đến 10], anh Tân [11], 
 
 ## Chương 2. Cơ sở lý thuyết, dữ liệu và phương pháp
 
-**[9]** *(anh Long)* Chương 2: cơ sở lý thuyết, dữ liệu và phương pháp. Phần này gồm lý thuyết của ba họ mô hình, cách đo, dữ liệu, sơ đồ kiến trúc, sơ đồ mã nguồn và luồng chạy.
+**[9]** *(anh Long)* Chương 2: cơ sở lý thuyết, dữ liệu và phương pháp. Phần này gồm lý thuyết và hàm mất mát của ba họ, cách đo, dữ liệu, đầu vào và đầu ra, kiến trúc, cách tối ưu, mã nguồn, luồng chạy và nhật ký.
 
 **[10]** Autoencoder nén ảnh thành mã z rồi dựng lại, hàm mất mát là BCE. AE không có phân phối trên z, nên muốn sinh ảnh phải khớp một Gaussian lên mã huấn luyện. VAE cộng thêm KL giữa posterior xấp xỉ và phân phối chuẩn: tổng này bằng âm ELBO, một cận dưới của log-likelihood. Phép đổi biến z bằng μ cộng σ nhân ε cho gradient đi qua phép lấy mẫu. Cái giá là KL giới hạn lượng thông tin mã giữ về ảnh, điều kết quả E1 sẽ cho thấy. Em xin mời anh Tân.
 
-**[11]** *(anh Tân)* GAN là trò chơi giữa bộ sinh G và bộ phân biệt D. Với G cố định, D tối ưu có dạng như dòng hai, và G tối ưu khi phân phối sinh trùng dữ liệu. Khi D thắng thế, gradient của hàm gốc tắt dần, nên G dùng loss không bão hòa. DCGAN thêm BatchNorm, LeakyReLU 0,2 ở D và Adam 2 nhân 10 mũ trừ 4, β1 bằng 0,5; biến thể bỏ BatchNorm trong E4 kiểm trực tiếp vai trò này. Em xin mời chị Tươi.
+**[11]** *(anh Tân)* GAN là trò chơi giữa bộ sinh G và bộ phân biệt D. Với G cố định, D tối ưu có dạng như dòng hai, và G tối ưu khi phân phối sinh trùng dữ liệu. Khi D thắng thế, gradient của hàm gốc tắt dần, nên G dùng loss không bão hòa. DCGAN thêm BatchNorm, LeakyReLU 0,2 ở D và Adam 2 nhân 10 mũ trừ 4, β1 bằng 0,5; biến thể bỏ BatchNorm trong E4 kiểm trực tiếp vai trò này.
 
-**[12]** *(chị Tươi)* Sơ đồ này cho thấy FID và FD-MNIST dùng chung công thức Fréchet, chỉ khác bộ trích đặc trưng: Inception-v3 cho 2 048 chiều, bộ phân loại của nhóm cho 128 chiều. Mọi mô hình dùng cùng 10 000 ảnh sinh với cùng seed nhiễu 777, còn thống kê ảnh thật tính một lần trên 10 000 ảnh test rồi lưu lại. Bộ phân loại bên trái còn dùng để đếm nhãn ảnh sinh, tức phát hiện mode collapse, để đo cond_acc của mô hình có nhãn và độ tin cậy dọc đường nội suy. Em xin mời anh Long.
+**[12]** Bảng gom hàm mất mát của cả ba họ. AE chỉ có BCE giữa ảnh dựng lại và ảnh gốc, cộng trên 784 pixel. VAE cộng thêm KL với phân phối chuẩn, tổng là âm ELBO, trọng số KL bằng 1. Với GAN, D học phân biệt ảnh thật với ảnh giả bằng BCE; G học để D gán nhãn thật cho ảnh giả. Hình dưới giải thích vì sao G dùng dạng âm log D: khi D thắng, D(G(z)) gần 0 thì log(1 − D) gần như phẳng, gradient tắt, còn âm log D vẫn dốc. CVAE và CGAN giữ nguyên các hàm này, chỉ ghép thêm nhãn. Em xin mời chị Tươi.
 
-**[13]** *(anh Long)* Trước khi vào kiến trúc, đây là dữ liệu. MNIST và Fashion-MNIST cùng khổ 28 nhân 28, mười lớp. Tập huấn luyện 60 000 ảnh được tách thành 55 000 để học và 5 000 để kiểm định; 10 000 ảnh test chỉ dùng để đo. Fashion-MNIST có vân vải, dây giày, nên khó sinh hơn nét chữ số.
+**[13]** *(chị Tươi)* Sơ đồ này cho thấy FID và FD-MNIST dùng chung công thức Fréchet, chỉ khác bộ trích đặc trưng: Inception-v3 cho 2 048 chiều, bộ phân loại của nhóm cho 128 chiều. Mọi mô hình dùng cùng 10 000 ảnh sinh với cùng seed nhiễu 777, còn thống kê ảnh thật tính một lần trên 10 000 ảnh test rồi lưu lại. Bộ phân loại bên trái còn dùng để đếm nhãn ảnh sinh, tức phát hiện mode collapse, để đo cond_acc của mô hình có nhãn và độ tin cậy dọc đường nội suy. Em xin mời anh Long.
 
-**[14]** Cả ba họ dùng chung một decoder, nên khác biệt giữa chúng chỉ đến từ hàm mục tiêu. Đây là sơ đồ từng lớp vẽ bằng draw.io; kích thước và số tham số trong hình do mã chạy thử chính các lớp, không gõ tay. Encoder có hai lớp tích chập 4 nhân 4 bước 2 đưa ảnh 28 về 14 rồi 7, làm phẳng thành 3 136 chiều, rồi một lớp tuyến tính ra μ. VAE thêm một đầu cho log σ bình phương, nên encoder của VAE có khoảng 234 nghìn tham số so với 134 nghìn của AE. Decoder đi ngược lại, có 339 521 tham số, phần lớn nằm ở lớp tuyến tính đầu tiên và lớp tích chập chuyển vị thứ nhất. Decoder này được dùng lại nguyên vẹn làm bộ sinh G của DCGAN. Em xin mời anh Tân.
+**[14]** *(anh Long)* Dữ liệu chính là MNIST: 60 000 ảnh huấn luyện, nhóm tách cố định 55 000 để học và 5 000 để kiểm định; 10 000 ảnh test chỉ mở để báo cáo. Ảnh xám 28 nhân 28, giá trị từ 0 đến 1, mười lớp. Fashion-MNIST cùng khổ nhưng có vân vải và chi tiết nhỏ, dùng ở E5 để kiểm kết luận khi dữ liệu khó hơn. CelebA 64 nhân 64 là ảnh mặt người màu, chạy một seed ở E6. Mọi cấu hình trên MNIST chạy ba seed 0, 1 và 2.
 
-**[15]** *(anh Tân)* Bộ sinh G chính là decoder vừa rồi cộng tanh, để ảnh sinh nằm trong khoảng âm 1 đến 1; ảnh thật cũng được đưa về khoảng này. D có hai lớp tích chập với LeakyReLU 0,2, BatchNorm ở lớp thứ hai, rồi một lớp tuyến tính ra một logit, tổng 138 817 tham số, chưa bằng một nửa G. D không có sigmoid ở cuối vì nhóm dùng BCE-with-logits cho ổn định số học. Em xin mời chị Tươi.
+**[15]** Slide này mô tả rõ đầu vào và đầu ra của nhóm. Đầu vào là ảnh 28 nhân 28 giá trị từ 0 đến 1; với GAN nhóm đổi sang khoảng âm 1 đến 1 cho khớp tanh. Bộ sinh nhận nhiễu z 32 chiều; mô hình có nhãn nhận thêm one-hot của chữ số. Sau 30 epoch, mỗi mô hình sinh 10 000 ảnh; bên phải là hàng ảnh đầu tiên của AE, VAE và GAN. Bảng dưới ghi đầu vào, đầu ra và số tham số từng mô hình. Mỗi lượt chạy ghi ra checkpoint, lịch sử loss, ảnh mẫu theo epoch và một dòng nhật ký.
 
-**[16]** *(chị Tươi)* Sơ đồ này cho thấy cách đưa nhãn vào mô hình có điều kiện. CVAE ghép 10 kênh nhãn vào ảnh ở encoder và ghép one-hot vào z ở decoder. CGAN ghép one-hot vào z ở G, và ghép 10 kênh nhãn vào ảnh ở D. Hàm mất mát giữ nguyên như bản không điều kiện. Xin mời em Nghĩa.
+**[16]** Cả ba họ dùng chung một decoder, nên khác biệt giữa chúng chỉ đến từ hàm mục tiêu. Đây là sơ đồ từng lớp vẽ bằng draw.io; kích thước và số tham số trong hình do mã chạy thử chính các lớp, không gõ tay. Encoder có hai lớp tích chập 4 nhân 4 bước 2 đưa ảnh 28 về 14 rồi 7, làm phẳng thành 3 136 chiều, rồi một lớp tuyến tính ra μ. VAE thêm một đầu cho log σ bình phương, nên encoder của VAE có khoảng 234 nghìn tham số so với 134 nghìn của AE. Decoder đi ngược lại, có 339 521 tham số, phần lớn nằm ở lớp tuyến tính đầu tiên và lớp tích chập chuyển vị thứ nhất. Decoder này được dùng lại nguyên vẹn làm bộ sinh G của DCGAN. Em xin mời anh Tân.
 
-**[17]** *(em Nghĩa)* Đây là sơ đồ lớp của mã nguồn. Hai khối dùng chung là Encoder và Decoder. AE và VAE đều ghép một Encoder với một Decoder; VAE có thêm hàm reparameterize. Generator của DCGAN dùng lại đúng lớp Decoder rồi cộng tanh, Discriminator là một lớp riêng. CVAE kế thừa VAE, chỉ đổi số kênh vào của encoder và số chiều vào của decoder. Bộ phân loại và lớp trích đặc trưng Inception phục vụ phần đo. Hàm build_model tạo AE, VAE hoặc CVAE theo tên, còn init_weights khởi tạo G và D theo DCGAN.
+**[17]** *(anh Tân)* Bộ sinh G chính là decoder vừa rồi cộng tanh, để ảnh sinh nằm trong khoảng âm 1 đến 1; ảnh thật cũng được đưa về khoảng này. D có hai lớp tích chập với LeakyReLU 0,2, BatchNorm ở lớp thứ hai, rồi một lớp tuyến tính ra một logit, tổng 138 817 tham số, chưa bằng một nửa G. D không có sigmoid ở cuối vì nhóm dùng BCE-with-logits cho ổn định số học. Em xin mời chị Tươi.
 
-**[18]** Sơ đồ này đi từ một lệnh chạy tới bảng trong báo cáo, qua ba bước. Một, huấn luyện trên GPU Kaggle: file kế hoạch có 163 dòng, gồm 59 lượt chính và 104 lượt khảo sát; mỗi lượt đặt seed, bật chế độ tất định và ghi một dòng nhật ký. Hai, đo: mỗi mô hình sinh 10 000 ảnh với seed 777 rồi tính FID, FD-MNIST, histogram nhãn và cond_acc. Ba, tổng hợp: gộp nhật ký của bốn người, tính trung bình và độ lệch chuẩn ba seed, sinh bảng cho báo cáo và slide. Cả 59 lượt chính đã xong, không lượt nào hỏng; bảy lượt chạy lại ở tài khoản khác cho đúng cùng số. Em xin mời anh Long.
+**[18]** *(chị Tươi)* Sơ đồ này cho thấy cách đưa nhãn vào mô hình có điều kiện. CVAE ghép 10 kênh nhãn vào ảnh ở encoder và ghép one-hot vào z ở decoder. CGAN ghép one-hot vào z ở G, và ghép 10 kênh nhãn vào ảnh ở D. Hàm mất mát giữ nguyên như bản không điều kiện. Em xin mời anh Tân.
+
+**[19]** *(anh Tân)* Cả ba họ dùng Adam, batch 128, 30 epoch. AE và VAE dùng tốc độ học mặc định 10 mũ trừ 3. GAN dùng 2 nhân 10 mũ trừ 4 và β1 bằng 0,5 theo bài DCGAN. Hình trái lấy từ bộ tự học của em Nghĩa: trên hàm x bình cộng 10 y bình, GD bò chậm, momentum vượt đích rồi vòng lại, Adam đi thẳng hơn. Hình phải giải thích β1: β1 bằng 0,5 chỉ nhớ khoảng 2 bước gradient gần nhất, phù hợp khi mục tiêu của G đổi liên tục vì D cũng đang học; β1 bằng 0,9 nhớ khoảng 10 bước, dễ dao động. Biến thể E4 tăng tốc độ học của D lên 10 mũ trừ 3 để kiểm trường hợp D học nhanh hơn G. Xin mời em Nghĩa.
+
+**[20]** *(em Nghĩa)* Đây là sơ đồ lớp của mã nguồn. Hai khối dùng chung là Encoder và Decoder. AE và VAE đều ghép một Encoder với một Decoder; VAE có thêm hàm reparameterize. Generator của DCGAN dùng lại đúng lớp Decoder rồi cộng tanh, Discriminator là một lớp riêng. CVAE kế thừa VAE, chỉ đổi số kênh vào của encoder và số chiều vào của decoder. Bộ phân loại và lớp trích đặc trưng Inception phục vụ phần đo. Hàm build_model tạo AE, VAE hoặc CVAE theo tên, còn init_weights khởi tạo G và D theo DCGAN.
+
+**[21]** Sơ đồ này đi từ một lệnh chạy tới bảng trong báo cáo, qua ba bước. Một, huấn luyện trên GPU Kaggle: file kế hoạch có 163 dòng, gồm 59 lượt chính và 104 lượt khảo sát; mỗi lượt đặt seed, bật chế độ tất định và ghi một dòng nhật ký. Hai, đo: mỗi mô hình sinh 10 000 ảnh với seed 777 rồi tính FID, FD-MNIST, histogram nhãn và cond_acc. Ba, tổng hợp: gộp nhật ký của bốn người, tính trung bình và độ lệch chuẩn ba seed, sinh bảng cho báo cáo và slide. Cả 59 lượt chính đã xong, không lượt nào hỏng; bảy lượt chạy lại ở tài khoản khác cho đúng cùng số.
+
+**[22]** Mỗi lượt huấn luyện hoặc đo ghi một dòng vào nhật ký, tổng cộng 132 dòng, 26 cột, không lượt nào hỏng, khoảng 3,9 giờ GPU Tesla T4. Biểu đồ trái là thời gian mỗi lượt huấn luyện: AE và VAE khoảng 100 giây, DCGAN khoảng 220 giây vì mỗi batch có hai cập nhật, DCGAN trên CelebA 64 nhân 64 lâu nhất, khoảng 520 đến 580 giây. Bên phải là vài dòng trích từ nhật ký: dòng huấn luyện ghi thời gian, dòng đo ghi FID; ví dụ bỏ BatchNorm cho FID 26, gấp đôi baseline 13. Em xin mời anh Long.
 
 ---
 
 ## Chương 3. Thí nghiệm, phân tích và thảo luận
 
-**[19]** *(anh Long)* Chương 3: thí nghiệm, phân tích và thảo luận. Mục 3.1 trình bày kết quả từng thí nghiệm, mục 3.2 giải thích vì sao và nêu hạn chế.
+**[23]** *(anh Long)* Chương 3: thí nghiệm, phân tích và thảo luận. Mục 3.1 trình bày kết quả từng thí nghiệm, mục 3.2 giải thích vì sao và nêu hạn chế.
 
-**[20]** Sai số tái tạo của AE giảm đều khi tăng chiều ẩn, từ 0,0405 ở z bằng 2 xuống 0,000928 ở z bằng 128. VAE giảm tới z bằng 32 rồi dừng ở khoảng 0,006. Ở z bằng 128, VAE chỉ dùng khoảng 31 chiều. Ở z bằng 2, hai mô hình bằng nhau trong nhiễu.
+**[24]** Sai số tái tạo của AE giảm đều khi tăng chiều ẩn, từ 0,0405 ở z bằng 2 xuống 0,000928 ở z bằng 128. VAE giảm tới z bằng 32 rồi dừng ở khoảng 0,006. Ở z bằng 128, VAE chỉ dùng khoảng 31 chiều. Ở z bằng 2, hai mô hình bằng nhau trong nhiễu.
 
-**[21]** Vì sao VAE dừng giảm sai số? Cột trái: KL tăng theo z rồi dừng quanh 26 nat ở z bằng 32 và 128. Cột giữa: ở z bằng 128, VAE chỉ dùng khoảng 31 chiều, các chiều còn lại sập về prior. Nhóm suy luận KL đặt một ngân sách thông tin cho mã. Cột phải là chi phí: một lượt GAN mất khoảng 225 giây, gấp hơn hai lần AE và VAE, vì mỗi batch có hai lần cập nhật.
+**[25]** Vì sao VAE dừng giảm sai số? Cột trái: KL tăng theo z rồi dừng quanh 26 nat ở z bằng 32 và 128. Cột giữa: ở z bằng 128, VAE chỉ dùng khoảng 31 chiều, các chiều còn lại sập về prior. Nhóm suy luận KL đặt một ngân sách thông tin cho mã. Cột phải là chi phí: một lượt GAN mất khoảng 225 giây, gấp hơn hai lần AE và VAE, vì mỗi batch có hai lần cập nhật.
 
-**[22]** Nội suy giữa hai chữ số: độ tin cậy trung bình của VAE là 0,953, của AE là 0,948, chênh lệch nằm trong độ lệch giữa các seed. Điểm thấp nhất giữa đường của VAE còn thấp hơn, 0,631 so với 0,724. Vì vậy nhóm không kết luận VAE nội suy mượt hơn AE. Em xin mời chị Tươi.
+**[26]** Nội suy giữa hai chữ số: độ tin cậy trung bình của VAE là 0,953, của AE là 0,948, chênh lệch nằm trong độ lệch giữa các seed. Điểm thấp nhất giữa đường của VAE còn thấp hơn, 0,631 so với 0,724. Vì vậy nhóm không kết luận VAE nội suy mượt hơn AE. Em xin mời chị Tươi.
 
-**[23]** *(chị Tươi)* Ở z bằng 32, GAN có FID 12,2, VAE 38,2, AE 69,6, trung bình ba seed; FD-MNIST xếp cùng thứ tự. Hình bên phải là bốn biến thể GAN: bỏ BatchNorm làm FID tăng lên 25,7, khoảng 2,1 lần baseline; hai biến thể còn lại nằm trong nhiễu.
+**[27]** *(chị Tươi)* Ở z bằng 32, GAN có FID 12,2, VAE 38,2, AE 69,6, trung bình ba seed; FD-MNIST xếp cùng thứ tự. Hình bên phải là bốn biến thể GAN: bỏ BatchNorm làm FID tăng lên 25,7, khoảng 2,1 lần baseline; hai biến thể còn lại nằm trong nhiễu.
 
-**[24]** Lưới ảnh ở cùng epoch 30 và cùng nhiễu: GAN nét nhất, VAE ra chữ số nhưng mờ, nhiều ảnh của AE không ra chữ số rõ. Hình khớp với thứ tự FID. Em xin mời anh Tân.
+**[28]** Lưới ảnh ở cùng epoch 30 và cùng nhiễu: GAN nét nhất, VAE ra chữ số nhưng mờ, nhiều ảnh của AE không ra chữ số rõ. Hình khớp với thứ tự FID. Em xin mời anh Tân.
 
-**[25]** *(anh Tân)* Bốn biến thể GAN, mỗi biến thể ba seed: không lượt nào trong 12 lượt bị hỏng, và cả 12 lượt đều sinh đủ 10 chữ số, nên không thấy mode collapse. Hình cho thấy cái giá của bỏ BatchNorm theo thời gian, với cùng một nhiễu: hàng trên là baseline, đã ra chữ số ở epoch 5; hàng dưới bỏ BatchNorm, epoch 1 có sọc ngang, epoch 5 còn méo, đến epoch 10 mới thành chữ số rõ. FID cuối của biến thể này gấp 2,1 lần baseline. Em xin mời chị Tươi.
+**[29]** *(anh Tân)* Bốn biến thể GAN, mỗi biến thể ba seed: không lượt nào trong 12 lượt bị hỏng, và cả 12 lượt đều sinh đủ 10 chữ số, nên không thấy mode collapse. Hình cho thấy cái giá của bỏ BatchNorm theo thời gian, với cùng một nhiễu: hàng trên là baseline, đã ra chữ số ở epoch 5; hàng dưới bỏ BatchNorm, epoch 1 có sọc ngang, epoch 5 còn méo, đến epoch 10 mới thành chữ số rõ. FID cuối của biến thể này gấp 2,1 lần baseline. Em xin mời chị Tươi.
 
-**[26]** *(chị Tươi)* Phần mở rộng kiểm xem kết luận có giữ khi đổi dữ liệu. Ảnh Fashion-MNIST: VAE đúng dáng áo, quần, giày nhưng mất vân vải, AE nhiều hình méo, GAN giữ nhiều chi tiết hơn. FID trên Fashion-MNIST: GAN 22,6, VAE 70,7, AE 86,6, cùng thứ tự như trên MNIST. Riêng thước đo trên bộ phân loại Fashion-MNIST lại xếp AE tốt hơn VAE, nên nhóm báo cáo cả hai. Trên CelebA, GAN cũng có FID thấp hơn VAE; ảnh ở phụ lục.
+**[30]** *(chị Tươi)* Phần mở rộng kiểm xem kết luận có giữ khi đổi dữ liệu. Ảnh Fashion-MNIST: VAE đúng dáng áo, quần, giày nhưng mất vân vải, AE nhiều hình méo, GAN giữ nhiều chi tiết hơn. FID trên Fashion-MNIST: GAN 22,6, VAE 70,7, AE 86,6, cùng thứ tự như trên MNIST. Riêng thước đo trên bộ phân loại Fashion-MNIST lại xếp AE tốt hơn VAE, nên nhóm báo cáo cả hai. Trên CelebA, GAN cũng có FID thấp hơn VAE; ảnh ở phụ lục.
 
-**[27]** Phát hiện bất thường: AE huấn luyện trên chín chữ số, chữ số còn lại là bất thường. AUROC trung bình 0,704, nhưng chữ số 1 chỉ 0,109, dưới mức đoán ngẫu nhiên: chữ số lạ đơn giản lại được tái tạo tốt hơn chữ số quen. Hình phải là mô hình có nhãn, CVAE bên trái, CGAN bên phải, mỗi hàng một chữ số yêu cầu: CGAN sinh đúng chữ số ở 99,25% ảnh, CVAE ở 96,72%. Em xin mời anh Tân.
+**[31]** Phát hiện bất thường: AE huấn luyện trên chín chữ số, chữ số còn lại là bất thường. AUROC trung bình 0,704, nhưng chữ số 1 chỉ 0,109, dưới mức đoán ngẫu nhiên: chữ số lạ đơn giản lại được tái tạo tốt hơn chữ số quen. Hình phải là mô hình có nhãn, CVAE bên trái, CGAN bên phải, mỗi hàng một chữ số yêu cầu: CGAN sinh đúng chữ số ở 99,25% ảnh, CVAE ở 96,72%. Em xin mời anh Tân.
 
-**[28]** *(anh Tân)* Bảng gom bốn giải thích. Một, KL dừng quanh 26 nat và VAE chỉ dùng 31 trên 128 chiều, nên KL giới hạn thông tin mã. Hai, ảnh giữa đường nội suy của VAE mờ vì decoder trả về nét trung bình, và điểm giữa đường có chuẩn nhỏ hơn mã điển hình. Ba, AE và VAE học bằng BCE từng pixel nên ra ảnh trung bình, còn D của GAN phạt ảnh mờ. Bốn, bỏ BatchNorm làm mất cơ chế giữ thang kích hoạt, ảnh epoch 1 có sọc. Cả bốn là suy luận của nhóm, chưa kiểm bằng thí nghiệm riêng. Xin mời em Nghĩa.
+**[32]** *(anh Tân)* Bảng gom bốn giải thích. Một, KL dừng quanh 26 nat và VAE chỉ dùng 31 trên 128 chiều, nên KL giới hạn thông tin mã. Hai, ảnh giữa đường nội suy của VAE mờ vì decoder trả về nét trung bình, và điểm giữa đường có chuẩn nhỏ hơn mã điển hình. Ba, AE và VAE học bằng BCE từng pixel nên ra ảnh trung bình, còn D của GAN phạt ảnh mờ. Bốn, bỏ BatchNorm làm mất cơ chế giữ thang kích hoạt, ảnh epoch 1 có sọc. Cả bốn là suy luận của nhóm, chưa kiểm bằng thí nghiệm riêng. Xin mời em Nghĩa.
 
-**[29]** *(em Nghĩa)* Nhóm nêu rõ bốn hạn chế. Mỗi cấu hình mới có ba seed, nên chênh lệch cỡ một độ lệch chuẩn không đủ để kết luận. FID dùng Inception của torchvision nên chỉ so sánh trong bài. Ngân sách cố định 30 epoch, siêu tham số không chọn lại cho từng mô hình. Histogram nhãn phụ thuộc sai số của bộ phân loại.
+**[33]** *(em Nghĩa)* Nhóm nêu rõ bốn hạn chế. Mỗi cấu hình mới có ba seed, nên chênh lệch cỡ một độ lệch chuẩn không đủ để kết luận. FID dùng Inception của torchvision nên chỉ so sánh trong bài. Ngân sách cố định 30 epoch, siêu tham số không chọn lại cho từng mô hình. Histogram nhãn phụ thuộc sai số của bộ phân loại.
 
 ---
 
 ## Chương 4. Kết luận và hướng phát triển
 
-**[30]** *(em Nghĩa)* Chương 4: kết luận và hướng phát triển. Phần cuối đối chiếu năm mục tiêu và nêu hướng phát triển.
+**[34]** *(em Nghĩa)* Chương 4: kết luận và hướng phát triển. Phần cuối đối chiếu năm mục tiêu và nêu hướng phát triển.
 
-**[31]** Bốn trên năm mục tiêu đạt. M1 không đạt vì ở z bằng 2 AE và VAE bằng nhau. M3 đạt theo định nghĩa nhưng chênh lệch nằm trong nhiễu. Hạn chế lớn nhất là mới ba seed mỗi cấu hình.
+**[35]** Bốn trên năm mục tiêu đạt. M1 không đạt vì ở z bằng 2 AE và VAE bằng nhau. M3 đạt theo định nghĩa nhưng chênh lệch nằm trong nhiễu. Hạn chế lớn nhất là mới ba seed mỗi cấu hình.
 
-**[32]** Từ chính các kết quả này, nhóm đề xuất năm hướng, tất cả chưa làm. Mỗi hướng xuất phát từ một con số đo được.
+**[36]** Từ chính các kết quả này, nhóm đề xuất năm hướng, tất cả chưa làm. Mỗi hướng xuất phát từ một con số đo được.
 
 ---
 
 ## Tài liệu tham khảo và kết thúc
 
-**[33 đến 34]** Tài liệu tham khảo, chỉ lướt qua.
+**[37 đến 38]** Tài liệu tham khảo, chỉ lướt qua.
 
-**[35]** Nhóm em xin cảm ơn thầy và các bạn, và xin nhận câu hỏi.
+**[39]** Nhóm em xin cảm ơn thầy và các bạn, và xin nhận câu hỏi.
 
 ---
 
 ## Phụ lục (chỉ mở khi được hỏi)
 
-Slide 36 là mục lục phụ lục, bấm từng dòng để tới slide.
+Slide 40 là mục lục phụ lục, bấm từng dòng để tới slide.
 
-**[37]** *(anh Long)* Ảnh sinh theo z: AE ở z bằng 128 sinh ra nét rời, không thành chữ số, còn VAE vẫn ra chữ số. Nhóm suy luận Gaussian khớp lên mã 128 chiều của AE phủ cả vùng decoder chưa thấy, còn VAE ép mã về phân phối chuẩn.
+**[41]** *(anh Long)* Ảnh sinh theo z: AE ở z bằng 128 sinh ra nét rời, không thành chữ số, còn VAE vẫn ra chữ số. Nhóm suy luận Gaussian khớp lên mã 128 chiều của AE phủ cả vùng decoder chưa thấy, còn VAE ép mã về phân phối chuẩn.
 
-**[38]** *(anh Long)* Đây là mã 2 chiều của 5 000 ảnh test, tô theo chữ số. Một số chữ số như 0, 1 và 7 thành cụm rõ, vùng giữa thì chồng lên nhau. Mã của VAE nằm gọn quanh gốc hơn mã của AE, đúng như số hạng KL kéo mã về phân phối chuẩn.
+**[42]** *(anh Long)* Đây là mã 2 chiều của 5 000 ảnh test, tô theo chữ số. Một số chữ số như 0, 1 và 7 thành cụm rõ, vùng giữa thì chồng lên nhau. Mã của VAE nằm gọn quanh gốc hơn mã của AE, đúng như số hạng KL kéo mã về phân phối chuẩn.
 
-**[39]** *(chị Tươi)* Ảnh CelebA 64 nhân 64 do mô hình sinh, không phải ảnh dữ liệu: VAE cho khuôn mặt cân đối nhưng mờ, DCGAN rõ tóc và mắt hơn nhưng nhiều mặt lệch. FID 119 và 92,5, một seed, 20 epoch.
+**[43]** *(chị Tươi)* Ảnh CelebA 64 nhân 64 do mô hình sinh, không phải ảnh dữ liệu: VAE cho khuôn mặt cân đối nhưng mờ, DCGAN rõ tóc và mắt hơn nhưng nhiều mặt lệch. FID 119 và 92,5, một seed, 20 epoch.
 
-**[40]** *(anh Tân)* Siêu tham số được đặt trước mọi lượt chạy, theo bài gốc: AE và VAE dùng Adam mặc định với tốc độ học 10 mũ trừ 3; GAN dùng 2 nhân 10 mũ trừ 4 và β1 bằng 0,5 như bài DCGAN; batch 128, 30 epoch. Tập test chỉ dùng để báo cáo, không dùng để chọn.
-
-**[41]** *(em Nghĩa)* Để trả lời câu hỏi đổi siêu tham số thì sao, nhóm thiết kế khảo sát 104 lượt chia cho bốn người: mỗi biến thể đổi đúng một thứ so với cấu hình gốc, chạy ba seed và chọn theo tập kiểm định 5 000 ảnh. Lần chạy thử cho thấy SGD với tốc độ 10 mũ trừ 2 phân kỳ ngay epoch đầu, vì hàm mất mát cộng trên 784 pixel. Khảo sát này đang chạy trên tài khoản của từng người; hạn chế là cách đổi từng tham số không thấy được tương tác giữa chúng.
+**[44]** *(em Nghĩa)* Để trả lời câu hỏi đổi siêu tham số thì sao, nhóm thiết kế khảo sát 104 lượt chia cho bốn người: mỗi biến thể đổi đúng một thứ so với cấu hình gốc, chạy ba seed và chọn theo tập kiểm định 5 000 ảnh. Lần chạy thử cho thấy SGD với tốc độ 10 mũ trừ 2 phân kỳ ngay epoch đầu, vì hàm mất mát cộng trên 784 pixel. Khảo sát này đang chạy trên tài khoản của từng người; hạn chế là cách đổi từng tham số không thấy được tương tác giữa chúng.
 
 ---
 

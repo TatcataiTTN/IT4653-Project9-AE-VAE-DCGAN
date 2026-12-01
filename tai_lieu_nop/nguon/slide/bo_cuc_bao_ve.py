@@ -47,16 +47,20 @@ BO_CUC = [
 
     (2, "2.1", "@ae_vae", "2.1 Autoencoder và VAE", LO),
     (2, "2.1", "@gan", "2.1 GAN và DCGAN", TA),
+    (2, "2.1", "@ham_mat_mat", "2.1 Hàm mất mát của ba họ", TA),
     (2, "2.1", "FID và FD-MNIST khác nhau ở bộ đặc trưng", "2.1 Chỉ số đánh giá: FID và FD-MNIST", TU,
      "FID và FD-MNIST cùng công thức Fréchet, chỉ khác bộ trích đặc trưng"),
-    (2, "2.2", "Hai bộ dữ liệu cùng khổ 28 × 28, mười lớp, ảnh xám", "2.2 Dữ liệu: MNIST và Fashion-MNIST", LO),
+    (2, "2.2", "@du_lieu", "2.2 Dữ liệu: MNIST, Fashion-MNIST, CelebA", LO),
+    (2, "2.3", "@io", "2.3 Đầu vào và đầu ra của từng mô hình", LO),
     (2, "2.3", "Encoder nén 28×28 về 7×7, decoder dựng ngược lại", "2.3 Kiến trúc AE, VAE: encoder và decoder", LO,
      "Decoder dùng chung cho cả ba họ và làm luôn generator của DCGAN"),
     (2, "2.3", "G là decoder cộng tanh; D chấm thật hay giả bằng một logit", "2.3 Kiến trúc DCGAN: generator và discriminator", TA),
     (2, "2.3", "Nhãn vào CVAE và CGAN bằng one-hot và 10 kênh ảnh", "2.3 Kiến trúc CVAE và CGAN: thêm nhãn", TU),
+    (2, "2.3", "@toi_uu", "2.3 Tối ưu: Adam, learning rate, β₁", TA),
     (2, "2.3", "Phụ lục: sơ đồ lớp UML của mã mô hình", "2.3 Mã nguồn: sơ đồ lớp các module", NG,
      "AE, VAE ghép từ Encoder và Decoder; Generator dùng lại Decoder; CVAE kế thừa VAE"),
     (2, "2.3", "@ke_hoach", "2.3 Luồng chạy, kế hoạch và tái lập", NG),
+    (2, "2.3", "@nhat_ky", "2.3 Nhật ký chạy và thời gian huấn luyện", NG),
 
     (3, "3.1", "VAE dừng giảm sai số tái tạo từ z = 32", "3.1 Chiều ẩn (E1): sai số tái tạo", LO),
     (3, "3.1", "VAE z = 128 chỉ dùng khoảng 31 trên 128 chiều", "3.1 Chiều ẩn (E1): KL và số chiều hoạt động", LO),
@@ -78,7 +82,6 @@ PHU_LUC = [
     ("A. Kết quả bổ sung", "Ảnh sinh theo z: AE xấu đi khi z lớn, VAE giữ ổn định", "PL E1: ảnh sinh theo chiều ẩn"),
     ("A. Kết quả bổ sung", "Ở z = 2, mã VAE gọn quanh gốc hơn mã AE", "PL E2: bản đồ ẩn ở z = 2"),
     ("A. Kết quả bổ sung", "CelebA 64 × 64: VAE mờ mà mượt, DCGAN nét nhưng méo", "PL E6: ảnh sinh CelebA"),
-    ("B. Siêu tham số", "Siêu tham số đặt trước theo bài gốc", "PL: siêu tham số đặt trước"),
     ("B. Siêu tham số", "Khảo sát 104 lượt, chọn theo tập kiểm định", "PL E9: kế hoạch khảo sát siêu tham số"),
 ]
 TAI_LIEU = re.compile(r"^Tài liệu tham khảo \(\d+/\d+\)$")
@@ -104,6 +107,11 @@ from bao_ve_them import REFS, cite, formula     # noqa: E402
 LEAD = {
     "@boi_canh": "Ý tưởng của ba họ vẫn nằm trong mô hình sinh hiện nay",
     "@lo_trinh": "Nhóm cài đặt các mốc gốc (đỏ, ✓); các mốc sau là hướng phát triển tiếp",
+    "@ham_mat_mat": "AE, VAE học tái tạo từng pixel; GAN học qua phán xét của D",
+    "@du_lieu": "Ba bộ dữ liệu ảnh nhỏ; tập test chỉ mở để báo cáo",
+    "@io": "Cùng một ảnh 28 × 28 vào, ba cách sinh ảnh ra; mỗi lượt để lại một dòng nhật ký",
+    "@toi_uu": "Adam cho cả ba họ; GAN dùng lr nhỏ hơn và β₁ = 0,5 theo DCGAN",
+    "@nhat_ky": "Mỗi lượt huấn luyện hoặc đo ghi một dòng; GAN tốn gấp đôi thời gian AE, VAE",
     "@phan_cong": "Mỗi người phụ trách một họ mô hình hoặc một khâu và trình bày đúng phần mình làm",
     "@ae_vae": "AE chỉ học tái tạo; VAE thêm số hạng KL để lấy mẫu được từ 𝒩(0, I)",
     "@gan": "G và D học ngược chiều nhau; DCGAN thêm các lựa chọn giữ huấn luyện ổn định",
@@ -136,6 +144,82 @@ def _lo_trinh(old, so):
     return (lo_trinh.svg()
             + src(f"Nét đứt: ý tưởng kế thừa (AE → VAE: encoder, decoder; VAE → diffusion: ELBO {cite('kingma21')}; VQ-VAE → latent diffusion: nén ảnh vào z). "
                   "Năm theo hội nghị; trục năm giãn ở 2013 đến 2018."))
+
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+
+
+def _kpis(items, ncol):
+    return f'<div class="kpis" style="grid-template-columns:repeat({ncol},1fr)">' + "".join(
+        f'<div class="kpi"><b>{a}</b><span>{b}</span></div>' for a, b in items) + "</div>"
+
+
+def _du_lieu(old, so):
+    return (cols(img("F01_du_lieu.png", 600),
+                 _kpis([("55 000 / 5 000", "ảnh MNIST huấn luyện / kiểm định, chia cố định"),
+                        ("10 000", "ảnh test: chỉ mở một lần để báo cáo"),
+                        ("1 × 28 × 28", "ảnh xám, giá trị [0, 1]; mười lớp"),
+                        ("Fashion-MNIST", "cùng khổ, có vân vải: kiểm lại ở E5"),
+                        ("CelebA 64 × 64", "ảnh mặt người màu, 3 kênh: E6, một seed"),
+                        ("seed 0, 1, 2", "ba seed cho mọi cấu hình MNIST")], 2), "600px 1fr")
+            + src(f"Hình: 8 ảnh đầu mỗi lớp trong tập test. Nguồn: LeCun 1998 {cite('lecun98')}; Xiao 2017 {cite('xiao17')}; Liu 2015 {cite('liu15')}."))
+
+
+def _io(old, so):
+    def row(lab, name):
+        return f'<div class="iorow"><span>{lab}</span><img src="img/{name}" style="width:calc(300px*var(--ik,1))"></div>'
+    chips = "".join(f'<div class="chip" style="background:{c}">{t}</div>' for t, c in
+                    (("AE", "#2b6cb0"), ("VAE", "#7557b0"), ("DCGAN", "#c0443f")))
+    flow = (f'<div class="io"><div class="iob"><div class="h">Đầu vào</div>'
+            f'<img src="img/io_that.png" style="width:calc(300px*var(--ik,1))">'
+            f'<p>ảnh x: 1 × 28 × 28 trong [0, 1] (GAN: [−1, 1])</p><p>z ∼ 𝒩(0, I), 32 chiều; nhãn y one-hot</p></div>'
+            f'<div class="iomid"><div class="ar">huấn luyện 30 epoch →</div>{chips}<div class="ar">→ sinh 10 000 ảnh</div></div>'
+            f'<div class="iob"><div class="h">Đầu ra: ảnh sinh (epoch 30, seed 0)</div>{row("AE", "io_ae.png")}{row("VAE", "io_vae.png")}{row("GAN", "io_gan.png")}</div></div>')
+    rows = [["AE", "ảnh x", "mã z (32), ảnh x̂", "473 281"],
+            ["VAE", "ảnh x", "μ, log σ², mẫu z, ảnh x̂", "573 665"],
+            ["DCGAN", "G: nhiễu z; D: ảnh", "G: ảnh trong [−1, 1]; D: một logit", "339 521 + 138 817"],
+            ["CVAE, CGAN", "thêm nhãn y", "ảnh đúng chữ số yêu cầu", "641 505; 402 241 + 149 057"]]
+    return (flow + tbl(["Mô hình", "Đầu vào", "Đầu ra", "Số tham số (z = 32)"], rows, "dense")
+            + src("Mỗi lượt ghi ra: model.pt, history.json, ảnh mẫu theo epoch, losses.csv (GAN) và một dòng nhật ký."))
+
+
+def _ham_mat_mat(old, so):
+    rows = [["AE", "BCE(x̂, x), cộng trên 784 pixel", "Tái tạo đúng từng pixel", "–"],
+            ["VAE", "BCE + KL(q(z|x) ‖ 𝒩(0, I)) = −ELBO", "Thêm prior để lấy mẫu được", "trọng số KL β = 1"],
+            ["GAN: D", "BCE(D(x), 1) + BCE(D(G(z)), 0)", "Phân biệt ảnh thật, ảnh giả", "nhãn thật 1; E4: 0,9"],
+            ["GAN: G", "BCE(D(G(z)), 1) = −log D(G(z))", "Không bão hòa khi D thắng", "–"],
+            ["CVAE, CGAN", "Như trên, ghép thêm nhãn y", "Sinh theo chữ số yêu cầu", "y one-hot 10 chiều"]]
+    return (tbl(["Mô hình", "Hàm mất mát", "Ý tưởng", "Tham số"], rows, "dense")
+            + img("loss_bao_hoa.png", 640)
+            + src(f"Hình dưới (bộ tự học của Đào Duy Tân): log(1 − D) bão hòa khi D(G(z)) gần 0, còn −log D vẫn cho gradient lớn. "
+                  f"BCE dạng with-logits. Nguồn: Kingma 2014 {cite('kingma14')}; Goodfellow 2014 {cite('goodfellow14')}."))
+
+
+def _toi_uu(old, so):
+    rows = [["AE, VAE", "Adam", "10⁻³", "0,9", "Mặc định của Adam"],
+            ["GAN: G và D", "Adam", "2 · 10⁻⁴", "0,5", "lr 10⁻³ quá lớn; β₁ = 0,9 dao động (DCGAN)"],
+            ["E4: lr của D", "Adam", "D: 10⁻³", "0,5", "Kiểm khi D học nhanh hơn G"]]
+    return (tbl(["Mô hình", "Tối ưu", "lr", "β₁", "Vì sao"], rows, "dense")
+            + cols(img("quy_dao.png", 620), img("adam_beta1.png", 520), "620px 1fr")
+            + src("Chung: batch 128, 30 epoch, β₂ = 0,999. Hình trái (bộ tự học của Trương Tuấn Nghĩa): GD, momentum, Adam trên x² + 10y²; "
+                  f"hình phải: β₁ = 0,5 nhớ khoảng 2 bước gradient, β₁ = 0,9 nhớ khoảng 10. Nguồn: Kingma, Ba 2015 {cite('adam15')}; Radford 2016 {cite('radford16')}."))
+
+
+def _nhat_ky(old, so):
+    import csv as _csv
+    rows = list(_csv.DictReader(open(os.path.join(REPO, "nhat_ky_thi_nghiem.csv"), encoding="utf-8")))
+    hrs = sum(float(r["train_time_s"]) for r in rows if r["train_time_s"]) / 3600
+    ok = sum(r["status"] == "ok" for r in rows)
+    vn = lambda x, d=1: f"{x:.{d}f}".replace(".", ",")
+    pick = ["E1-AE-z32-s0", "E1-VAE-z32-s0", "E4-DCGAN-z32-baseline-s0", "E4-DCGAN-z32-baseline-s0-eval", "E4-DCGAN-z32-no_bn-s0-eval"]
+    by = {r["run_id"]: r for r in rows}
+    lines = ["run_id                          giây    FID"] + [
+        f"{k:<30}{vn(float(by[k]['train_time_s'])):>6}  {vn(float(by[k]['fid'])) if by[k]['fid'] else '–':>5}" for k in pick if k in by]
+    code = '<pre class="code" style="font-size:calc(20px*var(--s,1))">' + "\n".join(lines) + "</pre>"
+    return (_kpis([(str(len(rows)), "dòng nhật ký, 26 cột"), (f"{so['runs']}", "lượt theo kế hoạch, đủ"),
+                   (str(len(rows) - ok), "lượt hỏng"), (f"{vn(hrs)} giờ", "GPU Tesla T4, tổng thời gian ghi")], 4)
+            + cols(img("thoi_gian.png", 600), code + '<p class="src">Trích nhat_ky_thi_nghiem.csv: dòng huấn luyện ghi thời gian, dòng “-eval” ghi thời gian đo và FID.</p>', "600px 1fr")
+            + src("Mỗi chấm là một lượt huấn luyện (không tính lượt đo). Cột khác của nhật ký: cấu hình, seed, commit git, thiết bị, phiên bản PyTorch, recon_mse, KL, AUROC."))
 
 
 def _ae_vae(old, so):
@@ -211,7 +295,8 @@ def _han_che(old, so):
     return tbl(["Hạn chế", "Ảnh hưởng tới kết luận"], rows, "dense") + src("Báo cáo mục 3.2, đoạn Lỗi và hạn chế.")
 
 
-BUILDERS = {"@boi_canh": _boi_canh, "@lo_trinh": _lo_trinh, "@phan_cong": _phan_cong, "@ae_vae": _ae_vae, "@gan": _gan,
+BUILDERS = {"@boi_canh": _boi_canh, "@lo_trinh": _lo_trinh, "@du_lieu": _du_lieu, "@io": _io, "@ham_mat_mat": _ham_mat_mat,
+            "@toi_uu": _toi_uu, "@nhat_ky": _nhat_ky, "@phan_cong": _phan_cong, "@ae_vae": _ae_vae, "@gan": _gan,
             "@ke_hoach": _ke_hoach, "@e4": _e4, "@e7_e8": _e7_e8, "@vi_sao": _vi_sao, "@han_che": _han_che}
 
 
@@ -284,6 +369,12 @@ def sap_xep(d, so, out_json):
     used = need | {"Ý tưởng năm 2014 vẫn nằm trong mô hình sinh 2026", "MNIST giúp tách riêng tác động của hàm mục tiêu",
                    "Cùng mã, cùng seed cho đúng cùng số"}
     print(f"bo_cuc_bao_ve: bỏ {len(set(old) - used)} slide cũ (đã gộp hoặc không trình bày):", "; ".join(sorted(set(old) - used)))
+    import glob
+    import shutil
+    imgdir = os.path.join(os.path.dirname(out_json), "img")
+    os.makedirs(imgdir, exist_ok=True)
+    for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "bao_ve", "*.png")):
+        shutil.copy(f, imgdir)
     new_html = {k: f(old, so) for k, f in BUILDERS.items()}
     refs = _tai_lieu()
 
