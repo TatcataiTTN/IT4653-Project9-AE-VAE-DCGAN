@@ -45,37 +45,48 @@ BO_CUC = [
     (1, "1.2", "@phan_cong", "1.2 Đóng góp và phân công", NG),
     (1, "1.3", "Năm mục tiêu đo được đặt trước khi chạy", "1.3 Mục tiêu đo được M1 đến M5", NG),
 
-    (2, "2.1", "@ae_vae", "2.1 Autoencoder và VAE", LO),
+    # Chia khối nói liền (01/12/2026): Tân nói 2.1 đến 2.3 (đến tối ưu), Long nói CVAE/CGAN, mã nguồn, nhật ký và E1, E2,
+    # Tươi nói phần so sánh, mở rộng, phân tích. Slide nào người nói không phải người làm: ghi người làm ở LAM bên dưới.
+    (2, "2.1", "@ae_vae", "2.1 Autoencoder và VAE", TA),
     (2, "2.1", "@gan", "2.1 GAN và DCGAN", TA),
     (2, "2.1", "@ham_mat_mat", "2.1 Hàm mất mát của ba họ", TA),
-    (2, "2.1", "FID và FD-MNIST khác nhau ở bộ đặc trưng", "2.1 Chỉ số đánh giá: FID và FD-MNIST", TU,
+    (2, "2.1", "FID và FD-MNIST khác nhau ở bộ đặc trưng", "2.1 Chỉ số đánh giá: FID và FD-MNIST", TA,
      "FID và FD-MNIST cùng công thức Fréchet, chỉ khác bộ trích đặc trưng"),
-    (2, "2.2", "@du_lieu", "2.2 Dữ liệu: MNIST, Fashion-MNIST, CelebA", LO),
-    (2, "2.3", "@io", "2.3 Đầu vào và đầu ra của từng mô hình", LO),
-    (2, "2.3", "Encoder nén 28×28 về 7×7, decoder dựng ngược lại", "2.3 Kiến trúc AE, VAE: encoder và decoder", LO,
+    (2, "2.2", "@du_lieu", "2.2 Dữ liệu: MNIST, Fashion-MNIST, CelebA", TA),
+    (2, "2.3", "@io", "2.3 Đầu vào và đầu ra của từng mô hình", TA),
+    (2, "2.3", "Encoder nén 28×28 về 7×7, decoder dựng ngược lại", "2.3 Kiến trúc AE, VAE: encoder và decoder", TA,
      "Decoder dùng chung cho cả ba họ và làm luôn generator của DCGAN"),
     (2, "2.3", "G là decoder cộng tanh; D chấm thật hay giả bằng một logit", "2.3 Kiến trúc DCGAN: generator và discriminator", TA),
-    (2, "2.3", "Nhãn vào CVAE và CGAN bằng one-hot và 10 kênh ảnh", "2.3 Kiến trúc CVAE và CGAN: thêm nhãn", TU),
     (2, "2.3", "@toi_uu", "2.3 Tối ưu: Adam, learning rate, β₁", TA),
-    (2, "2.3", "Phụ lục: sơ đồ lớp UML của mã mô hình", "2.3 Mã nguồn: sơ đồ lớp các module", NG,
+    (2, "2.3", "Nhãn vào CVAE và CGAN bằng one-hot và 10 kênh ảnh", "2.3 Kiến trúc CVAE và CGAN: thêm nhãn", LO),
+    (2, "2.3", "Phụ lục: sơ đồ lớp UML của mã mô hình", "2.3 Mã nguồn: sơ đồ lớp các module", LO,
      "AE, VAE ghép từ Encoder và Decoder; Generator dùng lại Decoder; CVAE kế thừa VAE"),
-    (2, "2.3", "@ke_hoach", "2.3 Luồng chạy, kế hoạch và tái lập", NG),
-    (2, "2.3", "@nhat_ky", "2.3 Nhật ký chạy và thời gian huấn luyện", NG),
+    (2, "2.3", "@ke_hoach", "2.3 Luồng chạy, kế hoạch và tái lập", LO),
+    (2, "2.3", "@nhat_ky", "2.3 Nhật ký chạy và thời gian huấn luyện", LO),
 
     (3, "3.1", "VAE dừng giảm sai số tái tạo từ z = 32", "3.1 Chiều ẩn (E1): sai số tái tạo", LO),
     (3, "3.1", "VAE z = 128 chỉ dùng khoảng 31 trên 128 chiều", "3.1 Chiều ẩn (E1): KL và số chiều hoạt động", LO),
     (3, "3.1", "Nội suy của VAE chưa mượt hơn AE", "3.1 Bản đồ ẩn và nội suy (E2)", LO),
     (3, "3.1", "GAN cho FID thấp nhất ở z = 32", "3.1 FID của ba họ (E3) và biến thể GAN (E4)", TU),
     (3, "3.1", "GAN sinh ảnh nét hơn VAE và AE", "3.1 So sánh ba họ (E3): ảnh sinh", TU),
-    (3, "3.1", "@e4", "3.1 Bốn biến thể GAN (E4): độ ổn định", TA),
+    (3, "3.1", "@e4", "3.1 Bốn biến thể GAN (E4): độ ổn định", TU),
     (3, "3.1", "Fashion-MNIST: GAN giữ chi tiết, VAE đúng dáng nhưng mờ", "3.1 Mở rộng (E5): Fashion-MNIST", TU),
     (3, "3.1", "@e7_e8", "3.1 Mở rộng (E7, E8): bất thường và sinh theo nhãn", TU),
-    (3, "3.2", "@vi_sao", "3.2 Phân tích: vì sao có các kết quả trên", TA),
-    (3, "3.2", "@han_che", "3.2 Lỗi và hạn chế", NG),
+    (3, "3.2", "@vi_sao", "3.2 Phân tích: vì sao có các kết quả trên", TU),
+    (3, "3.2", "@han_che", "3.2 Lỗi và hạn chế", TU),
 
     (4, "4", "4 trên 5 mục tiêu đo được đạt", "4. Kết luận: đối chiếu năm mục tiêu", NG),
     (4, "4", "Năm hướng nối tiếp từ chính kết quả của nhóm", "4. Hướng phát triển", NG),
 ]
+
+# Người làm (khi khác người nói): người làm kiểm tra chéo lời nói trước buổi bảo vệ và trả lời câu hỏi về slide đó.
+LAM = {
+    "2.1 Autoencoder và VAE": LO, "2.1 Chỉ số đánh giá: FID và FD-MNIST": TU, "2.2 Dữ liệu: MNIST, Fashion-MNIST, CelebA": LO,
+    "2.3 Đầu vào và đầu ra của từng mô hình": LO, "2.3 Kiến trúc AE, VAE: encoder và decoder": LO,
+    "2.3 Kiến trúc CVAE và CGAN: thêm nhãn": TU, "2.3 Mã nguồn: sơ đồ lớp các module": NG,
+    "2.3 Luồng chạy, kế hoạch và tái lập": NG, "2.3 Nhật ký chạy và thời gian huấn luyện": NG,
+    "3.1 Bốn biến thể GAN (E4): độ ổn định": TA, "3.2 Phân tích: vì sao có các kết quả trên": TA, "3.2 Lỗi và hạn chế": NG,
+}
 
 # Phụ lục: (nhóm, tiêu đề cũ, tiêu đề mới). Mở khi trả lời câu hỏi.
 PHU_LUC = [
@@ -112,7 +123,7 @@ LEAD = {
     "@io": "Cùng một ảnh 28 × 28 vào, ba cách sinh ảnh ra; mỗi lượt để lại một dòng nhật ký",
     "@toi_uu": "Adam cho cả ba họ; tăng lr của D lên 10⁻³ thì D thắng thế, loss G cao hơn, FID tăng",
     "@nhat_ky": "Mỗi lượt huấn luyện hoặc đo ghi một dòng; GAN tốn gấp đôi thời gian AE, VAE",
-    "@phan_cong": "Mỗi người phụ trách một họ mô hình hoặc một khâu và trình bày đúng phần mình làm",
+    "@phan_cong": "Mỗi người nói một khối slide liền; phần người khác làm đã được chính người làm kiểm tra chéo",
     "@ae_vae": "AE chỉ học tái tạo; VAE thêm số hạng KL để lấy mẫu được từ 𝒩(0, I)",
     "@gan": "G và D học ngược chiều nhau; DCGAN thêm các lựa chọn giữ huấn luyện ổn định",
     "@ke_hoach": None,          # dùng tiêu đề cũ của slide các lượt chạy
@@ -277,13 +288,13 @@ def _vi_sao(old, so):
 
 
 def _phan_cong(old, so):
-    rows = [["Trần Hoàng Long", "AE, VAE; E1, E2", "AE, VAE, dữ liệu, kiến trúc, E1, E2"],
-            ["Đào Duy Tân", "DCGAN; E4", "GAN, siêu tham số, E4, phân tích"],
-            ["Nguyễn Thu Tươi", "Đo chất lượng; E6 đến E8", "Thước đo, E3, phần mở rộng"],
-            ["Trương Tuấn Nghĩa", "Bộ chạy, nhật ký, E5; biên tập", "Chương 1, kế hoạch, hạn chế, chương 4"]]
-    return (tbl(["Thành viên", "Phụ trách", "Trình bày"], rows, "dense")
-            + callout("info", "Đóng góp chung", "Bộ mã PyTorch cho AE, VAE, DCGAN, CVAE, CGAN chạy lại bằng một lệnh; mọi bảng, hình, số đọc từ nhật ký.")
-            + src("Báo cáo mục 1.2 và Phụ lục B. Công cụ AI Claude Code hỗ trợ viết mã, đã khai trong README và báo cáo."))
+    rows = [["Trương Tuấn Nghĩa", "Bộ chạy, nhật ký, E5; biên tập", "Mở đầu, chương 1; chương 4", "–"],
+            ["Đào Duy Tân", "DCGAN; E4", "Lý thuyết, dữ liệu, vào/ra, kiến trúc, tối ưu", "Trần Hoàng Long, Nguyễn Thu Tươi"],
+            ["Trần Hoàng Long", "AE, VAE; E1, E2", "CVAE, CGAN, mã nguồn, nhật ký; kết quả E1, E2", "Nguyễn Thu Tươi, Trương Tuấn Nghĩa"],
+            ["Nguyễn Thu Tươi", "Đo chất lượng; E6 đến E8", "So sánh E3, E4, mở rộng, phân tích, hạn chế", "Đào Duy Tân, Trương Tuấn Nghĩa"]]
+    return (tbl(["Thành viên", "Làm", "Trình bày (một khối liền)", "Người làm kiểm tra chéo"], rows, "dense")
+            + callout("info", "Đóng góp chung", "Bộ mã PyTorch cho năm mô hình, chạy lại bằng một lệnh; mọi số đọc từ nhật ký.")
+            + src("Báo cáo mục 1.2. Claude Code hỗ trợ viết mã, đã khai trong README và báo cáo."))
 
 
 def _han_che(old, so):
@@ -450,7 +461,7 @@ def sap_xep(d, so, out_json):
                 lead = e[5] if len(e) > 5 else t_old
                 h = _retitle(h0, t_new, lead)
             items.append(("slide", CHUONG[k][1], h))
-            plan.append({"so": i, "loai": "nội dung", "chuong": k, "muc": m, "tieu_de": t_new, "dan": lead, "tieu_de_cu": t_old, "nguoi": who})
+            plan.append({"so": i, "loai": "nội dung", "chuong": k, "muc": m, "tieu_de": t_new, "dan": lead, "tieu_de_cu": t_old, "nguoi": who, "nguoi_lam": LAM.get(t_new, who)})
         elif kind == "ref":
             items.append(e)
             plan.append({"so": i, "loai": "tài liệu", "tieu_de": _title(e[2]), "nguoi": NG})
