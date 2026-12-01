@@ -41,6 +41,7 @@ MUC = {  # mục con của từng chương, đúng tên trong báo cáo
 # Bản rút gọn 30/11/2026: khoảng 30 slide chính; slide nào không có ở BO_CUC hay PHU_LUC thì bỏ (in danh sách khi dựng).
 BO_CUC = [
     (1, "1.1", "@boi_canh", "1.1 Bối cảnh và động lực", NG),
+    (1, "1.1", "@lo_trinh", "1.1 Lộ trình phát triển của AE, VAE, GAN", NG),
     (1, "1.2", "@phan_cong", "1.2 Đóng góp và phân công", NG),
     (1, "1.3", "Năm mục tiêu đo được đặt trước khi chạy", "1.3 Mục tiêu đo được M1 đến M5", NG),
 
@@ -102,6 +103,7 @@ from bao_ve_them import REFS, cite, formula     # noqa: E402
 
 LEAD = {
     "@boi_canh": "Ý tưởng của ba họ vẫn nằm trong mô hình sinh hiện nay",
+    "@lo_trinh": "Nhóm cài đặt các mốc gốc (đỏ, ✓); các mốc sau là hướng phát triển tiếp",
     "@phan_cong": "Mỗi người phụ trách một họ mô hình hoặc một khâu và trình bày đúng phần mình làm",
     "@ae_vae": "AE chỉ học tái tạo; VAE thêm số hạng KL để lấy mẫu được từ 𝒩(0, I)",
     "@gan": "G và D học ngược chiều nhau; DCGAN thêm các lựa chọn giữ huấn luyện ổn định",
@@ -126,6 +128,14 @@ def _boi_canh(old, so):
     return (re.findall(r"<table.*?</table>", y, re.S)[0]
             + callout("info", "Câu hỏi của nhóm", "Cùng decoder, cùng dữ liệu, cùng ngân sách: hàm mục tiêu nào cho ảnh tốt hơn, và vì sao.")
             + callout("good", "Giữ cố định", giu[0].upper() + giu[1:] + "."))
+
+
+def _lo_trinh(old, so):
+    """Timeline 4 làn (lo_trinh.py): AE, VAE, đo lường và hậu duệ, GAN; mốc nhóm dùng tô đỏ."""
+    import lo_trinh
+    return (lo_trinh.svg()
+            + src(f"Nét đứt: ý tưởng kế thừa (AE → VAE: encoder, decoder; VAE → diffusion: ELBO {cite('kingma21')}; VQ-VAE → latent diffusion: nén ảnh vào z). "
+                  "Năm theo hội nghị; trục năm giãn ở 2013 đến 2018."))
 
 
 def _ae_vae(old, so):
@@ -201,7 +211,7 @@ def _han_che(old, so):
     return tbl(["Hạn chế", "Ảnh hưởng tới kết luận"], rows, "dense") + src("Báo cáo mục 3.2, đoạn Lỗi và hạn chế.")
 
 
-BUILDERS = {"@boi_canh": _boi_canh, "@phan_cong": _phan_cong, "@ae_vae": _ae_vae, "@gan": _gan,
+BUILDERS = {"@boi_canh": _boi_canh, "@lo_trinh": _lo_trinh, "@phan_cong": _phan_cong, "@ae_vae": _ae_vae, "@gan": _gan,
             "@ke_hoach": _ke_hoach, "@e4": _e4, "@e7_e8": _e7_e8, "@vi_sao": _vi_sao, "@han_che": _han_che}
 
 
