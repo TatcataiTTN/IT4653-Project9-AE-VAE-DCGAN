@@ -110,7 +110,7 @@ LEAD = {
     "@ham_mat_mat": "AE, VAE học tái tạo từng pixel; GAN học qua phán xét của D",
     "@du_lieu": "Ba bộ dữ liệu ảnh nhỏ; tập test chỉ mở để báo cáo",
     "@io": "Cùng một ảnh 28 × 28 vào, ba cách sinh ảnh ra; mỗi lượt để lại một dòng nhật ký",
-    "@toi_uu": "Adam cho cả ba họ; GAN dùng lr nhỏ hơn và β₁ = 0,5 theo DCGAN",
+    "@toi_uu": "Adam cho cả ba họ; tăng lr của D lên 10⁻³ thì D thắng thế, loss G cao hơn, FID tăng",
     "@nhat_ky": "Mỗi lượt huấn luyện hoặc đo ghi một dòng; GAN tốn gấp đôi thời gian AE, VAE",
     "@phan_cong": "Mỗi người phụ trách một họ mô hình hoặc một khâu và trình bày đúng phần mình làm",
     "@ae_vae": "AE chỉ học tái tạo; VAE thêm số hạng KL để lấy mẫu được từ 𝒩(0, I)",
@@ -180,19 +180,18 @@ def _io(old, so):
             ["DCGAN", "G: nhiễu z; D: ảnh", "G: ảnh trong [−1, 1]; D: một logit", "339 521 + 138 817"],
             ["CVAE, CGAN", "thêm nhãn y", "ảnh đúng chữ số yêu cầu", "641 505; 402 241 + 149 057"]]
     return (flow + tbl(["Mô hình", "Đầu vào", "Đầu ra", "Số tham số (z = 32)"], rows, "dense")
-            + src("Mỗi lượt ghi ra: model.pt, history.json, ảnh mẫu theo epoch, losses.csv (GAN) và một dòng nhật ký."))
+            + src("Mỗi lượt ghi ra: trọng số mô hình, lịch sử loss theo epoch, ảnh mẫu theo epoch và một dòng nhật ký."))
 
 
 def _ham_mat_mat(old, so):
     rows = [["AE", "BCE(x̂, x), cộng trên 784 pixel", "Tái tạo đúng từng pixel", "–"],
             ["VAE", "BCE + KL(q(z|x) ‖ 𝒩(0, I)) = −ELBO", "Thêm prior để lấy mẫu được", "trọng số KL β = 1"],
             ["GAN: D", "BCE(D(x), 1) + BCE(D(G(z)), 0)", "Phân biệt ảnh thật, ảnh giả", "nhãn thật 1; E4: 0,9"],
-            ["GAN: G", "BCE(D(G(z)), 1) = −log D(G(z))", "Không bão hòa khi D thắng", "–"],
-            ["CVAE, CGAN", "Như trên, ghép thêm nhãn y", "Sinh theo chữ số yêu cầu", "y one-hot 10 chiều"]]
+            ["GAN: G", "BCE(D(G(z)), 1) = −log D(G(z))", "Không bão hòa khi D thắng", "–"]]
     return (tbl(["Mô hình", "Hàm mất mát", "Ý tưởng", "Tham số"], rows, "dense")
-            + img("loss_bao_hoa.png", 640)
-            + src(f"Hình dưới (bộ tự học của Đào Duy Tân): log(1 − D) bão hòa khi D(G(z)) gần 0, còn −log D vẫn cho gradient lớn. "
-                  f"BCE dạng with-logits. Nguồn: Kingma 2014 {cite('kingma14')}; Goodfellow 2014 {cite('goodfellow14')}."))
+            + img("loss_thuc_te.png", 1080)
+            + src(f"Đường: trung bình 3 seed trên tập huấn luyện, z = 32, dải mờ là khoảng giữa các seed; nét chấm là mức cân bằng 2 log 2 (D) và log 2 (G). "
+                  f"CVAE, CGAN giữ nguyên các hàm này, ghép thêm nhãn y one-hot. Nguồn: Kingma 2014 {cite('kingma14')}; Goodfellow 2014 {cite('goodfellow14')}."))
 
 
 def _toi_uu(old, so):
@@ -200,9 +199,9 @@ def _toi_uu(old, so):
             ["GAN: G và D", "Adam", "2 · 10⁻⁴", "0,5", "lr 10⁻³ quá lớn; β₁ = 0,9 dao động (DCGAN)"],
             ["E4: lr của D", "Adam", "D: 10⁻³", "0,5", "Kiểm khi D học nhanh hơn G"]]
     return (tbl(["Mô hình", "Tối ưu", "lr", "β₁", "Vì sao"], rows, "dense")
-            + cols(img("quy_dao.png", 620), img("adam_beta1.png", 520), "620px 1fr")
-            + src("Chung: batch 128, 30 epoch, β₂ = 0,999. Hình trái (bộ tự học của Trương Tuấn Nghĩa): GD, momentum, Adam trên x² + 10y²; "
-                  f"hình phải: β₁ = 0,5 nhớ khoảng 2 bước gradient, β₁ = 0,9 nhớ khoảng 10. Nguồn: Kingma, Ba 2015 {cite('adam15')}; Radford 2016 {cite('radford16')}."))
+            + img("lr_thuc_te.png", 1080)
+            + src("Hình: E4, trung bình 3 seed, dải mờ là khoảng giữa các seed; chấm đen là FID từng seed. Chung: batch 128, 30 epoch, β₂ = 0,999. "
+                  f"Nguồn: Kingma, Ba 2015 {cite('adam15')}; Radford 2016 {cite('radford16')}."))
 
 
 def _nhat_ky(old, so):
@@ -218,7 +217,7 @@ def _nhat_ky(old, so):
     code = '<pre class="code" style="font-size:calc(20px*var(--s,1))">' + "\n".join(lines) + "</pre>"
     return (_kpis([(str(len(rows)), "dòng nhật ký, 26 cột"), (f"{so['runs']}", "lượt theo kế hoạch, đủ"),
                    (str(len(rows) - ok), "lượt hỏng"), (f"{vn(hrs)} giờ", "GPU Tesla T4, tổng thời gian ghi")], 4)
-            + cols(img("thoi_gian.png", 600), code + '<p class="src">Trích nhat_ky_thi_nghiem.csv: dòng huấn luyện ghi thời gian, dòng “-eval” ghi thời gian đo và FID.</p>', "600px 1fr")
+            + cols(img("thoi_gian.png", 600), code + '<p class="src">Trích nhật ký: dòng huấn luyện ghi thời gian, dòng “-eval” ghi thời gian đo và FID.</p>', "600px 1fr")
             + src("Mỗi chấm là một lượt huấn luyện (không tính lượt đo). Cột khác của nhật ký: cấu hình, seed, commit git, thiết bị, phiên bản PyTorch, recon_mse, KL, AUROC."))
 
 
@@ -347,6 +346,19 @@ def _pl_index(groups):
     return f'<ul class="agenda pl">{li}</ul>'
 
 
+_PATH = re.compile(r"docs/|results/|src/|tools/|logs/|draw\.io|\w\.(csv|json|md|py|pt|png)\b|bộ tự học", re.I)
+
+
+def _bo_duong_dan(h):
+    """Bỏ khỏi dòng nguồn (p.src) mọi câu nhắc đường dẫn, tên file trong repo; giữ trích dẫn bài báo."""
+    def fix(m):
+        parts = re.split(r"(?<=[.;])\s+", m.group(2))
+        keep = [x for x in parts if not _PATH.search(html.unescape(re.sub(r"<.*?>", "", x)))]
+        txt = " ".join(keep).strip().rstrip(";")
+        return f"{m.group(1)}{txt}</p>" if txt else ""
+    return re.sub(r'(<p class="src"[^>]*>)(.*?)</p>', fix, h, flags=re.S)
+
+
 # ------------------------------------------------------------------ dựng lại
 def sap_xep(d, so, out_json):
     """d: Deck đã có đủ slide theo thứ tự cũ. Sắp lại theo dàn ý báo cáo; so: số cho slide tổng quan (chuỗi đã định dạng)."""
@@ -458,7 +470,7 @@ def sap_xep(d, so, out_json):
             lead = t_old.replace("Phụ lục: ", "")
             items.append(("slide", "Phụ lục " + g.split(".")[0], _retitle(h0, t_new, lead[0].upper() + lead[1:])))
             plan.append({"so": i, "loai": "phụ lục", "nhom": g, "tieu_de": t_new, "dan": lead, "tieu_de_cu": t_old, "nguoi": "khi được hỏi"})
-    d.items = items
+    d.items = [(k, sec, _bo_duong_dan(h)) for k, sec, h in items]
     os.makedirs(os.path.dirname(out_json), exist_ok=True)
     json.dump({"slide": plan, "chuong": {k: list(v) for k, v in chap_ranges.items()}, "phu_luc": num["plindex"], "tai_lieu": num["ref"]},
               open(out_json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
