@@ -284,7 +284,16 @@ def extension_slides(d, recs, pick, col, results, imgdir, VN, FMT):
         ax.set_ylabel("AUROC")
         ax.yaxis.set_major_formatter(C.vn_axis)
         C.save(fig, os.path.join(imgdir, "auroc.png"))
-        low = sorted(k for k in au if au[k] < 0.5)
+        # Bản hẹp cho slide bảo vệ ghép E7 với E8 (đặt cạnh lưới ảnh CVAE, CGAN), chữ giữ cỡ gốc
+        fig, ax = C.new_fig((6.0, 3.6))
+        ax.bar(ds, [au[k] for k in ds], color=[C.RED if au[k] < 0.5 else C.NAVY for k in ds])
+        ax.axhline(0.5, color=C.GRAY, ls="--", lw=1.2)
+        ax.set_xticks(ds)
+        ax.set_xlabel("chữ số bị loại khi huấn luyện")
+        ax.set_ylabel("AUROC")
+        ax.yaxis.set_major_formatter(C.vn_axis)
+        C.save(fig, os.path.join(imgdir, "auroc_nho.png"))
+        low =sorted(k for k in au if au[k] < 0.5)
         t = (f"Chữ số {low[0]} có AUROC {VN(f'{au[low[0]]:.3f}')}, dưới mức ngẫu nhiên" if len(low) == 1
              else "AUROC phát hiện bất thường dao động theo chữ số")
         d.slide(t, img("auroc.png", 980)
@@ -300,6 +309,13 @@ def extension_slides(d, recs, pick, col, results, imgdir, VN, FMT):
             ax.imshow(mpimg.imread(p))
             ax.axis("off")
         C.save(fig, os.path.join(imgdir, "cond_grids.png"))
+        # Bản gọn cho slide bảo vệ ghép E7 với E8: hai lưới sát nhau, có nhãn
+        fig, axes = C.new_fig((5.6, 3.2), ncols=2)
+        for ax, (m, p) in zip(axes, grids):
+            ax.imshow(mpimg.imread(p))
+            ax.set_title(m)
+            ax.axis("off")
+        C.save(fig, os.path.join(imgdir, "cond_grids_gon.png"))
         pct = acc["CGAN"][0] * 100
         t = f"CGAN sinh đúng chữ số yêu cầu ở {VN(f'{pct:.2f}')}% ảnh" if acc["CGAN"][0] > acc["CVAE"][0] else "Hai mô hình có nhãn sinh đúng chữ số yêu cầu"
         d.slide(t, img("cond_grids.png", 960)
@@ -386,6 +402,15 @@ def diagram_slides(d, imgdir, keys, sect, repo):
         from PIL import Image
         im = Image.open(p)
         h = im.height
-        im.crop((0, round(h * 96 / 827), im.width, round(h * 784 / 827))).save(os.path.join(imgdir, name))
-        d.slide(title, img(name, 880) + src(note + " Nguồn draw.io: docs/so-do/."), sect)
+        im = im.crop((0, round(h * 96 / 827), im.width, round(h * 784 / 827)))
+        # cắt lề trắng còn lại để sơ đồ chiếm hết khung (chữ trong hình to nhất có thể)
+        from PIL import ImageChops
+        rgb = im.convert("RGB")
+        box = ImageChops.difference(rgb, Image.new("RGB", rgb.size, (255, 255, 255))).getbbox()
+        if box:
+            pad = 12
+            im = im.crop((max(box[0] - pad, 0), max(box[1] - pad, 0), min(box[2] + pad, im.width), min(box[3] + pad, im.height)))
+        im.save(os.path.join(imgdir, name))
+        w = int(min(1140, 520 * im.width / im.height))
+        d.slide(title, img(name, w) + src(note + " Nguồn draw.io: docs/so-do/."), sect)
 

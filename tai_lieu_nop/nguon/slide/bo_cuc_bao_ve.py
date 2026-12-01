@@ -17,7 +17,7 @@ import json
 import os
 import re
 
-from deck_kit import callout, cols, src, tbl
+from deck_kit import callout, cols, img, src, tbl
 
 # Người trình bày (khớp Kich_ban_bao_ve.md)
 NG, LO, TA, TU = "em Nghĩa", "anh Long", "anh Tân", "chị Tươi"
@@ -46,19 +46,25 @@ BO_CUC = [
 
     (2, "2.1", "@ae_vae", "2.1 Autoencoder và VAE", LO),
     (2, "2.1", "@gan", "2.1 GAN và DCGAN", TA),
-    (2, "2.1", "@do_luong", "2.1 Chỉ số đánh giá: FID và thước đo phụ", TU),
+    (2, "2.1", "FID và FD-MNIST khác nhau ở bộ đặc trưng", "2.1 Chỉ số đánh giá: FID và FD-MNIST", TU,
+     "FID và FD-MNIST cùng công thức Fréchet, chỉ khác bộ trích đặc trưng"),
     (2, "2.2", "Hai bộ dữ liệu cùng khổ 28 × 28, mười lớp, ảnh xám", "2.2 Dữ liệu: MNIST và Fashion-MNIST", LO),
-    (2, "2.3", "Ba mô hình dùng chung một decoder", "2.3 Kiến trúc: decoder dùng chung", LO,
-     "Khác biệt giữa ba họ đến từ hàm mục tiêu, không từ dung lượng mô hình"),
-    (2, "2.3", "Siêu tham số đặt trước theo bài gốc", "2.3 Huấn luyện: siêu tham số", TA),
-    (2, "2.3", "@ke_hoach", "2.3 Kế hoạch thí nghiệm và tái lập", NG),
+    (2, "2.3", "Encoder nén 28×28 về 7×7, decoder dựng ngược lại", "2.3 Kiến trúc AE, VAE: encoder và decoder", LO,
+     "Decoder dùng chung cho cả ba họ và làm luôn generator của DCGAN"),
+    (2, "2.3", "G là decoder cộng tanh; D chấm thật hay giả bằng một logit", "2.3 Kiến trúc DCGAN: generator và discriminator", TA),
+    (2, "2.3", "Nhãn vào CVAE và CGAN bằng one-hot và 10 kênh ảnh", "2.3 Kiến trúc CVAE và CGAN: thêm nhãn", TU),
+    (2, "2.3", "Phụ lục: sơ đồ lớp UML của mã mô hình", "2.3 Mã nguồn: sơ đồ lớp các module", NG,
+     "AE, VAE ghép từ Encoder và Decoder; Generator dùng lại Decoder; CVAE kế thừa VAE"),
+    (2, "2.3", "@ke_hoach", "2.3 Luồng chạy, kế hoạch và tái lập", NG),
 
     (3, "3.1", "VAE dừng giảm sai số tái tạo từ z = 32", "3.1 Chiều ẩn (E1): sai số tái tạo", LO),
+    (3, "3.1", "VAE z = 128 chỉ dùng khoảng 31 trên 128 chiều", "3.1 Chiều ẩn (E1): KL và số chiều hoạt động", LO),
     (3, "3.1", "Nội suy của VAE chưa mượt hơn AE", "3.1 Bản đồ ẩn và nội suy (E2)", LO),
     (3, "3.1", "GAN cho FID thấp nhất ở z = 32", "3.1 FID của ba họ (E3) và biến thể GAN (E4)", TU),
     (3, "3.1", "GAN sinh ảnh nét hơn VAE và AE", "3.1 So sánh ba họ (E3): ảnh sinh", TU),
-    (3, "3.1", "Không lượt GAN nào hỏng trong 12 lượt", "3.1 Bốn biến thể GAN (E4): độ ổn định", TA),
-    (3, "3.1", "@mo_rong", "3.1 Phần mở rộng (E5 đến E8)", TU),
+    (3, "3.1", "@e4", "3.1 Bốn biến thể GAN (E4): độ ổn định", TA),
+    (3, "3.1", "Fashion-MNIST: GAN giữ chi tiết, VAE đúng dáng nhưng mờ", "3.1 Mở rộng (E5): Fashion-MNIST", TU),
+    (3, "3.1", "@e7_e8", "3.1 Mở rộng (E7, E8): bất thường và sinh theo nhãn", TU),
     (3, "3.2", "@vi_sao", "3.2 Phân tích: vì sao có các kết quả trên", TA),
     (3, "3.2", "@han_che", "3.2 Lỗi và hạn chế", NG),
 
@@ -70,9 +76,8 @@ BO_CUC = [
 PHU_LUC = [
     ("A. Kết quả bổ sung", "Ảnh sinh theo z: AE xấu đi khi z lớn, VAE giữ ổn định", "PL E1: ảnh sinh theo chiều ẩn"),
     ("A. Kết quả bổ sung", "Ở z = 2, mã VAE gọn quanh gốc hơn mã AE", "PL E2: bản đồ ẩn ở z = 2"),
-    ("A. Kết quả bổ sung", "KL của VAE dừng quanh 26 nat khi z từ 32 trở lên", "PL E1: KL và BCE theo chiều ẩn"),
     ("A. Kết quả bổ sung", "CelebA 64 × 64: VAE mờ mà mượt, DCGAN nét nhưng méo", "PL E6: ảnh sinh CelebA"),
-    ("A. Kết quả bổ sung", "CGAN sinh đúng chữ số yêu cầu ở 99,25% ảnh", "PL E8: ảnh sinh theo nhãn"),
+    ("B. Siêu tham số", "Siêu tham số đặt trước theo bài gốc", "PL: siêu tham số đặt trước"),
     ("B. Siêu tham số", "Khảo sát 104 lượt, chọn theo tập kiểm định", "PL E9: kế hoạch khảo sát siêu tham số"),
 ]
 TAI_LIEU = re.compile(r"^Tài liệu tham khảo \(\d+/\d+\)$")
@@ -100,9 +105,9 @@ LEAD = {
     "@phan_cong": "Mỗi người phụ trách một họ mô hình hoặc một khâu và trình bày đúng phần mình làm",
     "@ae_vae": "AE chỉ học tái tạo; VAE thêm số hạng KL để lấy mẫu được từ 𝒩(0, I)",
     "@gan": "G và D học ngược chiều nhau; DCGAN thêm các lựa chọn giữ huấn luyện ổn định",
-    "@do_luong": "Mọi mô hình chấm trên cùng 10 000 ảnh sinh, bằng hai bộ đặc trưng",
     "@ke_hoach": None,          # dùng tiêu đề cũ của slide các lượt chạy
-    "@mo_rong": "Kết luận chính giữ khi đổi dữ liệu; phát hiện bất thường có một kết quả bất ngờ",
+    "@e4": "Không lượt GAN nào hỏng trong 12 lượt; bỏ BatchNorm làm GAN chậm ra chữ số",
+    "@e7_e8": "Chữ số lạ vẫn có thể được tái tạo tốt; mô hình có nhãn sinh đúng chữ số yêu cầu",
     "@vi_sao": "Bốn giải thích khớp với số đo, nhưng chưa được kiểm bằng thí nghiệm riêng",
     "@han_che": "Ba seed và FID của torchvision giới hạn độ chắc của một số kết luận",
 }
@@ -142,35 +147,28 @@ def _gan(old, so):
                   f"Ioffe 2015 {cite('ioffe15')}; Maas 2013 {cite('maas13')}; Kingma, Ba 2015 {cite('adam15')}."))
 
 
-def _do_luong(old, so):
-    rows = [["FID", "Fréchet trên đặc trưng Inception-v3 (2 048 chiều); chỉ so sánh trong bài"],
-            ["FD-MNIST", f"Fréchet trên đặc trưng bộ phân loại của nhóm (128 chiều, độ chính xác test {so['clf']})"],
-            ["Histogram nhãn", "Số lớp có mặt và entropy của nhãn ảnh sinh: phát hiện mode collapse"],
-            ["Thước đo theo thí nghiệm", "Độ tin cậy dọc đường nội suy (E2), AUROC (E7), cond_acc (E8)"]]
-    return (formula("FD = ‖μ<sub>1</sub> − μ<sub>2</sub>‖<sup>2</sup> + Tr(Σ<sub>1</sub> + Σ<sub>2</sub> − 2(Σ<sub>1</sub>Σ<sub>2</sub>)<sup>1/2</sup>)", 30)
-            + tbl(["Thước đo", "Đo điều gì"], rows, "dense")
-            + src(f"Cùng 10 000 ảnh sinh, cùng nhiễu cho mọi mô hình. Nguồn: Heusel 2017 {cite('heusel17')}; Szegedy 2016 {cite('szegedy16')}; "
-                  f"Theis 2016 {cite('theis16')}; Chong 2020 {cite('chong20')}; Kynkäänniemi 2023 {cite('kynk23')}; Dumoulin 2016 {cite('dumoulin16')}."))
-
-
 def _ke_hoach(old, so):
-    h = old["Đủ 59 lượt theo kế hoạch, không lượt nào hỏng"][2]
+    """Sơ đồ luồng chạy (H7) thay bảng số lượt; số lượt nằm ở dòng dẫn."""
     r = old.get("Cùng mã, cùng seed cho đúng cùng số", (None, None, ""))[2]
-    good = re.findall(r'<div class="callout good">.*?</div>\s*</div>|<div class="callout good"><div class="lbl">.*?</div>.*?</div>', r, re.S)
-    return (re.findall(r"<table.*?</table>", h, re.S)[0]
-            + (good[0] if good else "")
-            + src("Mỗi lượt đặt seed, bật chế độ tất định và ghi một dòng nhật ký; lượt hỏng vẫn được ghi. Nguồn: docs/bien-ban-hop.md (CP-003, CP-005)."))
+    good = re.findall(r'<div class="callout good"><div class="lbl">.*?</div>(.*?)</div>', r, re.S)
+    return (img("H7_luong_chay.png", 880)
+            + src(("Đã kiểm: " + html.unescape(re.sub(r"<.*?>", "", good[0])).strip() + " " if good else "") + "Mỗi lượt đặt seed, bật chế độ tất định và ghi một dòng nhật ký; lượt hỏng vẫn được ghi. Nguồn: docs/so-do/, docs/bien-ban-hop.md (CP-003, CP-005)."))
 
 
-def _mo_rong(old, so):
+def _e4(old, so):
+    return (img("F10_gan_bn_theo_epoch.png", 1000)
+            + cols(callout("good", "Không mode collapse", "12 lượt (4 biến thể × 3 seed) đều sinh đủ 10 chữ số; loss của D và G không phân kỳ."),
+                   callout("warn", "Bỏ BatchNorm", f"Epoch 1 có sọc ngang, epoch 5 còn méo; FID cuối gấp {so['nobn']} lần baseline."))
+            + src("Cùng nhiễu, seed 0, z = 32; trên là baseline, dưới là bỏ BatchNorm. Nguồn: results/E4-DCGAN-z32-*."))
+
+
+def _e7_e8(old, so):
     e = so["ext"]
-    rows = [["E5 Fashion-MNIST", f"FID: GAN {e['f5g']}, VAE {e['f5v']}, AE {e['f5a']}", "GAN vẫn thấp nhất; FD xếp AE, VAE ngược với FID"],
-            ["E6 CelebA 64 × 64 (1 seed)", f"FID: GAN {e['f6g']}, VAE {e['f6v']}", "GAN thấp hơn; ảnh VAE mờ, GAN nét nhưng méo"],
-            ["E7 phát hiện bất thường", f"AUROC trung bình {e['au']}; chữ số 1: {e['au1']}", "Chữ số 1 dưới mức ngẫu nhiên 0,5"],
-            ["E8 sinh theo nhãn (1 seed)", f"cond_acc: CGAN {e['cg']}, CVAE {e['cv']}", "Sinh đúng chữ số được yêu cầu"]]
-    return (tbl(["Thí nghiệm", "Kết quả", "Nhận xét"], rows, "dense")
-            + src(f"Ảnh CelebA là ảnh do mô hình sinh, không phải ảnh dữ liệu; ảnh E6, E8 ở phụ lục. Nguồn dữ liệu: Xiao 2017 {cite('xiao17')}; Liu 2015 {cite('liu15')}. "
-                  f"CVAE, CGAN: Kingma 2014 {cite('kingma14b')}, Mirza 2014 {cite('mirza14')}; bất thường: Nalisnick 2019 {cite('nalisnick19')}."))
+    return (cols(img("auroc_nho.png", 600), img("cond_grids_gon.png", 560), "600px 1fr")
+            + cols(callout("warn", "E7: AE làm bộ phát hiện bất thường", f"AUROC trung bình {e['au']}; chữ số 1 chỉ {e['au1']}, dưới mức ngẫu nhiên 0,5."),
+                   callout("good", "E8: sinh theo nhãn, 1 seed", f"cond_acc: CGAN {e['cg']}, CVAE {e['cv']}; mỗi hàng một chữ số yêu cầu."), "600px 1fr")
+            + src(f"E7: AE z = 32 học trên chín chữ số, điểm bất thường là sai số tái tạo; hiện tượng tương tự ở Nalisnick 2019 {cite('nalisnick19')}. "
+                  f"E8: Kingma 2014 {cite('kingma14b')}, Mirza 2014 {cite('mirza14')}."))
 
 
 def _vi_sao(old, so):
@@ -203,8 +201,8 @@ def _han_che(old, so):
     return tbl(["Hạn chế", "Ảnh hưởng tới kết luận"], rows, "dense") + src("Báo cáo mục 3.2, đoạn Lỗi và hạn chế.")
 
 
-BUILDERS = {"@boi_canh": _boi_canh, "@phan_cong": _phan_cong, "@ae_vae": _ae_vae, "@gan": _gan, "@do_luong": _do_luong,
-            "@ke_hoach": _ke_hoach, "@mo_rong": _mo_rong, "@vi_sao": _vi_sao, "@han_che": _han_che}
+BUILDERS = {"@boi_canh": _boi_canh, "@phan_cong": _phan_cong, "@ae_vae": _ae_vae, "@gan": _gan,
+            "@ke_hoach": _ke_hoach, "@e4": _e4, "@e7_e8": _e7_e8, "@vi_sao": _vi_sao, "@han_che": _han_che}
 
 
 def _tai_lieu(n_part=2):
@@ -274,7 +272,7 @@ def sap_xep(d, so, out_json):
     if missing:
         raise SystemExit("bo_cuc_bao_ve: không tìm thấy slide có tiêu đề:\n  " + "\n  ".join(missing))
     used = need | {"Ý tưởng năm 2014 vẫn nằm trong mô hình sinh 2026", "MNIST giúp tách riêng tác động của hàm mục tiêu",
-                   "Đủ 59 lượt theo kế hoạch, không lượt nào hỏng", "Cùng mã, cùng seed cho đúng cùng số"}
+                   "Cùng mã, cùng seed cho đúng cùng số"}
     print(f"bo_cuc_bao_ve: bỏ {len(set(old) - used)} slide cũ (đã gộp hoặc không trình bày):", "; ".join(sorted(set(old) - used)))
     new_html = {k: f(old, so) for k, f in BUILDERS.items()}
     refs = _tai_lieu()
@@ -332,7 +330,7 @@ def sap_xep(d, so, out_json):
         elif kind == "main":
             k, m, t_old, t_new, who = e[:5]
             if t_old.startswith("@"):
-                lead = LEAD[t_old] or "Đủ 59 lượt theo kế hoạch, không lượt nào hỏng; chạy lại cho đúng cùng số"
+                lead = LEAD[t_old] or f"Đủ {so['runs']} lượt theo kế hoạch, không lượt nào hỏng; chạy lại cho đúng cùng số"
                 h = f'<div class="mdeck-slide th0"><h2>{t_new}</h2><p class="lead">{lead}</p>{new_html[t_old]}</div>'
             else:
                 _, _, h0 = old[t_old]
