@@ -94,12 +94,19 @@ class Context:
         from src.data import get_device
         self.a = a
         self.device = get_device(not a.cpu)
+        self.device_name = str(self.device)
+        if self.device.type == "cuda":
+            import torch
+            self.device_name = torch.cuda.get_device_name(self.device)
         self.log_path = a.log
         self.results = a.results
         self.cache = os.path.join(a.results, "_cache_fake" if a.fake_data else "_cache")   # dữ liệu giả không được lẫn vào bộ đệm thật
         self.kernel = a.kernel or os.environ.get("BTL_KERNEL", "")
         self._data = {}
         self.t0 = time.time()
+
+    def log_run(self, **fields):
+        return log_run(path=self.log_path, device=self.device_name, **fields)
 
     def data(self, name: str):
         from src.data import load_dataset
@@ -210,13 +217,13 @@ def cmd_train(a) -> int:
             fields = run_train_row(r, ctx)
         except Exception as e:                                   # ghi nhận lỗi chương trình, không dừng cả mẻ
             traceback.print_exc()
-            log_run(path=a.log, run_id=r["run_id"], experiment=r["experiment"], model=r["model"], dataset=r["dataset"],
-                    latent_dim=int(r["latent_dim"]), seed=int(r["seed"]), status="error", notes=repr(e)[:300],
-                    config_json={"kaggle_kernel": ctx.kernel})
+            ctx.log_run(run_id=r["run_id"], experiment=r["experiment"], model=r["model"], dataset=r["dataset"],
+                        latent_dim=int(r["latent_dim"]), seed=int(r["seed"]), status="error", notes=repr(e)[:300],
+                        config_json={"kaggle_kernel": ctx.kernel})
             if a.stop_on_error:
                 return 1
             continue
-        log_run(path=a.log, run_id=r["run_id"], **fields)
+        ctx.log_run(run_id=r["run_id"], **fields)
         n_ok += 1
     say(f"Xong: {n_ok}/{len(todo)} lượt.")
     return 0
@@ -288,17 +295,17 @@ def cmd_eval(a) -> int:
                 ev = evaluate_checkpoint(ck, clf, ctx.device, real_clf, inception, real_inc,
                                          real_clf_val=real_clf_val if e9 else None, real_inc_val=real_inc_val if e9 else None)
                 is_e3 = (r["experiment"] == "E1" and r["latent_dim"] == "32") or (r["experiment"] == "E4" and r["variant"] == "baseline")
-                log_run(path=a.log, run_id=f"{r['run_id']}-eval", experiment="E3" if is_e3 else r["experiment"], model=r["model"],
-                        dataset=ds, latent_dim=int(r["latent_dim"]), seed=int(r["seed"]), fid=ev.get("fid", ""), fid_clf=ev.get("fid_clf", ""),
-                        train_time_s=round(time.time() - t, 2), status="ok",
-                        notes="" if inception else "không tính FID (thiếu Inception)",
-                        config_json={"source_run": r["run_id"], "variant": r["variant"], "n_samples": ev["n"], "hist": ev.get("hist"),
-                                     "n_classes": ev.get("n_classes"), "entropy_bits": round(ev["entropy_bits"], 4) if "entropy_bits" in ev else None,
-                                     "mean_conf": round(ev["mean_conf"], 4) if "mean_conf" in ev else None,
-                                     "cond_acc": ev.get("cond_acc"), "classifier_test_acc": clf_info["test_acc"],
-                                     "fid_extractor": "torchvision-inception_v3 (không phải bản TF của FID gốc)" if inception else None,
-                                     "fid_val": ev.get("fid_val"), "fid_clf_val": ev.get("fid_clf_val"),
-                                     "kaggle_kernel": ctx.kernel})
+                ctx.log_run(run_id=f"{r['run_id']}-eval", experiment="E3" if is_e3 else r["experiment"], model=r["model"],
+                            dataset=ds, latent_dim=int(r["latent_dim"]), seed=int(r["seed"]), fid=ev.get("fid", ""), fid_clf=ev.get("fid_clf", ""),
+                            train_time_s=round(time.time() - t, 2), status="ok",
+                            notes="" if inception else "không tính FID (thiếu Inception)",
+                            config_json={"source_run": r["run_id"], "variant": r["variant"], "n_samples": ev["n"], "hist": ev.get("hist"),
+                                         "n_classes": ev.get("n_classes"), "entropy_bits": round(ev["entropy_bits"], 4) if "entropy_bits" in ev else None,
+                                         "mean_conf": round(ev["mean_conf"], 4) if "mean_conf" in ev else None,
+                                         "cond_acc": ev.get("cond_acc"), "classifier_test_acc": clf_info["test_acc"],
+                                         "fid_extractor": "torchvision-inception_v3 (không phải bản TF của FID gốc)" if inception else None,
+                                         "fid_val": ev.get("fid_val"), "fid_clf_val": ev.get("fid_clf_val"),
+                                         "kaggle_kernel": ctx.kernel})
                 msg = f"   FID={ev.get('fid', float('nan')):.2f}"
                 if "fid_clf" in ev:
                     msg += f"  FD-clf={ev['fid_clf']:.3f}  lớp hiện diện={ev['n_classes']}/10  entropy={ev['entropy_bits']:.2f} bit"
@@ -307,8 +314,8 @@ def cmd_eval(a) -> int:
                 say(msg)
             except Exception as e:
                 traceback.print_exc()
-                log_run(path=a.log, run_id=f"{r['run_id']}-eval", experiment=r["experiment"], model=r["model"], dataset=ds,
-                        latent_dim=int(r["latent_dim"]), seed=int(r["seed"]), status="error", notes=repr(e)[:300])
+                ctx.log_run(run_id=f"{r['run_id']}-eval", experiment=r["experiment"], model=r["model"], dataset=ds,
+                            latent_dim=int(r["latent_dim"]), seed=int(r["seed"]), status="error", notes=repr(e)[:300])
                 if a.stop_on_error:
                     return 1
     return 0
@@ -346,11 +353,11 @@ def cmd_e2(a) -> int:
                 stats_all[f"{kind}-z32-s{s}"] = st
                 say(f"  seed {s} {kind}: mean_conf={st['mean_conf']:.4f} min_conf={st['min_conf']:.4f} step_cv={st['step_cv']:.3f}")
                 if a.log and not a.no_log:
-                    log_run(path=a.log, run_id=f"E2-interp-{kind}-z32-s{s}", experiment="E2", model=kind, dataset="MNIST", latent_dim=32,
-                            seed=s, status="ok", notes="độ tin cậy bộ phân loại dọc đường nội suy",
-                            config_json={"mean_conf": st["mean_conf"], "min_conf": st["min_conf"], "step_cv": st["step_cv"],
-                                         "n_pairs": len(pairs), "steps": 10, "classifier_test_acc": clf_info["test_acc"],
-                                         "kaggle_kernel": ctx.kernel})
+                    ctx.log_run(run_id=f"E2-interp-{kind}-z32-s{s}", experiment="E2", model=kind, dataset="MNIST", latent_dim=32,
+                                seed=s, status="ok", notes="độ tin cậy bộ phân loại dọc đường nội suy",
+                                config_json={"mean_conf": st["mean_conf"], "min_conf": st["min_conf"], "step_cv": st["step_cv"],
+                                             "n_pairs": len(pairs), "steps": 10, "classifier_test_acc": clf_info["test_acc"],
+                                             "kaggle_kernel": ctx.kernel})
     json.dump({"pairs": pairs, "stats": stats_all}, open(os.path.join(out, "e2_stats.json"), "w"), indent=1)
     return 0
 
@@ -388,10 +395,10 @@ def cmd_fidn(a) -> int:
                     continue
                 t = time.time()
                 ev = evaluate_checkpoint(ck, clf, ctx.device, real_clf, inception, real_inc, n=n)
-                log_run(path=a.log, run_id=rid, experiment="E9", model=r["model"], dataset=ds, latent_dim=int(r["latent_dim"]),
-                        seed=int(r["seed"]), fid=ev.get("fid", ""), fid_clf=ev.get("fid_clf", ""), train_time_s=round(time.time() - t, 2),
-                        status="ok", config_json={"source_run": r["run_id"], "variant": f"n_{n}", "n_samples": n,
-                                                  "classifier_test_acc": clf_info["test_acc"], "kaggle_kernel": ctx.kernel})
+                ctx.log_run(run_id=rid, experiment="E9", model=r["model"], dataset=ds, latent_dim=int(r["latent_dim"]),
+                            seed=int(r["seed"]), fid=ev.get("fid", ""), fid_clf=ev.get("fid_clf", ""), train_time_s=round(time.time() - t, 2),
+                            status="ok", config_json={"source_run": r["run_id"], "variant": f"n_{n}", "n_samples": n,
+                                                      "classifier_test_acc": clf_info["test_acc"], "kaggle_kernel": ctx.kernel})
                 say(f"  {rid}: FID={ev.get('fid', float('nan')):.2f}  FD-clf={ev['fid_clf']:.3f}")
     return 0
 

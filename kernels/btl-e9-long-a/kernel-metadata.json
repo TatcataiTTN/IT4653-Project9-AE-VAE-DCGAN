@@ -1,0 +1,17 @@
+{
+  "id": "longhgx/btl-e9-long-a",
+  "title": "btl-e9-long-a",
+  "code_file": "main.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "hojjatk/mnist-dataset",
+    "longhgx/btl-eval-weights"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
