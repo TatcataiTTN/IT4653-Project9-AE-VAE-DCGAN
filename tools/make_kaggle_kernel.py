@@ -44,6 +44,13 @@ if any(c.startswith("@") for c in CMDS):
         g, _, rest = c[1:].partition(" ") if c.startswith("@") else ("0", "", c)
         groups.setdefault(g, []).append(rest)
     codes = {}
+    try:
+        n_gpu = len([l for l in subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.splitlines() if l.startswith("GPU")])
+    except Exception:
+        n_gpu = 0
+    print(f"Số GPU thấy được: {n_gpu}", flush=True)
+    if n_gpu < len(groups):                 # thiếu GPU: dồn mọi nhóm về GPU 0, chạy lần lượt (không để nhóm nào rơi xuống CPU)
+        groups = {"0": [c for cs in groups.values() for c in cs]}
     def run_group(g, cmds):
         nthr = str(max(1, (os.cpu_count() or 2) // max(1, len(groups))))     # chia luồng CPU, tránh hai tiến trình giành nhau
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=g, OMP_NUM_THREADS=nthr, MKL_NUM_THREADS=nthr)
