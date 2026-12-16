@@ -70,3 +70,12 @@ def test_metrics_helpers():
     t, df, pv = welch([12.9, 12.3, 11.3], [26.0, 23.5, 27.5])
     assert pv == pytest.approx(0.00306, abs=1e-4)                       # khớp scipy.stats.ttest_ind(equal_var=False)
     assert permutation_p([1, 2, 3], [10, 11, 12], n_perm=2000) < 0.15
+
+
+def test_merge_accepts_checkpoint_eval_ids():
+    from tools.merge_logs import check_row
+    plan = {"E12-VAE-z32-ckpt1-s0": {"epochs": "30", "experiment": "E12"}}
+    row = {"run_id": "E12-VAE-z32-ckpt1-s0-ep05-eval", "status": "ok", "epochs": ""}
+    assert check_row(row, plan) is None
+    assert check_row(dict(row, run_id="E12-VAE-z32-ckpt1-s0-b025-eval"), plan) is None
+    assert check_row(dict(row, run_id="E12-VAE-z32-ckpt1-s9-ep05-eval"), plan) is not None

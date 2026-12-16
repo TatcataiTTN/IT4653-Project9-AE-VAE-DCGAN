@@ -80,8 +80,10 @@ def hist_json(rid):
 
 def save(fig, name):
     os.makedirs(OUT, exist_ok=True)
+    for ax in fig.axes:
+        plain_log(ax)
     fig.tight_layout()
-    fig.savefig(os.path.join(OUT, name), dpi=100)
+    fig.savefig(os.path.join(OUT, name), dpi=150)
     plt.close(fig)
     print("  hình", name)
 
@@ -147,14 +149,16 @@ def e10():
         R = [np.mean([x for x in d["rate"] if x is not None]) for _, d in pts]
         D = [np.mean([x for x in d["dist"] if x is not None]) for _, d in pts]
         ax.plot(R, D, marker=mk, lw=1.6, label=f"β-VAE, z = {z}", color=C["VAE"] if z == 32 else "#b08bd6")
-        for (b, _), x, y in zip(pts, R, D):
-            ax.annotate(f"β={b}".replace(".", ","), (x, y), textcoords="offset points", xytext=(5, 4), fontsize=10)
+        if z == 32:
+            for (b, _), x, y in zip(pts, R, D):
+                ax.annotate(f"β = {b:g}".replace(".", ","), (x, y), textcoords="offset points", xytext=(6, 4), fontsize=10)
         for v, col, lab in (("anneal_10", "#1f8a70", "annealing"), ("fb_0.5", "#e08a00", "free bits 0,5")):
             if (z, v) in res:
                 d = res[(z, v)]
                 ax.scatter([np.mean([x for x in d["rate"] if x is not None])], [np.mean([x for x in d["dist"] if x is not None])],
                            color=col, marker=mk, s=80, zorder=3, label=f"{lab}, z = {z}")
-    ae = [f(LOG[k]["bce"]) for k in LOG if k.startswith("E1-AE-z32-s") and LOG[k]["status"] == "ok"]
+    ae = [f(LOG[k]["bce"]) for k in LOG if k.startswith("E1-AE-z32-s") and not k.endswith("-eval") and LOG[k]["status"] == "ok"]
+    ae = [x for x in ae if x is not None]
     if ae:
         ax.axhline(np.mean(ae), color=C["AE"], ls="--", lw=1.4, label="AE z = 32 (E1)")
     ax.set_xlabel("rate: KL (nat/ảnh)")
@@ -217,6 +221,25 @@ def gan_flags(row):
     if last and last.get("n_classes", 10) < 8:
         why.append("< 8 lớp")
     return bool(why), "; ".join(why) or "ổn"
+
+
+def plain_log(ax):
+    """Trục log ghi số thường (25, 50, 100) thay vì 2×10¹."""
+    from matplotlib.ticker import FuncFormatter, NullFormatter
+    def lab(v, _):
+        if v <= 0:
+            return ""
+        if v < 0.01 or v >= 1e4:
+            return f"$10^{{{int(round(math.log10(v)))}}}$"
+        return f"{v:g}".replace(".", ",")
+    fmt = FuncFormatter(lab)
+    from matplotlib.ticker import LogLocator
+    for a, lim in ((ax.xaxis, ax.get_xlim()), (ax.yaxis, ax.get_ylim())):
+        if a.get_scale() == "log":
+            lo, hi = sorted(lim)
+            if lo > 0 and math.log10(hi / lo) < 2:          # trục hẹp: thêm mốc 2, 3, 5 để vẫn đọc được số
+                a.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 3.0, 5.0)))
+            a.set_major_formatter(fmt); a.set_minor_formatter(NullFormatter())
 
 
 def monitor_of(rid):
@@ -424,7 +447,8 @@ def e13():
     vs = list(E13_NAMES)
     fig, ax = plt.subplots(figsize=(9, 4.6))
     cols = plt.cm.tab10(np.linspace(0, 1, 10))
-    tab = ["| Cấu hình | Lượt có sụp (entropy < 2,5) | Bước bắt đầu sụp (trung vị) | Hồi phục cuối (entropy ≥ 2,5) | Entropy nhỏ nhất | FID cuối |", "|" + "---|" * 6]
+    WARM = 469    # bỏ epoch đầu (469 bước): ảnh còn mờ nên entropy thấp không phải là sụp
+    tab = ["| Cấu hình | Lượt có sụp sau epoch 1 (entropy < 2,5) | Tỉ lệ thời gian sụp | Bước sụp đầu tiên (trung vị) | Đủ lớp ở cuối (entropy ≥ 2,5) | FD nhẹ cuối từng seed | FID cuối |", "|" + "---|" * 7]
     NUM["E13"] = {}
     for i, v in enumerate(vs):
         M = [[m for m in monitor_of(r["run_id"]) if m["at"] == "step"] for r in plan("E13", variant=v)]
@@ -432,18 +456,22 @@ def e13():
         if not M:
             continue
         band(ax, [[m["step"] for m in mm] for mm in M], [[m["entropy_bits"] for m in mm] for mm in M], cols[i], E13_NAMES[v])
-        starts, recov, emin = [], [], []
+        starts, frac, full, fdl, emin = [], [], [], [], []
         for mm in M:
-            e = [m["entropy_bits"] for m in mm]
+            post = [m for m in mm if m["step"] >= WARM]
+            e = [m["entropy_bits"] for m in post]
             emin.append(min(e))
-            first = next((m["step"] for m in mm if m["entropy_bits"] < 2.5), None)
+            frac.append(sum(x < 2.5 for x in e) / len(e))
+            first = next((m["step"] for m in post if m["entropy_bits"] < 2.5), None)
             if first is not None:
                 starts.append(first)
-                recov.append(e[-1] >= 2.5)
+            full.append(e[-1] >= 2.5)
+            fdl.append(post[-1].get("fd_light"))
         fid = [f((ev(r["run_id"]) or {}).get("fid")) for r in plan("E13", variant=v)]
-        tab.append(f"| {E13_NAMES[v]} | {len(starts)}/{len(M)} | {int(np.median(starts)) if starts else '—'} | "
-                   f"{sum(recov)}/{len(recov) if recov else 0} | {ci_str(emin, 2)} | {ci_str(fid, 1)} |")
-        NUM["E13"][v] = {"collapse_starts": starts, "recovered": recov, "entropy_min": emin, "fid": fid}
+        tab.append(f"| {E13_NAMES[v]} | {len(starts)}/{len(M)} | {vn(100 * np.mean(frac), 0)} % | {int(np.median(starts)) if starts else '—'} | "
+                   f"{sum(full)}/{len(full)} | {'; '.join(vn(x, 0) for x in fdl)} | {ci_str(fid, 1)} |")
+        NUM["E13"][v] = {"collapse_starts": starts, "collapsed_frac": frac, "full_classes_end": full, "fd_light_end": fdl,
+                         "entropy_min_after_warmup": emin, "fid": fid}
         # heatmap chữ số x bước (seed 0)
         mm = M[0]
         Hm = np.array([np.array(m["hist"]) / max(1, sum(m["hist"])) for m in mm]).T
@@ -497,6 +525,8 @@ def e14():
                 ax.plot(xs, ms, marker="o", color=C[m], label=m)
                 ax.fill_between(xs, lo, hi, color=C[m], alpha=0.2, lw=0)
                 ax.set_xscale("log"); ax.set_yscale("log")
+                plain_log(ax)
+                ax.set_xticks(list(marks))
                 ax.set_xlabel("giây GPU cho các bước cập nhật")
                 ax.set_title(f"E14. {lab} theo ngân sách tính toán")
     axes[0].legend(frameon=False)
