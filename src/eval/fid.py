@@ -45,6 +45,7 @@ class InceptionFeatures:
         # transform_input=True mô phỏng đúng cách torchvision dùng trọng số ImageNet đã huấn luyện
         net = torchvision.models.inception_v3(weights=None, aux_logits=True, transform_input=True, init_weights=False)
         net.load_state_dict(torch.load(weights_path, map_location="cpu"))
+        self.fc = net.fc.to(device).eval()                       # giữ lớp phân loại 1000 lớp ImageNet để tính Inception Score
         net.fc = torch.nn.Identity()
         self.net = net.to(device).eval()
         self.device = device
@@ -61,6 +62,11 @@ class InceptionFeatures:
             x = F.interpolate(x, size=(299, 299), mode="bilinear", align_corners=False)
             feats.append(self.net((x - self.mean) / self.std).float().cpu())
         return torch.cat(feats)
+
+    @torch.no_grad()
+    def probs_from_features(self, feats: torch.Tensor, batch: int = 2000) -> torch.Tensor:
+        """Xác suất 1000 lớp ImageNet từ đặc trưng 2048 chiều (lớp fc gốc), dùng cho Inception Score."""
+        return torch.cat([torch.softmax(self.fc(feats[i:i + batch].to(self.device)), 1).cpu() for i in range(0, len(feats), batch)])
 
 
 @torch.no_grad()

@@ -74,3 +74,50 @@ def evaluate_checkpoint(ckpt_path: str, clf, device, real_clf_stats, inception=N
         if real_inc_val is not None:
             out["fid_val"] = fd_to_real(f, real_inc_val)
     return out
+
+
+def inception_score(probs: torch.Tensor, splits: int = 10):
+    """IS = exp(E_x KL(p(y|x) || p(y))) (Salimans et al. 2016), trung bình và độ lệch chuẩn qua `splits` phần.
+    Với bộ phân loại MNIST thì đây là "MNIST IS" (tối đa 10); với Inception trên ảnh MNIST chỉ để tham khảo."""
+    probs = probs.double()
+    scores = []
+    for part in torch.chunk(probs, splits):
+        py = part.mean(0, keepdim=True)
+        kl = (part * (torch.log(part + 1e-12) - torch.log(py + 1e-12))).sum(1).mean()
+        scores.append(float(torch.exp(kl)))
+    m = sum(scores) / len(scores)
+    return m, (sum((s - m) ** 2 for s in scores) / len(scores)) ** 0.5
+
+
+def evaluate_extended(ckpt_path: str, clf, device, real_clf_stats, real_clf_feats, inception=None, real_inc_stats=None,
+                      n: int = N_EVAL, sizes=None) -> dict:
+    """Đánh giá đầy đủ cho đợt 2 (E10 đến E15): như evaluate_checkpoint, thêm
+    is_clf (MNIST IS), is_inc (Inception IS), precision/recall/density/coverage trên đặc trưng bộ phân loại, độ nét,
+    và (nếu `sizes`) FID, FD-MNIST theo số ảnh n trên các tập con lồng nhau của cùng 10 000 ảnh sinh."""
+    from src.eval.prdc import prdc
+    from src.eval.sharpness import sharpness
+    kind, model, ck = load_checkpoint(ckpt_path, device)
+    labels = balanced_labels(n, device) if kind in CONDITIONAL else None
+    imgs = generate(kind, model, ck, n, make_generator(EVAL_SEED, device), device, labels=labels)
+    out = {"kind": kind, "z_dim": ck["z_dim"], "n": n}
+    f = classifier_features(clf, imgs)
+    out["fid_clf"] = fd_to_real(f, real_clf_stats)
+    out.update(label_stats(clf, imgs, labels=labels))
+    with torch.no_grad():
+        p = torch.cat([torch.softmax(clf(imgs[i:i + 2000]), 1).cpu() for i in range(0, n, 2000)])
+    out["is_clf"], out["is_clf_sd"] = inception_score(p)
+    out.update(prdc(real_clf_feats, f, k=5, device=device))
+    out.update(sharpness(imgs[:2000]))
+    fi = None
+    if inception is not None:
+        fi = inception(imgs)
+        out["fid"] = fd_to_real(fi, real_inc_stats)
+        out["is_inc"], out["is_inc_sd"] = inception_score(inception.probs_from_features(fi))
+    if sizes:
+        out["by_n"] = {}
+        for m in sizes:
+            d = {"fid_clf": fd_to_real(f[:m], real_clf_stats)}
+            if fi is not None:
+                d["fid"] = fd_to_real(fi[:m], real_inc_stats)
+            out["by_n"][str(m)] = d
+    return out

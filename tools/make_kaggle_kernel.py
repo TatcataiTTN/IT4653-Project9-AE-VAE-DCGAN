@@ -34,7 +34,35 @@ zipfile.ZipFile(io.BytesIO(base64.b64decode("%(zip_b64)s"))).extractall(ROOT)
 os.environ["BTL_GIT_COMMIT"] = %(commit)r
 os.environ["BTL_KERNEL"] = %(kernel)r
 code = 0
-for cmd in %(cmds)r:
+CMDS = %(cmds)r
+if any(c.startswith("@") for c in CMDS):
+    # Chạy song song trên nhiều GPU: lệnh "@0 train ..." chạy trên GPU 0, "@1 ..." trên GPU 1. Các lệnh cùng GPU chạy nối tiếp.
+    # Mỗi nhóm nên ghi nhật ký riêng (--log nhat_ky_gpu0.csv) để hai tiến trình không cùng ghi một file.
+    import threading
+    groups = {}
+    for c in CMDS:
+        g, _, rest = c[1:].partition(" ") if c.startswith("@") else ("0", "", c)
+        groups.setdefault(g, []).append(rest)
+    codes = {}
+    def run_group(g, cmds):
+        nthr = str(max(1, (os.cpu_count() or 2) // max(1, len(groups))))     # chia luồng CPU, tránh hai tiến trình giành nhau
+        env = dict(os.environ, CUDA_VISIBLE_DEVICES=g, OMP_NUM_THREADS=nthr, MKL_NUM_THREADS=nthr)
+        with open(os.path.join(ROOT, f"run_gpu{g}.log"), "w") as lf:
+            for cmd in cmds:
+                print(f"[GPU {g}] $ python -m src.runner " + cmd, flush=True)
+                lf.write("$ python -m src.runner " + cmd + "\\n"); lf.flush()
+                rc = subprocess.run([sys.executable, "-u", "-m", "src.runner"] + shlex.split(cmd), cwd=ROOT, env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
+                print(f"[GPU {g}] -> mã thoát {rc}", flush=True)
+                codes[g] = rc
+    ths = [threading.Thread(target=run_group, args=(g, cs)) for g, cs in groups.items()]
+    [t.start() for t in ths]
+    [t.join() for t in ths]
+    code = max(codes.values() or [0])
+    for g in groups:
+        print(f"===== nhật ký chạy GPU {g} (40 dòng cuối) =====", flush=True)
+        print("".join(open(os.path.join(ROOT, f"run_gpu{g}.log")).readlines()[-40:]), flush=True)
+    CMDS = []
+for cmd in CMDS:
     print("$ python -m src.runner " + cmd, flush=True)
     code = subprocess.run([sys.executable, "-u", "-m", "src.runner"] + shlex.split(cmd), cwd=ROOT).returncode
     print("-> mã thoát", code, flush=True)
@@ -69,7 +97,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--account", required=True, help="tài khoản Kaggle sẽ đẩy kernel")
     ap.add_argument("--slug", required=True, help="tên kernel, ví dụ btl-e1-vae")
-    ap.add_argument("--cmd", action="append", required=True, help="lệnh cho `python -m src.runner` (có thể lặp lại)")
+    ap.add_argument("--cmd", action="append", required=True,
+                    help="lệnh cho `python -m src.runner` (có thể lặp lại); thêm tiền tố '@0 ' hoặc '@1 ' để chạy song song trên GPU 0 và 1")
     ap.add_argument("--out", required=True, help="thư mục xuất kernel (chứa main.py và kernel-metadata.json)")
     ap.add_argument("--dataset-source", action="append", default=[], help="dataset gắn thêm, dạng chủ/tên (ví dụ chủ/btl-eval-weights)")
     ap.add_argument("--no-gpu", action="store_true")

@@ -34,8 +34,24 @@ from src.run_log import LOG_PATH, done_run_ids, log_run, read_log
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PLAN = os.path.join(ROOT, "ke_hoach_lan_chay.csv")
 DEFAULT_RESULTS = os.path.join(ROOT, "results")
-TRAIN_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E7", "E8", "E9"}
-EVAL_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E8", "E9"}          # E7 có AUROC ngay lúc huấn luyện, không cần bước eval
+TRAIN_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15"}
+EVAL_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15"}   # E7 có AUROC lúc huấn luyện
+WAVE2 = {"E10", "E11", "E12", "E13", "E14", "E15"}               # đợt 2: biến thể đọc bằng parse_variant, đo bằng evaluate_extended
+MONITORED = {"E11", "E13", "E15"}                                # GAN được theo dõi trong lúc huấn luyện
+CKPT_EPOCHS = (1, 5, 10, 20, 30)
+
+
+def eval_checkpoints(row: dict, results: str) -> list:
+    """[(hậu tố run_id, đường dẫn checkpoint)] cần đo của một dòng kế hoạch. E12: theo mốc epoch; E14: theo mốc giây GPU."""
+    d = os.path.join(results, row["run_id"])
+    if row["experiment"] == "E12":
+        return [(f"-ep{e:02d}", os.path.join(d, f"model_ep{e:02d}.pt")) for e in CKPT_EPOCHS]
+    if row["experiment"] == "E14":
+        from src.budget import budget_marks
+        from src.hparams import parse_variant
+        total = parse_variant(row["variant"]).get("budget", 200.0)
+        return [(f"-b{int(m):03d}", os.path.join(d, f"model_b{int(m):03d}.pt")) for m in budget_marks(total)]
+    return [("", os.path.join(d, "model.pt"))]
 
 
 def say(*a):
@@ -129,7 +145,7 @@ def run_train_row(row: dict, ctx: Context) -> dict:
     cfg = {"variant": row["variant"], "plan_loai": row["loai"], "kaggle_kernel": ctx.kernel, "results_dir": f"results/{rid}", "arch": arch}
     extra = {}
     hp = {}
-    if row["experiment"] == "E9":                             # khảo sát siêu tham số: biến thể đổi một thứ so với cấu hình gốc
+    if row["experiment"] == "E9" or row["experiment"] in WAVE2:   # biến thể đổi một thứ so với cấu hình gốc (src/hparams.py)
         from src.hparams import parse_variant
         hp = parse_variant(row["variant"])
         cfg["hparams"] = hp
@@ -147,7 +163,12 @@ def run_train_row(row: dict, ctx: Context) -> dict:
         bs, lr, beta = hp.get("bs", a.batch_size), hp.get("lr", a.lr or 1e-3), hp.get("beta", 1.0)
         res = train_ae_vae(model, z, seed, train_data, epochs=epochs, batch_size=bs, lr=lr, beta=beta, device=ctx.device,
                            out_dir=out_dir, log=say, arch=arch, optimizer=hp.get("opt", "adam"), beta1=hp.get("b1", 0.9),
-                           weight_decay=hp.get("wd", 0.0), sched=hp.get("sched"))
+                           weight_decay=hp.get("wd", 0.0), sched=hp.get("sched"), anneal_epochs=hp.get("anneal", 0),
+                           free_bits=hp.get("fb", 0.0), ckpt_epochs=CKPT_EPOCHS if hp.get("ckpt") else (), budget_s=hp.get("budget", 0.0))
+        if res.get("budget_log"):
+            cfg.update(budget_log=res["budget_log"], update_time_s=round(res["update_time_s"], 2))
+        if row["experiment"] in WAVE2:
+            cfg.update(anneal_epochs=hp.get("anneal", 0), free_bits=hp.get("fb", 0.0))
         if res["history"]:                                    # chỉ số trên tập KIỂM ĐỊNH ở epoch cuối, dùng để chọn siêu tham số
             last = res["history"][-1]
             cfg.update(val_mse=last["val_mse"], val_bce=last["val_bce"], val_kl=last["val_kl"],
@@ -167,15 +188,40 @@ def run_train_row(row: dict, ctx: Context) -> dict:
                     status=res["status"], notes="" if res["status"] == "ok" else f"loss không hữu hạn sau {res['epochs_done']} epoch", **extra)
     if model in ("DCGAN", "CGAN"):
         from src.gan.train import train_dcgan
-        variant = "baseline" if row["experiment"] == "E9" else (row["variant"] or "baseline")
+        wave2 = row["experiment"] in WAVE2
+        variant = "baseline" if (row["experiment"] == "E9" or wave2) else (row["variant"] or "baseline")
         bs = hp.get("bs", a.batch_size)
         lr_g = hp.get("lrg", hp.get("lr", a.lr or 2e-4))
         lr_d = hp.get("lrd", hp.get("lr"))                    # None: giữ lr_d của biến thể (2e-4 ở baseline)
+        monitor, snaps = None, None
+        if row["experiment"] in MONITORED:
+            from src.eval.fid import classifier_features
+            from src.eval.metrics import real_stats_cached
+            from src.eval.monitor import Monitor
+            clf, _ = ctx.classifier(row["dataset"])
+            real = real_stats_cached(row["dataset"], data.x_test, lambda x: classifier_features(clf, x),
+                                     os.path.join(ctx.cache, f"real_clf_{row['dataset']}.npz"))
+            monitor = Monitor(clf, real, z, ctx.device, n=1000 if hp.get("mon") else 2000, conditional=(model == "CGAN"))
+            snaps = tuple(e for e in (1, 2, 3, 5, 10, 20, 30, 40, 50, 60) if e <= epochs)
         res = train_dcgan(variant, z, seed, data, epochs=epochs, batch_size=bs, lr_g=lr_g, beta1=hp.get("b1", 0.5),
                           device=ctx.device, out_dir=out_dir, log=say, arch=arch, conditional=(model == "CGAN"),
-                          optimizer=hp.get("opt", "adam"), lr_d=lr_d, sched=hp.get("sched"))
+                          optimizer=hp.get("opt", "adam"), lr_d=lr_d, sched=hp.get("sched"),
+                          g_loss=hp.get("gloss", "ns"), d_steps=hp.get("dsteps", 1),
+                          use_bn=(bool(hp["bn"]) if "bn" in hp else None), r1_gamma=hp.get("r1"),
+                          ckpt_epochs=CKPT_EPOCHS if hp.get("ckpt") else (), budget_s=hp.get("budget", 0.0),
+                          monitor=monitor, monitor_every=hp.get("mon", 0), frame_every=500 if hp.get("mon") else 0,
+                          **({"snapshot_epochs": snaps} if snaps else {}))
         cfg.update(res["config"], n_params_g=res["n_params_g"], n_params_d=res["n_params_d"], epochs_done=res["epochs_done"],
                    sec_per_epoch=round(float(np.mean([h["sec"] for h in res["history"]])), 3) if res["history"] else None)
+        if res.get("budget_log"):
+            cfg.update(budget_log=res["budget_log"], update_time_s=round(res["update_time_s"], 2))
+        ep_mon = [m for m in res.get("monitor", []) if m["at"] == "epoch"]
+        if ep_mon:                                            # tóm tắt theo dõi: đủ để xếp loại hỏng/không hỏng ngay từ nhật ký
+            ent = [m["entropy_bits"] for m in ep_mon]
+            fd = [m["fd_light"] for m in ep_mon]
+            cfg.update(mon_last=ep_mon[-1], mon_min_entropy=min(ent), mon_min_entropy_epoch=ep_mon[ent.index(min(ent))]["epoch"],
+                       mon_best_fd=min(fd), mon_best_fd_epoch=ep_mon[fd.index(min(fd))]["epoch"],
+                       mon_min_classes=min(m["n_classes"] for m in ep_mon))
         return dict(experiment=row["experiment"], model=model, dataset=row["dataset"], latent_dim=z, seed=seed, epochs=epochs,
                     batch_size=bs, lr=lr_g, config_json=cfg, train_time_s=round(res["train_time_s"], 2),
                     loss_g_last="" if res["loss_g_last"] is None else res["loss_g_last"],
@@ -242,6 +288,12 @@ def cmd_eval(a) -> int:
     rows = select_rows(read_plan(a.plan), a)
     rows = [r for r in rows if r["experiment"] in EVAL_IMPLEMENTED]
     rows = [r for r in rows if not (r["experiment"] == "E9" and r["variant"].startswith("heldout"))]   # đã có AUROC lúc huấn luyện
+    w2 = [r for r in rows if r["experiment"] in WAVE2]
+    rows = [r for r in rows if r["experiment"] not in WAVE2]
+    if w2:
+        code = eval_wave2(a, w2)
+        if code or not rows:
+            return code
     ctx = Context(a)
     done = done_run_ids(a.log)
     diverged = diverged_run_ids(a.log)
@@ -308,6 +360,64 @@ def cmd_eval(a) -> int:
             except Exception as e:
                 traceback.print_exc()
                 log_run(path=a.log, run_id=f"{r['run_id']}-eval", experiment=r["experiment"], model=r["model"], dataset=ds,
+                        latent_dim=int(r["latent_dim"]), seed=int(r["seed"]), status="error", notes=repr(e)[:300])
+                if a.stop_on_error:
+                    return 1
+    return 0
+
+
+def eval_wave2(a, rows) -> int:
+    """Đo đợt 2 (E10 đến E15) bằng evaluate_extended: FID, FD-MNIST, MNIST IS, Inception IS, PRDC, độ nét, phân bố nhãn.
+    Mỗi checkpoint một dòng nhật ký `<run_id><hậu tố>-eval` (hậu tố: -epXX cho E12, -bXXX cho E14, rỗng cho các thí nghiệm khác).
+    E12 ở epoch 30 đo thêm FID theo số ảnh n (1k, 2k, 5k, 10k)."""
+    from src.eval.fid import classifier_features
+    from src.eval.metrics import evaluate_extended, real_stats_cached
+    ctx = Context(a)
+    done, diverged = done_run_ids(a.log), diverged_run_ids(a.log)
+    todo = []
+    for r in rows:
+        if r["run_id"] in diverged:
+            say(f"  bỏ qua {r['run_id']}: lượt huấn luyện đã phân kỳ, không có mô hình để đo")
+            continue
+        for suf, ck in eval_checkpoints(r, ctx.results):
+            if not os.path.exists(ck):
+                say(f"  bỏ qua {r['run_id']}{suf}: chưa có checkpoint ({ck})")
+            elif a.force or f"{r['run_id']}{suf}-eval" not in done:
+                todo.append((r, suf, ck))
+    say(f"Đánh giá đợt 2: {len(todo)} checkpoint.")
+    if a.dry_run or not todo:
+        return 0
+    inception = _inception(ctx)
+    for ds in sorted({r["dataset"] for r, _, _ in todo}):
+        data = ctx.data(ds)
+        clf, clf_info = ctx.classifier(ds)
+        real_feats = classifier_features(clf, data.x_test)
+        real_clf = real_stats_cached(ds, data.x_test, lambda x: classifier_features(clf, x), os.path.join(ctx.cache, f"real_clf_{ds}.npz"))
+        real_inc = real_stats_cached(ds, data.x_test, inception, os.path.join(ctx.cache, f"real_inception_{ds}.npz")) if inception else None
+        for r, suf, ck in [t for t in todo if t[0]["dataset"] == ds]:
+            if ctx.out_of_time():
+                say("Hết ngân sách thời gian; các checkpoint còn lại chưa đo.")
+                return 0
+            rid = f"{r['run_id']}{suf}-eval"
+            say(f"=== eval {rid}")
+            try:
+                t = time.time()
+                sizes = (1000, 2000, 5000, 10000) if (r["experiment"] == "E12" and suf == "-ep30") else None
+                ev = evaluate_extended(ck, clf, ctx.device, real_clf, real_feats, inception, real_inc, sizes=sizes)
+                keep = ("hist", "n_classes", "entropy_bits", "mean_conf", "cond_acc", "is_clf", "is_clf_sd", "is_inc", "is_inc_sd",
+                        "precision", "recall", "density", "coverage", "prdc_k", "lap_var", "hf_ratio", "by_n")
+                cfgj = {k: (round(v, 5) if isinstance(v, float) else v) for k, v in ev.items() if k in keep}
+                cfgj.update(source_run=r["run_id"], checkpoint=os.path.basename(ck), variant=r["variant"], n_samples=ev["n"],
+                            classifier_test_acc=clf_info["test_acc"], kaggle_kernel=ctx.kernel,
+                            fid_extractor="torchvision-inception_v3 (không phải bản TF của FID gốc)" if inception else None)
+                log_run(path=a.log, run_id=rid, experiment=r["experiment"], model=r["model"], dataset=ds, latent_dim=int(r["latent_dim"]),
+                        seed=int(r["seed"]), fid=ev.get("fid", ""), fid_clf=ev["fid_clf"], train_time_s=round(time.time() - t, 2),
+                        status="ok", notes="" if inception else "không tính FID (thiếu Inception)", config_json=cfgj)
+                say(f"   FID={ev.get('fid', float('nan')):.2f} FD-clf={ev['fid_clf']:.2f} IS-clf={ev['is_clf']:.2f} "
+                    f"P={ev['precision']:.3f} R={ev['recall']:.3f} lớp={ev['n_classes']} entropy={ev['entropy_bits']:.2f}")
+            except Exception as e:
+                traceback.print_exc()
+                log_run(path=a.log, run_id=rid, experiment=r["experiment"], model=r["model"], dataset=ds,
                         latent_dim=int(r["latent_dim"]), seed=int(r["seed"]), status="error", notes=repr(e)[:300])
                 if a.stop_on_error:
                     return 1

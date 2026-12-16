@@ -43,10 +43,31 @@ def kl_divergence(mu, logvar):
     return -0.5 * (1 + logvar - mu.pow(2) - logvar.exp()).sum() / mu.shape[0]
 
 
-def vae_loss(logits, x, mu, logvar, beta: float = 1.0):
+def vae_loss(logits, x, mu, logvar, beta: float = 1.0, free_bits: float = 0.0):
+    """Trả về (loss, bce, kl). `free_bits` > 0 (E10): KL của mỗi chiều (trung bình theo batch) chỉ bị phạt khi vượt ngưỡng,
+    loss dùng sum_j max(KL_j, free_bits); giá trị `kl` trả về vẫn là KL thật để ghi nhật ký."""
     bce = bce_loss(logits, x)
-    kl = kl_divergence(mu, logvar)
-    return bce + beta * kl, bce, kl
+    if free_bits <= 0:                                   # đúng công thức cũ (E1): giữ nguyên thứ tự phép tính để tái lập từng chữ số
+        kl = kl_divergence(mu, logvar)
+        return bce + beta * kl, bce, kl
+    kl_dim = -0.5 * (1 + logvar - mu.pow(2) - logvar.exp()).mean(0)
+    kl = kl_dim.sum()
+    return bce + beta * kl_dim.clamp(min=free_bits).sum(), bce, kl
+
+
+def latent_stats_of(model, x_train):
+    """Gaussian khớp lên mã của tập train (chỉ AE cần, để lấy mẫu sinh ảnh)."""
+    model.eval()
+    with torch.no_grad():
+        z_tr = torch.cat([model.encode(x_train[i:i + 5000]) for i in range(0, len(x_train), 5000)])
+    model.train()
+    return fit_gaussian(z_tr)
+
+
+def _save_mid(model, kind, z_dim, x_train, path, config):
+    """Checkpoint giữa chừng (E12 theo epoch, E14 theo giây GPU)."""
+    stats = latent_stats_of(model, x_train) if kind == "AE" else None
+    save_checkpoint(path, model, kind, z_dim, config, latent_stats=stats)
 
 
 @torch.no_grad()
@@ -98,9 +119,12 @@ def _snapshot(model, z_dim, x_train, out_dir, epoch, device):
 
 def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch_size: int = 128, lr: float = 1e-3,
                  beta: float = 1.0, device=None, out_dir: str = None, snapshot_epochs=SNAPSHOT_EPOCHS, log=print,
-                 arch: str = "mnist", optimizer: str = "adam", beta1: float = 0.9, weight_decay: float = 0.0, sched: str = None) -> dict:
+                 arch: str = "mnist", optimizer: str = "adam", beta1: float = 0.9, weight_decay: float = 0.0, sched: str = None,
+                 anneal_epochs: int = 0, free_bits: float = 0.0, ckpt_epochs=(), budget_s: float = 0.0) -> dict:
     """Huấn luyện một AE, VAE hoặc CVAE. Nếu có `out_dir`: lưu model.pt, history.json và lưới ảnh theo epoch.
-    `optimizer`, `beta1`, `weight_decay`, `sched` (E9): mặc định cho đúng Adam(lr) như E1, xem src/hparams.py."""
+    `optimizer`, `beta1`, `weight_decay`, `sched` (E9): mặc định cho đúng Adam(lr) như E1, xem src/hparams.py.
+    Đợt 2: `anneal_epochs`, `free_bits` (E10); `ckpt_epochs` lưu model_epXX.pt (E12); `budget_s` > 0 (E14): dừng khi tổng thời gian
+    các bước cập nhật đạt budget_s giây, lưu model_bXXX.pt ở 1/8, 1/4, 1/2 và toàn bộ ngân sách. Mặc định giữ đúng hành vi cũ."""
     device = device or data.x_train.device
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)           # lưới ảnh theo epoch được ghi ngay trong lúc huấn luyện
@@ -110,17 +134,27 @@ def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch
     opt = make_optimizer(model.parameters(), optimizer, lr, beta1, weight_decay)
     gen = make_generator(seed, device)
     history, status, t0 = [], "ok", time.time()
+    ck_cfg = {"seed": seed, "lr": lr, "beta": beta, "dataset": data.name, "arch": arch, "anneal_epochs": anneal_epochs, "free_bits": free_bits}
+    steps_per_epoch = -(-len(data.x_train) // batch_size)
+    clock = None
+    if budget_s:
+        from src.budget import BudgetClock, budget_marks
+        clock = BudgetClock(budget_marks(budget_s), device)
+    gstep, budget_log = 0, []
     for epoch in range(1, epochs + 1):
         model.train()
         if sched:
             set_epoch_lr(opt, lr, epoch, epochs, sched)
         t_ep = time.time()
         sums, steps = torch.zeros(3, device=device), 0
+        if clock:
+            clock.start()
         for idx in iterate_batches(len(data.x_train), batch_size, gen, device):
             x, y = data.x_train[idx], data.y_train[idx]
             if variational:
                 logits, mu, logvar = model(x, y)
-                loss, bce, kl = vae_loss(logits, x, mu, logvar, beta)
+                b_t = beta * min(1.0, gstep / (anneal_epochs * steps_per_epoch)) if anneal_epochs else beta
+                loss, bce, kl = vae_loss(logits, x, mu, logvar, b_t, free_bits)
             else:
                 logits, _ = model(x, y)
                 bce = bce_loss(logits, x)
@@ -130,6 +164,19 @@ def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch
             opt.step()
             sums += torch.stack([loss.detach(), bce.detach(), kl.detach()])
             steps += 1
+            gstep += 1
+            if clock and gstep % 20 == 0:
+                for mark in clock.crossed():
+                    clock.pause()
+                    if out_dir:
+                        _save_mid(model, kind, z_dim, data.x_train, os.path.join(out_dir, f"model_b{int(mark):03d}.pt"),
+                                  {**ck_cfg, "budget_mark_s": mark, "epoch": epoch, "step": gstep})
+                    budget_log.append({"mark_s": mark, "epoch": epoch, "step": gstep})
+                    clock.start()
+                if clock.done():
+                    break
+        if clock:
+            clock.pause()
         tr = (sums / max(steps, 1)).tolist()
         val = evaluate_recon(model, data.x_val, seed=0, y=data.y_val)
         history.append({"epoch": epoch, "train_loss": tr[0], "train_bce": tr[1], "train_kl": tr[2], "val_bce": val["bce"],
@@ -140,13 +187,19 @@ def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch
             break
         if out_dir and snapshot_epochs and epoch in snapshot_epochs:
             _snapshot(model, z_dim, data.x_train, out_dir, epoch, device)
+        if out_dir and epoch in (ckpt_epochs or ()):
+            _save_mid(model, kind, z_dim, data.x_train, os.path.join(out_dir, f"model_ep{epoch:02d}.pt"), {**ck_cfg, "epoch": epoch})
+        if clock and clock.done():
+            log(f"  [{kind} z={z_dim} s={seed}] hết ngân sách {budget_s:.0f}s GPU ở epoch {epoch} (bước {gstep})")
+            break
         if epoch == 1 or epoch % 10 == 0 or epoch == epochs:
             log(f"  [{kind} z={z_dim} s={seed}] epoch {epoch:2d}/{epochs} loss={tr[0]:.2f} bce={tr[1]:.2f} kl={tr[2]:.2f} "
                 f"val_mse={val['recon_mse']:.5f} ({time.time() - t_ep:.1f}s)")
     train_time = time.time() - t0
     test = evaluate_recon(model, data.x_test, seed=0, y=data.y_test)
     result = {"status": status, "train_time_s": train_time, "metrics": test, "history": history,
-              "n_params": count_params(model), "epochs_done": len(history)}
+              "n_params": count_params(model), "epochs_done": len(history), "budget_log": budget_log,
+              "update_time_s": clock.used if clock else None}
     if out_dir:
         stats = None
         if kind == "AE" and status == "ok":
@@ -156,8 +209,9 @@ def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch
             stats = fit_gaussian(z_tr)
         save_checkpoint(os.path.join(out_dir, "model.pt"), model, kind, z_dim,
                         {"seed": seed, "epochs": epochs, "batch_size": batch_size, "lr": lr, "beta": beta, "dataset": data.name, "arch": arch,
-                         "optimizer": optimizer, "beta1": beta1, "weight_decay": weight_decay, "sched": sched},
+                         "optimizer": optimizer, "beta1": beta1, "weight_decay": weight_decay, "sched": sched,
+                         "anneal_epochs": anneal_epochs, "free_bits": free_bits},
                         latent_stats=stats)
-        json.dump({"history": history, "test": test, "train_time_s": train_time, "n_params": result["n_params"]},
+        json.dump({"history": history, "test": test, "train_time_s": train_time, "n_params": result["n_params"], "budget_log": budget_log},
                   open(os.path.join(out_dir, "history.json"), "w"), indent=1)
     return result
