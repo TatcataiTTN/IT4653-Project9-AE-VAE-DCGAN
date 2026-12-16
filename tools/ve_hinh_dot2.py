@@ -565,19 +565,27 @@ def e15():
         return
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
     for ax, A, lab, cmap in ((axes[0], M, "FID trung bình (3 seed)", "viridis_r"), (axes[1], S, "độ lệch chuẩn FID giữa seed", "magma_r")):
-        im = ax.imshow(np.log10(A) if lab.startswith("FID") else A, cmap=cmap)
+        from matplotlib.colors import LogNorm
+        norm = LogNorm(vmin=np.nanmin(A), vmax=np.nanmax(A)) if lab.startswith("FID") else None
+        im = ax.imshow(A, cmap=cmap, norm=norm)
         for i in range(4):
             for j in range(4):
                 txt = "—" if np.isnan(A[i, j]) else vn(A[i, j], 1)
                 if BAD[i, j]:
                     txt += f"\n× {BAD[i, j]}/{N[i, j]}"
-                ax.text(j, i, txt, ha="center", va="center", color="white", fontsize=11)
+                rgb = im.cmap(im.norm(A[i, j]))[:3] if not np.isnan(A[i, j]) else (1, 1, 1)
+                lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
+                ax.text(j, i, txt, ha="center", va="center", color="black" if lum > 0.55 else "white", fontsize=12)
         ax.set_xticks(range(4), [x.replace("e-", "·10⁻").replace("5·", "5·").replace("1·", "1·") for x in lrs])
         ax.set_yticks(range(4), [x.replace("e-", "·10⁻") for x in lrs])
         ax.set_xlabel("lr của D")
         ax.set_ylabel("lr của G")
-        ax.set_title(f"E15. {lab}" + (" (màu: log10)" if lab.startswith("FID") else ""))
-        fig.colorbar(im, ax=ax, fraction=0.04)
+        ax.set_title(f"E15. {lab}")
+        cb = fig.colorbar(im, ax=ax, fraction=0.04)
+        if norm is not None:
+            from matplotlib.ticker import FuncFormatter, NullFormatter
+            cb.ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
+            cb.ax.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: f"{v:g}" if v in (12, 15, 20) else ""))
     save(fig, "E15_ban_do_lr.png")
     tab = ["| lr G \\ lr D | " + " | ".join(lrs) + " |", "|" + "---|" * 5]
     for i, g in enumerate(lrs):
