@@ -1,10 +1,10 @@
 # Bảng tổng hợp sinh tự động từ nhật ký
 
-Nguồn: `nhat_ky_thi_nghiem.csv`; 132 dòng nhật ký, mã (git) 82fef1f, c0576a8, f942450.
+Nguồn: `nhat_ky_thi_nghiem.csv`; 877 dòng nhật ký, mã (git) 199dad9, 82fef1f, c0576a8, ebb79f4, f942450.
 
-Khảo sát siêu tham số (ngoài kế hoạch chính, `docs/sieu-tham-so.md`): E9 0/104.
+Khảo sát siêu tham số (ngoài kế hoạch chính, `docs/sieu-tham-so.md`): E9 104/104.
 
-Kernel đã chạy: nghiatruongtuan/btl-e1 (36 dòng), nghiatruongtuan/btl-e4-a (12 dòng), nghiatruongtuan/btl-ext2 (36 dòng), trngtunngha/btl-e4-b (12 dòng), trngtunngha/btl-ext (36 dòng)
+Kernel đã chạy: nghiatruongtuan/btl-d2-e11 (42 dòng), nghiatruongtuan/btl-d2-e12 (90 dòng), nghiatruongtuan/btl-d3-e17 (36 dòng), nghiatruongtuan/btl-d3-e9a (56 dòng), nghiatruongtuan/btl-e1 (36 dòng), nghiatruongtuan/btl-e4-a (12 dòng), nghiatruongtuan/btl-ext2 (36 dòng), trngtunngha/btl-d2-e10 (104 dòng), trngtunngha/btl-d2-e13 (24 dòng), trngtunngha/btl-d3-e18 (48 dòng), trngtunngha/btl-d3-e9b (55 dòng), trngtunngha/btl-e4-b (12 dòng), trngtunngha/btl-ext (36 dòng), truongvankhanh/btl-d2-e14 (75 dòng), truongvankhanh/btl-d2-e15 (96 dòng), truongvankhanh/btl-d3-e16 (62 dòng), truongvankhanh/btl-d3-e9c (57 dòng)
 
 ## E1: sai số tái tạo theo chiều ẩn z (tập test)
 
@@ -96,6 +96,68 @@ AUROC dưới 0,5 nghĩa là chữ số 'bất thường' được tái tạo T�
 | CGAN | 1 | 1/1 | — | 6.47 (n=1) | 6.16 (n=1) | 0.992 (n=1) |
 
 cond_acc = tỉ lệ ảnh sinh theo nhãn y mà bộ phân loại gán đúng y; không bị chặn cứng bởi độ chính xác test của bộ phân loại: ảnh sinh có thể rõ nét, điển hình hơn ảnh test; chỉ số chỉ cho biết bộ phân loại đồng ý với nhãn, không bảo đảm ảnh đúng.
+
+## E9: khảo sát siêu tham số của VAE (z=32). Chọn theo val_neg_elbo (−ELBO trên tập kiểm định, beta = 1)
+
+| Biến thể | n seed | đạt | val_neg_elbo (chọn) | val_mse | recon_mse test | KL | chiều hoạt động | FID val |
+|---|---|---|---|---|---|---|---|---|
+| (gốc) Adam 1e-3, batch 128, beta 1 | 3 | 3/3 | — | — | 0.00618 ± 0.00010 | 26.4 ± 0.8 | 31.7 ± 0.6 | — |
+| beta_0.5 | 3 | 3/3 | 103 ± 0 | 0.00450 ± 0.00006 | 0.00442 ± 0.00006 | 39.0 ± 0.7 | 32.0 ± 0.0 | 40.8 ± 0.3 |
+| beta_2 | 3 | 3/3 | 101 ± 0 | 0.00921 ± 0.00010 | 0.00911 ± 0.00009 | 16.9 ± 0.7 | 23.7 ± 0.6 | 41.7 ± 1.6 |
+| beta_4 | 3 | 3/3 | 112 ± 0 | 0.0147 ± 0.0001 | 0.0145 ± 0.0001 | 10.2 ± 0.1 | 14.0 ± 0.0 | 51.2 ± 1.0 |
+| bs_256 | 3 | 3/3 | 99.2 ± 0.0 | 0.00617 ± 0.00007 | 0.00609 ± 0.00007 | 26.3 ± 0.8 | 32.0 ± 0.0 | 40.2 ± 0.5 |
+| bs_64 | 3 | 3/3 | 97.9 ± 0.1 | 0.00621 ± 0.00005 | 0.00617 ± 0.00005 | 25.7 ± 0.7 | 31.0 ± 1.0 | 37.1 ± 1.2 |
+| ep_60 | 3 | 3/3 | 96.8 ± 0.2 | 0.00619 ± 0.00001 | 0.00613 ± 0.00000 | 25.3 ± 0.4 | 29.7 ± 2.1 | 35.2 ± 1.0 |
+| lr_3e-3 | 3 | 3/3 | 98.6 ± 0.3 | 0.00663 ± 0.00005 | 0.00658 ± 0.00005 | 25.5 ± 1.0 | 28.0 ± 1.0 | 37.6 ± 1.3 |
+| lr_3e-4 | 3 | 3/3 | 101 ± 0 | 0.00606 ± 0.00004 | 0.00596 ± 0.00004 | 27.4 ± 0.2 | 32.0 ± 0.0 | 43.5 ± 1.2 |
+| opt_adamw | 3 | 3/3 | 98.6 ± 0.2 | 0.00627 ± 0.00013 | 0.00619 ± 0.00011 | 26.3 ± 0.7 | 31.7 ± 0.6 | 38.8 ± 1.2 |
+| opt_rmsprop | 3 | 3/3 | 98.6 ± 0.4 | 0.00638 ± 0.00007 | 0.00631 ± 0.00006 | 25.7 ± 0.0 | 30.0 ± 1.0 | 38.3 ± 0.6 |
+| opt_sgd+lr_1e-2 | 3 | 0/3 | — | — | — | — | — | — |
+| opt_sgd+lr_1e-3 | 3 | 3/3 | 103 ± 0 | 0.00681 ± 0.00018 | 0.00663 ± 0.00016 | 27.7 ± 0.8 | 32.0 ± 0.0 | 48.3 ± 1.9 |
+| opt_sgd+lr_1e-4 | 3 | 3/3 | 107 ± 0 | 0.00723 ± 0.00005 | 0.00703 ± 0.00005 | 28.4 ± 0.1 | 32.0 ± 0.0 | 66.7 ± 0.6 |
+| sched_cos | 3 | 3/3 | 99.0 ± 0.1 | 0.00580 ± 0.00003 | 0.00571 ± 0.00003 | 26.8 ± 0.0 | 32.0 ± 0.0 | 41.2 ± 1.2 |
+
+Mỗi biến thể đổi một thứ so với cấu hình gốc. Chênh lệch nhỏ hơn độ lệch chuẩn giữa các seed thì không kết luận.
+
+## E9: khảo sát tốc độ học của AE (z=32). Chọn theo val_mse
+
+| Biến thể | n seed | đạt | val_mse (chọn) | recon_mse test |
+|---|---|---|---|---|
+| (gốc) Adam 1e-3, batch 128, beta 1 | 3 | 3/3 | — | 0.00317 ± 0.00000 |
+| ep_60 | 3 | 3/3 | 0.00312 ± 0.00007 | 0.00306 ± 0.00008 |
+| lr_3e-3 | 3 | 3/3 | 0.00344 ± 0.00011 | 0.00337 ± 0.00010 |
+| lr_3e-4 | 3 | 3/3 | 0.00351 ± 0.00001 | 0.00341 ± 0.00002 |
+
+Mỗi biến thể đổi một thứ so với cấu hình gốc. Chênh lệch nhỏ hơn độ lệch chuẩn giữa các seed thì không kết luận.
+
+## E9: khảo sát siêu tham số của GAN (z=32 trừ dòng z_100). Chọn theo FID trên tập kiểm định
+
+| Biến thể | n seed | đạt | FID val (chọn) | FID test | FD-MNIST | số lớp | loss D cuối |
+|---|---|---|---|---|---|---|---|
+| (gốc) baseline | 3 | 3/3 | — | 12.2 ± 0.8 | 33.0 ± 1.1 | 10 | 0.833 ± 0.006 |
+| b1_0.0 | 3 | 3/3 | 13.9 ± 0.8 | 12.7 ± 0.8 | 28.3 ± 3.8 | 10 | 0.990 ± 0.031 |
+| b1_0.9 | 3 | 3/3 | 22.9 ± 2.0 | 21.3 ± 1.9 | 109 ± 5 | 10 | 0.415 ± 0.028 |
+| bs_256 | 3 | 3/3 | 18.1 ± 2.9 | 17.0 ± 2.9 | 42.8 ± 3.2 | 10 | 0.933 ± 0.012 |
+| bs_64 | 3 | 3/3 | 11.7 ± 0.7 | 10.5 ± 0.6 | 31.9 ± 1.9 | 10 | 0.706 ± 0.035 |
+| ep_60 | 3 | 3/3 | 9.74 ± 0.27 | 8.59 ± 0.34 | 27.6 ± 1.4 | 10 | 0.755 ± 0.034 |
+| lr_1e-4 | 3 | 3/3 | 17.5 ± 1.6 | 16.0 ± 1.5 | 52.2 ± 4.6 | 10 | 0.780 ± 0.036 |
+| lr_4e-4 | 3 | 3/3 | 12.5 ± 1.1 | 11.3 ± 1.2 | 27.9 ± 1.6 | 10 | 0.805 ± 0.038 |
+| lrg_1e-4+lrd_4e-4 | 3 | 3/3 | 17.0 ± 1.4 | 15.8 ± 1.3 | 46.0 ± 3.0 | 10 | 0.533 ± 0.047 |
+| opt_rmsprop | 3 | 3/3 | 13.7 ± 0.5 | 12.5 ± 0.5 | 28.3 ± 2.0 | 10 | 0.964 ± 0.021 |
+| sched_cos | 3 | 3/3 | 15.1 ± 0.3 | 13.8 ± 0.2 | 60.4 ± 2.8 | 10 | 0.582 ± 0.010 |
+| z_100 | 3 | 3/3 | 15.4 ± 1.5 | 14.0 ± 1.4 | 40.1 ± 1.9 | 10 | 0.700 ± 0.054 |
+
+Mỗi biến thể đổi một thứ so với cấu hình gốc. Chênh lệch nhỏ hơn độ lệch chuẩn giữa các seed thì không kết luận.
+
+## E9: AUROC phát hiện bất thường theo chiều ẩn (trung bình trên các chữ số)
+
+| z | n seed | đạt | AUROC |
+|---|---|---|---|
+| 8 | 1 | 10/10 | 0.872 ± 0.201 |
+| 32 | 1 | 10/10 | 0.704 ± 0.246 |
+| 128 | 1 | 10/10 | 0.599 ± 0.221 |
+
+Độ lệch chuẩn tính giữa các chữ số bị loại, không phải giữa các seed.
 
 ## Hình
 

@@ -1,0 +1,24 @@
+{
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": NaN,
+   "train_bce": NaN,
+   "train_kl": NaN,
+   "val_bce": NaN,
+   "val_kl": NaN,
+   "val_mse": NaN,
+   "sec": 2.871208667755127
+  }
+ ],
+ "test": {
+  "recon_mse": NaN,
+  "bce": NaN,
+  "kl": NaN,
+  "active_units": 0,
+  "n": 10000
+ },
+ "train_time_s": 2.8713419437408447,
+ "n_params": 573665,
+ "budget_log": []
+}

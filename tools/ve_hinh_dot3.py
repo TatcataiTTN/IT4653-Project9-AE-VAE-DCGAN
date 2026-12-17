@@ -198,7 +198,7 @@ def e18():
     real = next((x for d in res.values() for x in d["real"] if x is not None), None)
     gan = [(ev(f"E12-DCGAN-z32-ckpt1-s{s}", "-ep30") or {}).get("cfg", {}).get("lap_var") for s in range(3)]
     gan = [x for x in gan if x is not None]
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.6))
     ax = axes[0]
     xs = np.arange(len(RECON))
     for k, (mdl, key, lab, off, hatch) in enumerate((("AE", "rlap", "AE, ảnh tái tạo", -0.3, ""), ("AE", "lap", "AE, ảnh sinh", -0.1, "//"),
@@ -212,7 +212,8 @@ def e18():
     ax.set_xticks(xs, list(RECON.values()), rotation=15)
     ax.set_ylabel("phương sai Laplacian (cao là nét)")
     ax.set_title("E18. Độ nét theo hàm tái tạo")
-    ax.legend(fontsize=9, ncol=2)
+    ax.set_ylim(0, (real or 0.16) * 1.08)
+    ax.legend(fontsize=10, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.2), frameon=False)
     ax = axes[1]
     for (mdl, r_), d in res.items():
         if d["fid"] and d["lap"]:
@@ -220,9 +221,9 @@ def e18():
                        label=f"{mdl}, {r_}")
     ax.set_xlabel("độ nét ảnh sinh (phương sai Laplacian)")
     ax.set_ylabel("FID (thấp là tốt)")
-    ax.set_yscale("log")
-    ax.set_title("E18. Nét hơn có tốt hơn theo FID không")
-    ax.legend(fontsize=9, ncol=2)
+    ax.set_ylim(0, None)
+    ax.set_title("E18. Độ nét ảnh sinh và FID")
+    ax.legend(fontsize=10, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.2), frameon=False)
     save(fig, "E18_do_net.png")
     from PIL import Image
     ims = [(RECON[r_], os.path.join(RES, f"E18-VAE-z32-{r_}-s0", "recon16.png")) for r_ in RECON]
