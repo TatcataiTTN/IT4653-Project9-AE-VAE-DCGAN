@@ -1,0 +1,10 @@
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Cấu hình} & \textbf{Lượt có sụp} & \textbf{Tỉ lệ thời gian sụp} & \textbf{Đủ lớp ở cuối} & \textbf{FD nhẹ cuối từng seed} & \textbf{FID cuối} \\
+\midrule
+baseline & 0/3 & 0\,\% & 3/3 & 28; 34; 28 & 8,6 ± 0,3 \\
+$z = 2$ & 3/3 & 3\,\% & 3/3 & 148; 166; 194 & 49,4 ± 2,0 \\
+bỏ mẹo DCGAN & 3/3 & 100\,\% & 0/3 & 1844; 2188; 2188 & 330,5 ± 0,7 \\
+bão hòa + lr D $10^{-3}$ & 3/3 & 77\,\% & 3/3 & 1151; 69; 690 & 222,5 ± 183,4 \\
+\bottomrule
+\end{tabular}

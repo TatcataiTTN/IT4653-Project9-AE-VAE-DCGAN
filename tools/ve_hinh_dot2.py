@@ -319,6 +319,11 @@ def e11():
             ep = (1, 3, 10, 30)
             grid_strip([os.path.join(RES, p[0]["run_id"], f"samples_epoch{e:02d}.png") for e in ep], [f"epoch {e}" for e in ep],
                        f"E11_luoi_{v.replace('+', '_')}.png", scale=0.9)
+    # F11.5 epoch 30, bốn biến thể đặt cạnh nhau (seed 0): ổn, hỏng vì loss bão hòa, sụp khi bỏ mẹo DCGAN, R1 cứu lại
+    pick = [v for v in ("baseline", "gloss_sat+lrd_1e-3", "bn_0+lr_1e-3+b1_0.9", "bn_0+lr_1e-3+b1_0.9+r1_10") if plan("E11", variant=v, seed=0)]
+    if pick:
+        grid_strip([os.path.join(RES, plan("E11", variant=v, seed=0)[0]["run_id"], "samples_epoch30.png") for v in pick],
+                   [E11_NAMES[v] for v in pick], "E11_so_sanh_epoch30.png", scale=0.9)
     # F11.5 bảng
     tab = ["| Biến thể | Hỏng / số lượt | Lý do | FID | FD-MNIST | Entropy cuối | Lớp ít nhất (cuối) | Chuẩn grad G (trung vị) |", "|" + "---|" * 8]
     NUM["E11"] = {}
