@@ -33,8 +33,8 @@ CHUONG = {
 MUC = {  # mục con của từng chương, đúng tên trong báo cáo
     1: [("1.1", "Bối cảnh và động lực"), ("1.2", "Đóng góp và phân công"), ("1.3", "Mục tiêu đo được")],
     2: [("2.1", "Cơ sở lý thuyết"), ("2.2", "Dữ liệu"), ("2.3", "Phương pháp")],
-    3: [("3.1", "Thí nghiệm và kết quả (E1 đến E8)"), ("3.2", "Phân tích và thảo luận")],
-    4: [("4", "Kết luận: đối chiếu năm mục tiêu"), ("4", "Hướng phát triển")],
+    3: [("3.1", "Thí nghiệm và kết quả (E1 đến E8)"), ("3.2", "Phân tích và thảo luận"), ("3.3", "Thí nghiệm bổ sung (E10 đến E15)")],
+    4: [("4", "Kết luận: đối chiếu năm mục tiêu"), ("4", "Kết luận: đợt thí nghiệm thứ hai"), ("4", "Hướng phát triển")],
 }
 
 # (chương, mục, tiêu đề cũ hoặc "@tên slide gộp", tiêu đề mới, người nói[, dòng dẫn thay câu cũ]).
@@ -75,8 +75,19 @@ BO_CUC = [
     (3, "3.2", "@vi_sao", "3.2 Phân tích: vì sao có các kết quả trên", TU),
     (3, "3.2", "@han_che", "3.2 Lỗi và hạn chế", TU),
 
+    # Mục 3.3 (đợt 2, 16/12/2026): Nghĩa thiết kế, chạy và trình bày; nội dung ở dot2_slides.py
+    (3, "3.3", "@d2_tong", "3.3 Đợt hai: bốn câu hỏi, sáu thí nghiệm", NG),
+    (3, "3.3", "@d2_e10", "3.3 Rate–distortion của VAE (E10)", NG),
+    (3, "3.3", "@d2_e11a", "3.3 Ba sự cố của GAN (E11): gradient biến mất", NG),
+    (3, "3.3", "@d2_e11b", "3.3 Ba sự cố của GAN (E11): mode collapse và R1", NG),
+    (3, "3.3", "@d2_e12", "3.3 So sánh chính với năm seed (E12)", NG),
+    (3, "3.3", "@d2_e13", "3.3 Tiến trình sụp đổ (E13)", NG),
+    (3, "3.3", "@d2_e14", "3.3 Cùng chi phí tính toán (E14)", NG),
+    (3, "3.3", "@d2_e15", "3.3 Bản đồ tốc độ học (E15)", NG),
+
     (4, "4", "4 trên 5 mục tiêu đo được đạt", "4. Kết luận: đối chiếu năm mục tiêu", NG),
-    (4, "4", "Năm hướng nối tiếp từ chính kết quả của nhóm", "4. Hướng phát triển", NG),
+    (4, "4", "@d2_ket_luan", "4. Kết luận: đợt thí nghiệm thứ hai", NG),
+    (4, "4", "@huong_moi", "4. Hướng phát triển", NG),
 ]
 
 # Người làm (khi khác người nói): người làm kiểm tra chéo lời nói trước buổi bảo vệ và trả lời câu hỏi về slide đó.
@@ -114,6 +125,7 @@ def _go(n, text):
 
 # ------------------------------------------------------------------ slide mới (gộp, viết ngắn)
 from bao_ve_them import REFS, cite, formula     # noqa: E402
+import dot2_slides as D2S                       # noqa: E402
 
 LEAD = {
     "@boi_canh": "Ý tưởng của ba họ vẫn nằm trong mô hình sinh hiện nay",
@@ -129,8 +141,8 @@ LEAD = {
     "@ke_hoach": None,          # dùng tiêu đề cũ của slide các lượt chạy
     "@e4": "Không lượt GAN nào hỏng trong 12 lượt; bỏ BatchNorm làm GAN chậm ra chữ số",
     "@e7_e8": "Chữ số lạ vẫn có thể được tái tạo tốt; mô hình có nhãn sinh đúng chữ số yêu cầu",
-    "@vi_sao": "Bốn giải thích khớp với số đo, nhưng chưa được kiểm bằng thí nghiệm riêng",
-    "@han_che": "Ba seed và FID của torchvision giới hạn độ chắc của một số kết luận",
+    "@vi_sao": "Bốn giải thích khớp với số đo; giải thích đầu tiên được E10 kiểm ở mục 3.3",
+    "@han_che": "Ba seed và 30 epoch cố định đã được kiểm lại ở mục 3.3; FID của torchvision vẫn là giới hạn",
 }
 
 
@@ -283,12 +295,12 @@ def _vi_sao(old, so):
             ["GAN có FID thấp nhất", "Ảnh VAE mờ, nhiều ảnh AE đứt nét", "BCE từng pixel cho ảnh trung bình; D phạt ảnh mờ"],
             ["Bỏ BatchNorm làm FID tăng", f"FID gấp {so['nobn']} lần; ảnh epoch 1 có sọc", "Mất cơ chế giữ thang kích hoạt theo batch"]]
     return (tbl(["Kết quả", "Bằng chứng đo được", "Giải thích [suy luận]"], rows, "dense")
-            + src(f"Kiểm bằng β-VAE {cite('higgins17')}, nội suy cầu {cite('white16')}, tách BatchNorm ở G và D: hướng phát triển ở chương 4. "
+            + src(f"β-VAE {cite('higgins17')}: đã kiểm ở E10 (mục 3.3). Nội suy cầu {cite('white16')}, tách BatchNorm ở G và D: hướng phát triển ở chương 4. "
                   f"Posterior collapse: Bowman 2016 {cite('bowman16')}; Burda 2016 {cite('burda16')}."))
 
 
 def _phan_cong(old, so):
-    rows = [["Trương Tuấn Nghĩa", "Bộ chạy, nhật ký, E5; biên tập", "Mở đầu, chương 1; chương 4", "–"],
+    rows = [["Trương Tuấn Nghĩa", "Hạ tầng, E5, E10–E15", "Chương 1; 3.3; chương 4", "–"],
             ["Đào Duy Tân", "DCGAN; E4", "Lý thuyết, dữ liệu, vào/ra, kiến trúc, tối ưu", "Trần Hoàng Long, Nguyễn Thu Tươi"],
             ["Trần Hoàng Long", "AE, VAE; E1, E2", "CVAE, CGAN, mã nguồn, nhật ký; kết quả E1, E2", "Nguyễn Thu Tươi, Trương Tuấn Nghĩa"],
             ["Nguyễn Thu Tươi", "Đo chất lượng; E6 đến E8", "So sánh E3, E4, mở rộng, phân tích, hạn chế", "Đào Duy Tân, Trương Tuấn Nghĩa"]]
@@ -298,11 +310,11 @@ def _phan_cong(old, so):
 
 
 def _han_che(old, so):
-    rows = [["Ba seed mỗi cấu hình", "Chênh lệch cỡ một độ lệch chuẩn không đủ để kết luận"],
-            ["FID của torchvision", "Chỉ so sánh trong bài; FID gộp độ nét và độ phủ làm một số"],
-            ["Ngân sách cố định 30 epoch", "Siêu tham số không chọn lại cho từng mô hình"],
-            ["Bộ phân loại có sai số", "Histogram nhãn và cond_acc lệch cỡ sai số đó"]]
-    return tbl(["Hạn chế", "Ảnh hưởng tới kết luận"], rows, "dense") + src("Báo cáo mục 3.2, đoạn Lỗi và hạn chế.")
+    rows = [["Ba seed mỗi cấu hình", "Chênh lệch cỡ một độ lệch chuẩn không đủ để kết luận", "E12: so sánh chính với 5 seed"],
+            ["FID của torchvision", "Chỉ so sánh trong bài; FID gộp độ nét và độ phủ", "E12: thêm precision, recall"],
+            ["Ngân sách cố định 30 epoch", "Siêu tham số không chọn lại cho từng mô hình", "E14: cùng giây GPU; E15: lưới lr"],
+            ["Bộ phân loại có sai số", "Histogram nhãn và cond_acc lệch cỡ sai số đó", "Còn nguyên"]]
+    return tbl(["Hạn chế", "Ảnh hưởng tới kết luận", "Đợt hai"], rows, "dense") + src("Báo cáo mục 3.2, đoạn Lỗi và hạn chế; mục 3.3.")
 
 
 BUILDERS = {"@boi_canh": _boi_canh, "@lo_trinh": _lo_trinh, "@du_lieu": _du_lieu, "@io": _io, "@ham_mat_mat": _ham_mat_mat,
@@ -310,14 +322,14 @@ BUILDERS = {"@boi_canh": _boi_canh, "@lo_trinh": _lo_trinh, "@du_lieu": _du_lieu
             "@ke_hoach": _ke_hoach, "@e4": _e4, "@e7_e8": _e7_e8, "@vi_sao": _vi_sao, "@han_che": _han_che}
 
 
-def _tai_lieu(n_part=2):
+def _tai_lieu(n_part=3):
     """Danh mục tài liệu gọn: mỗi dòng một bài, chia n_part slide."""
     size = (len(REFS) + n_part - 1) // n_part
     out = []
     for k in range(n_part):
         part = REFS[k * size:(k + 1) * size]
         li = "".join(f'<li><span class="rn">[{k * size + i + 1}]</span> {r}</li>' for i, (_, r) in enumerate(part))
-        out.append(("slide", "Tài liệu tham khảo", f'<div class="mdeck-slide th0" data-smax="1"><h2>Tài liệu tham khảo ({k + 1}/{n_part})</h2><ul class="reflist">{li}</ul></div>'))
+        out.append(("slide", "Tài liệu tham khảo", f'<div class="mdeck-slide th0" data-smax="{1 if n_part < 3 else 1.3}"><h2>Tài liệu tham khảo ({k + 1}/{n_part})</h2><ul class="reflist">{li}</ul></div>'))
     return out
 
 
@@ -331,16 +343,18 @@ def _tong_quan(so, n_of):
              f"FID: GAN {so['gan']} &lt; VAE {so['vae']} &lt; AE {so['ae']}" + ("; giữ nguyên trên Fashion-MNIST" if so["e5"] else "")],
             ["3. Thành phần nào của DCGAN quyết định chất lượng và độ ổn định",
              _go(n_of("3.1 Bốn biến thể GAN (E4): độ ổn định"), "E4"),
-             f"Chỉ bỏ BatchNorm làm FID tăng rõ ({so['nobn']} lần); không lượt nào hỏng"]]
+             f"Chỉ bỏ BatchNorm làm FID tăng rõ ({so['nobn']} lần); không lượt nào hỏng"],
+            ["4. Kết luận có vững, GAN hỏng khi nào",
+             _go(n_of("3.3 Đợt hai: bốn câu hỏi, sáu thí nghiệm"), "E10 đến E15"),
+             "Vững (5 seed, cùng giây GPU); GAN hỏng khi loss bão hòa, bỏ mẹo DCGAN"]]
     return (tbl(["Câu hỏi của báo cáo", "Thí nghiệm", "Câu trả lời"], rows, "dense")
-            + callout("good", "Cách làm", f"Ba họ dùng chung một decoder, cùng dữ liệu, cùng 30 epoch, ba seed: {so['runs']} lượt chạy theo kế hoạch. "
-                      f"Kết quả: {so['ok']} trên {so['goals']} mục tiêu đo được đạt."))
+            + callout("good", "Cách làm", f"Chung decoder, cùng dữ liệu, 30 epoch, ba seed: {so['runs']} lượt đợt một; {so['ok']}/{so['goals']} mục tiêu đạt."))
 
 
 def _muc_luc(chap_ranges, pl_start, ref_start):
     li = "".join(f'<li>{_go(a, f"<b>{k}.</b> {CHUONG[k][0]}")}<span class="rng">slide {a} đến {b}</span>'
                  f'<div class="sub">{" · ".join(n for _, n in MUC[k])}</div></li>' for k, (a, b) in chap_ranges.items())
-    li += (f'<li>{_go(ref_start, "Tài liệu tham khảo")}<span class="rng">slide {ref_start}, {ref_start + 1}</span></li>'
+    li += (f'<li>{_go(ref_start, "Tài liệu tham khảo")}<span class="rng">slide {ref_start} đến {ref_start + 2}</span></li>'
            f'<li>{_go(pl_start, "Phụ lục: ảnh và kết quả bổ sung, khảo sát siêu tham số")}<span class="rng">từ slide {pl_start}</span></li>')
     return f'<ol class="agenda">{li}</ol>'
 
@@ -436,9 +450,9 @@ def sap_xep(d, so, out_json):
             plan.append({"so": i, "loai": "mục lục", "tieu_de": "Nội dung trình bày", "nguoi": NG})
         elif kind == "overview":
             body = _tong_quan(so, lambda t: num[t])
-            items.append(("slide", "Tổng quan", f'<div class="mdeck-slide th0"><h2>Tổng quan: ba câu hỏi và câu trả lời</h2>'
+            items.append(("slide", "Tổng quan", f'<div class="mdeck-slide th0"><h2>Tổng quan: bốn câu hỏi và câu trả lời</h2>'
                                                 f'<p class="lead">Ba họ cùng decoder, cùng ngân sách: khác biệt đến từ hàm mục tiêu</p>{body}</div>'))
-            plan.append({"so": i, "loai": "tổng quan", "tieu_de": "Tổng quan: ba câu hỏi và câu trả lời", "nguoi": NG})
+            plan.append({"so": i, "loai": "tổng quan", "tieu_de": "Tổng quan: bốn câu hỏi và câu trả lời", "nguoi": NG})
         elif kind == "divider":
             sub = []
             ch = [x for x in BO_CUC if x[0] == e]
@@ -453,7 +467,11 @@ def sap_xep(d, so, out_json):
             plan.append({"so": i, "loai": "mở chương", "chuong": e, "tieu_de": f"Chương {e}. {CHUONG[e][0]}", "nguoi": BO_CUC[[x[0] for x in BO_CUC].index(e)][4]})
         elif kind == "main":
             k, m, t_old, t_new, who = e[:5]
-            if t_old.startswith("@"):
+            if t_old in D2S.BUILDERS:
+                body = D2S.BUILDERS[t_old](old, so, lambda t, text: _go(num[t], text))
+                h = f'<div class="mdeck-slide th0"><h2>{t_new}</h2><p class="lead">{D2S.LEAD[t_old]}</p>{body}</div>'
+                lead = D2S.LEAD[t_old]
+            elif t_old.startswith("@"):
                 lead = LEAD[t_old] or f"Đủ {so['runs']} lượt theo kế hoạch, không lượt nào hỏng; chạy lại cho đúng cùng số"
                 h = f'<div class="mdeck-slide th0"><h2>{t_new}</h2><p class="lead">{lead}</p>{new_html[t_old]}</div>'
             else:

@@ -58,7 +58,7 @@
 .mdeck-slide.divider p.who{font-size:24px;color:#d6e2f3;margin:8px 0 0}
 .mdeck-slide.divider .snum{color:#fff}.mdeck-slide.divider .ssect{color:#d6e2f3}
 .mdeck-slide ul.reflist{list-style:none;padding:0;margin:0}
-.mdeck-slide ul.reflist li{font-size:20px;line-height:1.25;margin:0 0 7px;padding-left:46px;text-indent:-46px}
+.mdeck-slide ul.reflist li{font-size:calc(20px*var(--s,1));line-height:1.25;margin:0 0 7px;padding-left:46px;text-indent:-46px}
 .mdeck-slide ul.reflist .rn{display:inline-block;width:46px;text-indent:0;color:var(--hred);font-weight:700}
 /* slide bảo vệ: ô số lớn (KPI) và sơ đồ đầu vào, đầu ra */
 .kpis{display:grid;gap:10px;margin:2px 0 10px}

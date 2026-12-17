@@ -456,7 +456,7 @@ def main(argv=None):
         n_ok = sum(1 for *_, ok in g if ok)
         d.slide(f"{n_ok} trên {len(g)} mục tiêu đo được đạt",
                 tbl(["Mục tiêu", "Kết quả đo", "Đánh giá"], rows10, "dense")
-                + callout("warn", "Hạn chế", "Ba seed mỗi cấu hình; FID dùng Inception-v3 của torchvision nên chỉ so sánh trong bài.")
+                + callout("warn", "Hạn chế", "Đợt một ba seed mỗi cấu hình (E12 lặp lại với năm seed); FID dùng Inception-v3 của torchvision nên chỉ so sánh trong bài.")
                 + src("Đạt hay không do mã tính từ nhật ký. Công cụ AI Claude Code hỗ trợ viết mã, đã khai trong README và báo cáo."), "Kết luận", smax=1.3)
         BV.research(d, recs, pick, col, VN)
         BV.diagram_slides(d, imgdir, ["H6", "H7"], "Phụ lục", REPO)

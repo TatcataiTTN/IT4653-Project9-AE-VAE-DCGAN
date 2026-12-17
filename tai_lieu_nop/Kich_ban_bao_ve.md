@@ -1,15 +1,15 @@
 # Kịch bản bảo vệ bài tập lớn, Đề tài 9 (nhóm 4 người)
 
-*Phần chính khoảng 20 phút nếu nói khoảng 140 từ mỗi phút, còn lại để hỏi đáp. Số trong ngoặc vuông là số slide trong `Slide_bao_ve.pdf` (44 slide: 39 slide chính, 5 slide phụ lục). Bộ slide đi đúng bốn chương của báo cáo: chương 1 slide 4 đến 8, chương 2 slide 9 đến 22, chương 3 slide 23 đến 33, chương 4 slide 34 đến 36. Tiêu đề slide ghi số mục của báo cáo và chủ đề; câu kết luận nằm ngay dưới. Slide 2 (mục lục) và chữ ở chân mỗi slide bấm được. Từ slide 40 là phụ lục, chỉ mở khi thầy hỏi. Mọi con số đọc từ `nhat_ky_thi_nghiem.csv`. Hướng phát triển là đề xuất, chưa làm.*
+*Phần chính khoảng 25 phút nếu nói khoảng 140 từ mỗi phút, còn lại để hỏi đáp. Số trong ngoặc vuông là số slide trong `Slide_bao_ve.pdf` (54 slide: 49 slide chính, 5 slide phụ lục). Bộ slide đi đúng bốn chương của báo cáo: chương 1 slide 4 đến 8, chương 2 slide 9 đến 22, chương 3 slide 23 đến 41 (mục 3.3 đợt thí nghiệm thứ hai: slide 34 đến 41), chương 4 slide 42 đến 45. Tiêu đề slide ghi số mục của báo cáo và chủ đề; câu kết luận nằm ngay dưới. Slide 2 (mục lục) và chữ ở chân mỗi slide bấm được. Từ slide 50 là phụ lục, chỉ mở khi thầy hỏi. Mọi con số đọc từ `nhat_ky_thi_nghiem.csv`. Hướng phát triển ở slide 45 là đề xuất, chưa làm.*
 
 | Người nói | Phần phụ trách | Slide | Thời lượng |
 |---|---|---|---|
-| **Trương Tuấn Nghĩa** | Mở đầu, tổng quan, chương 1; chương 4 và kết thúc | 1 đến 8, 34 đến 37, 39 | khoảng 5 phút |
+| **Trương Tuấn Nghĩa** | Mở đầu, tổng quan, chương 1; mục 3.3 (đợt thí nghiệm thứ hai, E10 đến E15); chương 4 và kết thúc | 1 đến 8, 34 đến 49 | khoảng 10 phút |
 | **Trần Hoàng Long** | Kiến trúc CVAE, CGAN, mã nguồn, luồng chạy, nhật ký; kết quả E1, E2 | 19 đến 26 | khoảng 4 phút |
 | **Đào Duy Tân** | Chương 2 từ lý thuyết đến tối ưu: ba họ, hàm mất mát, FID, dữ liệu, đầu vào và đầu ra, kiến trúc, tối ưu | 9 đến 18 | khoảng 7 phút |
 | **Nguyễn Thu Tươi** | So sánh ba họ (E3), biến thể GAN (E4), mở rộng E5 đến E8, phân tích vì sao, hạn chế | 27 đến 33 | khoảng 4 phút |
 
-Thứ tự nói: em Nghĩa [1 đến 8], anh Tân [9 đến 18], anh Long [19 đến 26], chị Tươi [27 đến 33], em Nghĩa [34 đến 39]. Mỗi người nói một khối slide liền, chỉ đổi người 4 lần.
+Thứ tự nói: em Nghĩa [1 đến 8], anh Tân [9 đến 18], anh Long [19 đến 26], chị Tươi [27 đến 33], em Nghĩa [34 đến 49]. Mỗi người nói một khối slide liền, chỉ đổi người 4 lần.
 
 **Kiểm tra chéo.** Slide do người khác làm thì người làm đọc lại lời nói của người trình bày trước buổi bảo vệ và trả lời nếu thầy hỏi phần đó:
 
@@ -24,7 +24,7 @@ Thứ tự nói: em Nghĩa [1 đến 8], anh Tân [9 đến 18], anh Long [19 đ
 
 **[2]** Bài trình bày đi đúng bốn chương của báo cáo: giới thiệu và mục tiêu, cơ sở lý thuyết và phương pháp, thí nghiệm và thảo luận, kết luận. Ảnh bổ sung và khảo sát siêu tham số để ở phụ lục, nhóm mở khi thầy hỏi.
 
-**[3]** Đây là toàn bộ bài trong một slide. Báo cáo trả lời ba câu hỏi: chiều ẩn ảnh hưởng thế nào tới AE và VAE, ba họ xếp hạng ra sao về chất lượng ảnh, và thành phần nào của DCGAN quan trọng. Cột phải là câu trả lời có số đo; các chương sau là bằng chứng.
+**[3]** Đây là toàn bộ bài trong một slide. Báo cáo trả lời bốn câu hỏi: chiều ẩn ảnh hưởng thế nào tới AE và VAE, ba họ xếp hạng ra sao về chất lượng ảnh, thành phần nào của DCGAN quan trọng, và các kết luận đó có vững không khi tăng seed, khi so ở cùng chi phí, khi cố ý làm GAN hỏng. Cột phải là câu trả lời có số đo; các chương sau là bằng chứng.
 
 ---
 
@@ -36,7 +36,7 @@ Thứ tự nói: em Nghĩa [1 đến 8], anh Tân [9 đến 18], anh Long [19 đ
 
 **[6]** Slide này đặt ba họ mô hình của nhóm vào lộ trình phát triển, mỗi họ một làn. Làn autoencoder bắt đầu từ deep autoencoder của Hinton năm 2006. Làn VAE bắt đầu năm 2014 với ELBO của Kingma và Welling, cùng năm có CVAE. Làn GAN cũng bắt đầu năm 2014 với trò chơi minimax của Goodfellow, tiếp theo là CGAN và DCGAN năm 2016. Các chấm đỏ có dấu tích là phần nhóm cài đặt hoặc dùng: AE, VAE, CVAE, GAN, CGAN, DCGAN, nhãn thật 0,9 trong E4 và thước đo FID. Các mốc còn lại là hướng phát triển, như β-VAE, VQ-VAE, WGAN, StyleGAN. Làn thứ ba cho thấy ý tưởng của ba họ vẫn có trong mô hình hiện đại: diffusion huấn luyện bằng một dạng ELBO, còn latent diffusion nén ảnh vào không gian ẩn giống VQ-VAE.
 
-**[7]** Cột thứ hai là phần mỗi người làm: anh Long làm AE và VAE, anh Tân làm DCGAN, chị Tươi làm phần đo chất lượng và mở rộng, em làm bộ chạy, nhật ký và biên tập. Khi trình bày, mỗi người nói một khối slide liền để mạch ý không đứt: em mở đầu, anh Tân nói chương 2 từ lý thuyết đến tối ưu, anh Long nói mã nguồn, nhật ký và kết quả AE, VAE, chị Tươi nói phần so sánh, mở rộng, phân tích và hạn chế, em kết luận. Slide nào người nói không trực tiếp làm thì người làm đã kiểm tra lời nói và sẽ trả lời nếu thầy hỏi phần đó. Mọi số trong báo cáo và slide đọc từ nhật ký thí nghiệm.
+**[7]** Cột thứ hai là phần mỗi người làm: anh Long làm AE và VAE, anh Tân làm DCGAN, chị Tươi làm phần đo chất lượng và mở rộng, em làm bộ chạy, nhật ký, biên tập và đợt thí nghiệm thứ hai E10 đến E15. Khi trình bày, mỗi người nói một khối slide liền để mạch ý không đứt: em mở đầu, anh Tân nói chương 2 từ lý thuyết đến tối ưu, anh Long nói mã nguồn, nhật ký và kết quả AE, VAE, chị Tươi nói phần so sánh, mở rộng, phân tích và hạn chế, em trình bày đợt thí nghiệm thứ hai rồi kết luận. Slide nào người nói không trực tiếp làm thì người làm đã kiểm tra lời nói và sẽ trả lời nếu thầy hỏi phần đó. Mọi số trong báo cáo và slide đọc từ nhật ký thí nghiệm.
 
 **[8]** Trước khi chạy, nhóm đặt năm mục tiêu đo được, M1 đến M5. Mỗi mục so trung bình ba seed, và đạt hay không do mã tính từ nhật ký. Em xin mời anh Tân.
 
@@ -94,41 +94,61 @@ Thứ tự nói: em Nghĩa [1 đến 8], anh Tân [9 đến 18], anh Long [19 đ
 
 **[31]** Phát hiện bất thường: AE huấn luyện trên chín chữ số, chữ số còn lại là bất thường. AUROC trung bình 0,704, nhưng chữ số 1 chỉ 0,109, dưới mức đoán ngẫu nhiên: chữ số lạ đơn giản lại được tái tạo tốt hơn chữ số quen. Hình phải là mô hình có nhãn, CVAE bên trái, CGAN bên phải, mỗi hàng một chữ số yêu cầu: CGAN sinh đúng chữ số ở 99,25% ảnh, CVAE ở 96,72%.
 
-**[32]** *[người làm: anh Tân, đã kiểm tra chéo]* Bảng gom bốn giải thích. Một, KL dừng quanh 26 nat và VAE chỉ dùng 31 trên 128 chiều, nên KL giới hạn thông tin mã. Hai, ảnh giữa đường nội suy của VAE mờ vì decoder trả về nét trung bình, và điểm giữa đường có chuẩn nhỏ hơn mã điển hình. Ba, AE và VAE học bằng BCE từng pixel nên ra ảnh trung bình, còn D của GAN phạt ảnh mờ. Bốn, bỏ BatchNorm làm mất cơ chế giữ thang kích hoạt, ảnh epoch 1 có sọc. Cả bốn là suy luận của nhóm, chưa kiểm bằng thí nghiệm riêng.
+**[32]** *[người làm: anh Tân, đã kiểm tra chéo]* Bảng gom bốn giải thích. Một, KL dừng quanh 26 nat và VAE chỉ dùng 31 trên 128 chiều, nên KL giới hạn thông tin mã. Hai, ảnh giữa đường nội suy của VAE mờ vì decoder trả về nét trung bình, và điểm giữa đường có chuẩn nhỏ hơn mã điển hình. Ba, AE và VAE học bằng BCE từng pixel nên ra ảnh trung bình, còn D của GAN phạt ảnh mờ. Bốn, bỏ BatchNorm làm mất cơ chế giữ thang kích hoạt, ảnh epoch 1 có sọc. Giải thích thứ nhất đã được kiểm bằng E10 ở mục 3.3; ba giải thích còn lại vẫn là suy luận của nhóm.
 
-**[33]** *[người làm: em Nghĩa, đã kiểm tra chéo]* Nhóm nêu rõ bốn hạn chế. Mỗi cấu hình mới có ba seed, nên chênh lệch cỡ một độ lệch chuẩn không đủ để kết luận. FID dùng Inception của torchvision nên chỉ so sánh trong bài. Ngân sách cố định 30 epoch, siêu tham số không chọn lại cho từng mô hình. Histogram nhãn phụ thuộc sai số của bộ phân loại. Xin mời em Nghĩa.
+**[33]** *[người làm: em Nghĩa, đã kiểm tra chéo]* Nhóm nêu rõ bốn hạn chế. Mỗi cấu hình mới có ba seed, nên chênh lệch cỡ một độ lệch chuẩn không đủ để kết luận. FID dùng Inception của torchvision nên chỉ so sánh trong bài. Ngân sách cố định 30 epoch, siêu tham số không chọn lại cho từng mô hình. Histogram nhãn phụ thuộc sai số của bộ phân loại. Ba hạn chế đầu được kiểm lại ở đợt thí nghiệm thứ hai. Xin mời em Nghĩa.
+
+### Mục 3.3. Đợt thí nghiệm thứ hai (E10 đến E15)
+
+**[34]** *(em Nghĩa)* Sau đợt một còn bốn điểm bỏ ngỏ: giải thích về KL của VAE chưa được kiểm, so sánh chính mới có ba seed, ba họ được so ở cùng số epoch chứ không cùng chi phí, và chưa lượt GAN nào hỏng nên chưa có bằng chứng cho phần khó khăn của GAN. Em thiết kế sáu thí nghiệm để trả lời bốn điểm này, viết thiết kế và ngưỡng đánh dấu "hỏng" trước khi chạy. Cả 163 lượt huấn luyện và 268 lần đo đều chạy xong trên Kaggle. Mã mới vẫn tái lập đúng kết quả cũ: FID của E1 và E4 lệch nhau nhiều nhất khoảng 1,9 nhân 10 mũ trừ 6.
+
+**[35]** E10 là β-VAE: đổi trọng số của KL từ 0,1 đến 4, năm seed ở z bằng 32 và ba seed ở z bằng 128. Hình trái là đường rate–distortion: β tăng thì KL giảm từ 72,6 xuống 10,2 nat, sai số tái tạo tăng. Điểm quan trọng nhất: số chiều hoạt động đi theo β chứ không theo z. Ở β bằng 1, VAE dùng 31,4 chiều khi z bằng 32 và 30,7 chiều khi z bằng 128. Đây là bằng chứng trực tiếp cho giải thích ở chương 3: KL đặt một ngân sách thông tin. Hình phải: FID có dạng chữ U. β nhỏ cho FID 61,0 vì mã nằm xa prior, β lớn cho 51,7 vì ảnh mờ; tốt nhất quanh β bằng 1.
+
+**[36]** E11 cố ý làm GAN hỏng. Với loss bão hòa log(1 − D(G(z))) của bài gốc, gradient của G gần như tắt: trung vị chuẩn gradient là 9,8 nhân 10 mũ trừ 5, so với 9,14 ở baseline. Thêm lr của D bằng 10 mũ trừ 3 thì còn 1,5 nhân 10 mũ trừ 5, cả ba seed hỏng. Chỉ đổi sang loss bão hòa thì ba seed cho FID 325,7; 32,5; 351,7: cùng mã, khác seed, khác kết cục. Đó là tính bất ổn định của GAN.
+
+**[37]** Mode collapse: bỏ cùng lúc ba mẹo của DCGAN là BatchNorm, lr nhỏ và β₁ bằng 0,5 thì cả ba seed sụp còn 1 lớp, FID 344,4. Lưới thứ ba gần như đen, mọi z ra cùng một kiểu ảnh. D thắng tuyệt đối ngay từ vài trăm bước đầu. Thêm phạt R1 với gamma bằng 10, tức phạt gradient của D trên ảnh thật, thì đủ lại 10 lớp và không lượt nào hỏng, dù FID 62,1 vẫn kém baseline.
+
+**[38]** E12 chạy lại so sánh chính với năm seed và đo ở năm mốc epoch. Ở epoch 30: GAN 12,5, VAE 38,5, AE 70,6. Kiểm định hoán vị cho p bằng 0,0074 ở cả ba cặp, gần mức nhỏ nhất có thể với năm seed: mọi seed của mô hình tốt hơn đều tốt hơn mọi seed của mô hình kia. Nhưng ở epoch 1 GAN lại kém nhất. Hình phải tách FID thành precision và recall: VAE giống thật nhất, precision 0,804, còn GAN phủ rộng nhất, recall 0,913. Ưu thế của GAN đến từ độ phủ nhiều hơn.
+
+**[39]** E13 theo dõi sụp đổ theo thời gian: 60 epoch, đo phân bố nhãn mỗi 100 bước. Bỏ mẹo DCGAN thì sụp 100% thời gian sau epoch 1, không hồi phục. Loss bão hòa với lr D cao sụp 77% thời gian; heatmap bên phải là seed 0, ảnh dồn vào vài chữ số rồi mới dàn ra. Cuối cùng entropy đủ cao nhưng FD nhẹ từng seed là 1151; 69; 690, nên chỉ một seed hồi phục thật. Em xin nói rõ: tiêu chí bỏ epoch đầu và thêm FD cuối được chỉnh sau khi xem dữ liệu, báo cáo có ghi.
+
+**[40]** E14 so ba họ ở cùng 200 giây GPU thay vì cùng số epoch. GAN vẫn tốt nhất ở mọi mốc: 12,7, so với VAE 34,5 và AE 71,1, dù trong 200 giây GAN chỉ chạy được 28 epoch còn VAE 70 epoch. Vậy thứ tự FID không phải do chọn số epoch bằng nhau.
+
+**[41]** E15 quét lưới bốn nhân bốn tốc độ học của G và D, ba seed mỗi ô. Không ô nào hỏng: khi giữ đủ mẹo DCGAN và loss không bão hòa, vùng ổn định khá rộng. Tốc độ học của G quyết định nhiều hơn: hàng lr G nhỏ nhất có FID từ 19,5 đến 21,8. Ô tốt nhất cho FID 9,9, tốt hơn cấu hình mặc định 12,2, nhưng ô này chọn sau khi xem cả lưới nên cần seed mới để xác nhận.
 
 ---
 
 ## Chương 4. Kết luận và hướng phát triển
 
-**[34]** *(em Nghĩa)* Chương 4: kết luận và hướng phát triển. Phần cuối đối chiếu năm mục tiêu và nêu hướng phát triển.
+**[42]** Chương 4: kết luận và hướng phát triển. Phần cuối đối chiếu năm mục tiêu, tóm tắt đợt hai và nêu hướng phát triển.
 
-**[35]** Bốn trên năm mục tiêu đạt. M1 không đạt vì ở z bằng 2 AE và VAE bằng nhau. M3 đạt theo định nghĩa nhưng chênh lệch nằm trong nhiễu. Hạn chế lớn nhất là mới ba seed mỗi cấu hình.
+**[43]** Bốn trên năm mục tiêu đạt. M1 không đạt vì ở z bằng 2 AE và VAE bằng nhau. M3 đạt theo định nghĩa nhưng chênh lệch nằm trong nhiễu. Đợt một mới có ba seed mỗi cấu hình; E12 đã lặp lại so sánh chính với năm seed.
 
-**[36]** Từ chính các kết quả này, nhóm đề xuất năm hướng, tất cả chưa làm. Mỗi hướng xuất phát từ một con số đo được.
+**[44]** Sau đợt hai: thứ tự FID của M4 vững với năm seed và ở cùng giây GPU, nhưng chỉ từ epoch 5. Giải thích của M1 có bằng chứng trực tiếp. GAN hỏng khi dùng loss bão hòa, gradient G giảm khoảng 6 bậc 10, hoặc khi bỏ mẹo DCGAN; R1 ngăn được sụp. Đổi tốc độ học thì không làm DCGAN hỏng.
+
+**[45]** Hướng tiếp theo, tất cả chưa làm, mỗi hướng xuất phát từ một kết quả đo: xác nhận ô tốt nhất của E15 bằng seed mới, nội suy cầu với nhiều cặp ảnh hơn, precision và recall trên bộ đặc trưng khác Inception, so với diffusion trên cùng decoder, và phát hiện bất thường bằng tỉ số likelihood.
 
 ---
 
 ## Tài liệu tham khảo và kết thúc
 
-**[37 đến 38]** Tài liệu tham khảo, chỉ lướt qua.
+**[46 đến 48]** Tài liệu tham khảo, chỉ lướt qua.
 
-**[39]** Nhóm em xin cảm ơn thầy và các bạn, và xin nhận câu hỏi.
+**[49]** Nhóm em xin cảm ơn thầy và các bạn, và xin nhận câu hỏi.
 
 ---
 
 ## Phụ lục (chỉ mở khi được hỏi)
 
-Slide 40 là mục lục phụ lục, bấm từng dòng để tới slide.
+Slide 50 là mục lục phụ lục, bấm từng dòng để tới slide.
 
-**[41]** *(anh Long)* Ảnh sinh theo z: AE ở z bằng 128 sinh ra nét rời, không thành chữ số, còn VAE vẫn ra chữ số. Nhóm suy luận Gaussian khớp lên mã 128 chiều của AE phủ cả vùng decoder chưa thấy, còn VAE ép mã về phân phối chuẩn.
+**[51]** *(anh Long)* Ảnh sinh theo z: AE ở z bằng 128 sinh ra nét rời, không thành chữ số, còn VAE vẫn ra chữ số. Nhóm suy luận Gaussian khớp lên mã 128 chiều của AE phủ cả vùng decoder chưa thấy, còn VAE ép mã về phân phối chuẩn.
 
-**[42]** *(anh Long)* Đây là mã 2 chiều của 5 000 ảnh test, tô theo chữ số. Một số chữ số như 0, 1 và 7 thành cụm rõ, vùng giữa thì chồng lên nhau. Mã của VAE nằm gọn quanh gốc hơn mã của AE, đúng như số hạng KL kéo mã về phân phối chuẩn.
+**[52]** *(anh Long)* Đây là mã 2 chiều của 5 000 ảnh test, tô theo chữ số. Một số chữ số như 0, 1 và 7 thành cụm rõ, vùng giữa thì chồng lên nhau. Mã của VAE nằm gọn quanh gốc hơn mã của AE, đúng như số hạng KL kéo mã về phân phối chuẩn.
 
-**[43]** *(chị Tươi)* Ảnh CelebA 64 nhân 64 do mô hình sinh, không phải ảnh dữ liệu: VAE cho khuôn mặt cân đối nhưng mờ, DCGAN rõ tóc và mắt hơn nhưng nhiều mặt lệch. FID 119 và 92,5, một seed, 20 epoch.
+**[53]** *(chị Tươi)* Ảnh CelebA 64 nhân 64 do mô hình sinh, không phải ảnh dữ liệu: VAE cho khuôn mặt cân đối nhưng mờ, DCGAN rõ tóc và mắt hơn nhưng nhiều mặt lệch. FID 119 và 92,5, một seed, 20 epoch.
 
-**[44]** *(em Nghĩa)* Để trả lời câu hỏi đổi siêu tham số thì sao, nhóm thiết kế khảo sát 104 lượt chia cho bốn người: mỗi biến thể đổi đúng một thứ so với cấu hình gốc, chạy ba seed và chọn theo tập kiểm định 5 000 ảnh. Lần chạy thử cho thấy SGD với tốc độ 10 mũ trừ 2 phân kỳ ngay epoch đầu, vì hàm mất mát cộng trên 784 pixel. Khảo sát này đang chạy trên tài khoản của từng người; hạn chế là cách đổi từng tham số không thấy được tương tác giữa chúng.
+**[54]** *(em Nghĩa)* Để trả lời câu hỏi đổi siêu tham số thì sao, nhóm thiết kế khảo sát 104 lượt chia cho bốn người: mỗi biến thể đổi đúng một thứ so với cấu hình gốc, chạy ba seed và chọn theo tập kiểm định 5 000 ảnh. Lần chạy thử cho thấy SGD với tốc độ 10 mũ trừ 2 phân kỳ ngay epoch đầu, vì hàm mất mát cộng trên 784 pixel. Khảo sát này đã có mã và kế hoạch nhưng chưa chạy lượt nào; hạn chế là cách đổi từng tham số không thấy được tương tác giữa chúng.
 
 ---
 
@@ -138,9 +158,12 @@ Slide 40 là mục lục phụ lục, bấm từng dòng để tới slide.
 |---|---|---|
 | Vì sao ELBO là cận dưới của log p(x)? | Anh Long | log p(x) bằng ELBO cộng KL giữa q(z|x) và posterior thật; KL không âm. |
 | Vì sao không lan truyền ngược được qua phép lấy mẫu? | Anh Long | Lấy mẫu là nút ngẫu nhiên; reparameterization tách nhiễu ε nên z là hàm tất định của μ, σ. |
-| Vì sao VAE tái tạo kém AE từ z bằng 32? | Anh Long | KL khoảng 26 nat mỗi ảnh giới hạn thông tin mã; ở z bằng 128 chỉ khoảng 31 chiều hoạt động. Giải thích chưa kiểm bằng β-VAE. |
+| Vì sao VAE tái tạo kém AE từ z bằng 32? | Anh Long | KL khoảng 26 nat mỗi ảnh giới hạn thông tin mã; ở z bằng 128 chỉ khoảng 31 chiều hoạt động. E10 kiểm bằng β-VAE: số chiều hoạt động đi theo β, không theo z (31,4 và 30,7 chiều ở β bằng 1). |
 | Vì sao G không dùng đúng log(1 − D(G(z)))? | Anh Tân | Khi D thắng thế hàm này gần như không có gradient; loss không bão hòa cho gradient lớn hơn lúc đầu. |
-| Có mode collapse không? | Anh Tân | Không thấy: cả bốn biến thể sinh đủ 10 lớp; tỉ lệ mỗi lớp ở baseline từ 7,8% đến 13,3%. |
+| Có mode collapse không? | Anh Tân, em Nghĩa | Ở bốn biến thể của E4 thì không: cả bốn sinh đủ 10 lớp. Khi cố ý bỏ mẹo DCGAN (E11, E13) thì có: còn 1 lớp; thêm R1 thì đủ lại 10 lớp. |
 | FID này có so với bài báo khác được không? | Chị Tươi | Không, vì dùng Inception của torchvision; chỉ so sánh trong bài, cùng 10 000 ảnh. |
 | Vì sao chữ số 1 có AUROC dưới 0,5? | Chị Tươi | Chữ số 1 ít nét nên sai số tái tạo nhỏ; mô hình sinh hay cho điểm tốt với dữ liệu đơn giản ngoài phân bố (Nalisnick 2019). Giải thích "ít nét" chưa được kiểm. |
-| Hướng nghiên cứu nào nên làm trước? | Em Nghĩa | β-VAE và nội suy cầu, vì chạy được ngay trên mã hiện có và trả lời trực tiếp M1, M3. |
+| Hướng nghiên cứu nào nên làm trước? | Em Nghĩa | Nội suy cầu với nhiều cặp ảnh (trả lời M3) và chạy lại ô tốt nhất của E15 bằng seed mới; β-VAE đã làm ở E10. |
+| Ba seed có đủ không? | Em Nghĩa | Cho so sánh chính thì E12 đã chạy năm seed: kiểm định hoán vị p bằng 0,0074 ở cả ba cặp, Welch p từ 2,3 nhân 10⁻¹¹ đến 3,7 nhân 10⁻⁸. |
+| So cùng 30 epoch có thiệt cho AE, VAE không? | Em Nghĩa | E14 so ở cùng 200 giây GPU: AE chạy được 72 epoch, VAE 70, GAN chỉ 28, nhưng GAN vẫn tốt nhất. |
+| Tiêu chí sụp đổ của E13 có bị chỉnh sau khi xem dữ liệu? | Em Nghĩa | Có, và báo cáo ghi rõ: bỏ epoch đầu vì ảnh còn mờ ở mọi cấu hình, thêm FD cuối vì entropy cao chưa chắc là ảnh tốt. |

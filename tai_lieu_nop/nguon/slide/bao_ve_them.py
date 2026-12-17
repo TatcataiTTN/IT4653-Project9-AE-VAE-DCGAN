@@ -45,6 +45,9 @@ REFS = [
     ("kingma21", "Kingma et al. Variational Diffusion Models. NeurIPS, 2021"),
     ("kingma23", "Kingma et al. Understanding Diffusion Objectives as the ELBO. arXiv, 2023"),
     ("liu22", "Liu et al. Flow Straight and Fast: Rectified Flow. arXiv, 2022"),
+    ("alemi18", "Alemi et al. Fixing a Broken ELBO. ICML, 2018"),
+    ("mescheder18", "Mescheder, Geiger, Nowozin. Which Training Methods for GANs do actually Converge? ICML, 2018"),
+    ("naeem20", "Naeem et al. Reliable Fidelity and Diversity Metrics for Generative Models. ICML, 2020"),
 ]
 _NUM = {k: i + 1 for i, (k, _) in enumerate(REFS)}
 USED = set()
@@ -213,7 +216,7 @@ def hyperparam_slides(d, plan):
     d.slide(f"Khảo sát {sum(cnt.values())} lượt, chọn theo tập kiểm định",
             tbl(["Người", "Đổi một tham số mỗi lượt", "Số lượt"], [[a, b, str(c)] for a, b, c in rows], "dense")
             + callout("warn", "Giới hạn", "Đổi từng tham số quanh cấu hình gốc, ba seed; không thấy tương tác giữa các tham số.")
-            + src(f"Kế hoạch E9, đang chạy trên tài khoản Kaggle của từng người. TTUR theo Heusel et al. {cite('heusel17')}."),
+            + src(f"Kế hoạch E9: đã có mã và kế hoạch, chưa chạy lượt nào. TTUR theo Heusel et al. {cite('heusel17')}."),
             "Phương pháp", smax=1.3)
 
 
