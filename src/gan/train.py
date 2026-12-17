@@ -28,7 +28,7 @@ import torch
 import torch.nn.functional as F
 
 from src.data import iterate_batches, make_generator
-from src.gan.models import Discriminator, Generator, init_weights
+from src.gan.models import Discriminator, Generator, add_spectral_norm, init_weights
 from src.hparams import make_optimizer, set_epoch_lr
 from src.run_log import set_seed
 from src.sampling import save_checkpoint
@@ -62,7 +62,8 @@ def train_dcgan(variant: str, z_dim: int, seed: int, data, epochs: int = 30, bat
                 beta1: float = 0.5, device=None, out_dir: str = None, snapshot_epochs=SNAPSHOT_EPOCHS, log=print,
                 arch: str = "mnist", conditional: bool = False, optimizer: str = "adam", lr_d: float = None, sched: str = None,
                 g_loss: str = "ns", d_steps: int = 1, use_bn: bool = None, r1_gamma: float = None, ckpt_epochs=(),
-                budget_s: float = 0.0, monitor=None, monitor_every: int = 0, frame_every: int = 0, diag_every: int = 50) -> dict:
+                budget_s: float = 0.0, monitor=None, monitor_every: int = 0, frame_every: int = 0, diag_every: int = 50,
+                d_width: float = 1.0, spectral: bool = False) -> dict:
     """Huấn luyện một DCGAN/CGAN. Nếu có `out_dir`: lưu model.pt (Generator), losses.csv, history.json, lưới ảnh theo epoch.
     `optimizer`, `lr_d`, `sched` (E9): ghi đè cấu hình của biến thể; mặc định cho đúng Adam như E4, xem src/hparams.py.
     Đợt 2 (mặc định giữ đúng hành vi cũ):
@@ -72,7 +73,8 @@ def train_dcgan(variant: str, z_dim: int, seed: int, data, epochs: int = 30, bat
       ckpt_epochs lưu G ở model_epXX.pt (E12);  budget_s > 0: dừng theo giây GPU, lưu model_bXXX.pt (E14)
       monitor     hàm monitor(G) -> dict (phân bố nhãn, FD nhẹ), gọi cuối mỗi epoch và mỗi `monitor_every` bước (E11, E13, E15)
       frame_every lưu khung lưới 8x8 từ nhiễu cố định mỗi `frame_every` bước để làm GIF (E13)
-      diag_every  mỗi `diag_every` bước ghi chuẩn gradient của G và D, trung bình D(x) và D(G(z)) vào losses_diag.csv"""
+      diag_every  mỗi `diag_every` bước ghi chuẩn gradient của G và D, trung bình D(x) và D(G(z)) vào losses_diag.csv
+      d_width     nhân số kênh của D (E17);  spectral: chuẩn hóa phổ ở D thay cho BatchNorm của D (E17), G giữ BatchNorm"""
     cfg = variant_config(variant)
     if lr_d is not None:
         cfg["lr_d"] = lr_d
@@ -83,14 +85,19 @@ def train_dcgan(variant: str, z_dim: int, seed: int, data, epochs: int = 30, bat
     if g_loss not in ("ns", "sat"):
         raise ValueError(f"g_loss phải là 'ns' hoặc 'sat', nhận {g_loss!r}")
     cfg.update(optimizer=optimizer, lr_g=lr_g, beta1=beta1, sched=sched, g_loss=g_loss, d_steps=d_steps)
+    if d_width != 1.0 or spectral:                    # chỉ ghi khi khác mặc định, để cấu hình của các lượt cũ không đổi
+        cfg.update(d_width=d_width, spectral_norm_d=bool(spectral))
     device = device or data.x_train.device
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)           # lưới ảnh theo epoch được ghi ngay trong lúc huấn luyện
     set_seed(seed, deterministic=True)
     n_cls = 10 if conditional else 0
-    G, D = Generator(z_dim, cfg["use_bn"], arch, n_cls).to(device), Discriminator(cfg["use_bn"], arch, n_cls).to(device)
+    G = Generator(z_dim, cfg["use_bn"], arch, n_cls).to(device)
+    D = Discriminator(cfg["use_bn"] and not spectral, arch, n_cls, width=d_width).to(device)
     G.apply(init_weights)
     D.apply(init_weights)
+    if spectral:
+        add_spectral_norm(D)
     opt_g = make_optimizer(G.parameters(), optimizer, lr_g, beta1)
     opt_d = make_optimizer(D.parameters(), optimizer, cfg["lr_d"], beta1)
     bce = F.binary_cross_entropy_with_logits
@@ -220,7 +227,14 @@ def train_dcgan(variant: str, z_dim: int, seed: int, data, epochs: int = 30, bat
             log(f"  [GAN {variant} s={seed}] hết ngân sách {budget_s:.0f}s GPU ở epoch {epoch} (bước {gstep})")
             break
     train_time = time.time() - t0
-    result = {"status": status, "train_time_s": train_time, "history": history, "epochs_done": len(history),
+    tail = {}
+    if step_losses:                                   # độ dao động loss trong 10% số bước cuối (E17)
+        ld_all = torch.cat([a for a, _ in step_losses])
+        lg_all = torch.cat([b for _, b in step_losses])
+        k = max(2, len(ld_all) // 10)
+        tail = {"loss_d_std_last10": float(ld_all[-k:].std()), "loss_g_std_last10": float(lg_all[-k:].std()),
+                "loss_d_mean_last10": float(ld_all[-k:].mean()), "loss_g_mean_last10": float(lg_all[-k:].mean())}
+    result = {"status": status, "tail": tail, "train_time_s": train_time, "history": history, "epochs_done": len(history),
               "loss_d_last": history[-1]["loss_d"] if history else None, "loss_g_last": history[-1]["loss_g"] if history else None,
               "n_params_g": sum(p.numel() for p in G.parameters()), "n_params_d": sum(p.numel() for p in D.parameters()), "config": cfg,
               "monitor": mon_log, "budget_log": budget_log, "update_time_s": clock.used if clock else None, "steps": gstep}

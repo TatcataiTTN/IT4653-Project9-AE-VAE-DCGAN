@@ -41,22 +41,36 @@ class Generator(nn.Module):
 
 
 class Discriminator(nn.Module):
-    def __init__(self, use_bn: bool = True, arch: str = "mnist", n_classes: int = 0):
+    """`width` (E17): nhân số kênh mọi lớp Conv (mặc định 1 = đúng D cũ). Chuẩn hóa phổ thêm bằng `add_spectral_norm` SAU khi
+    khởi tạo trọng số (init_weights ghi vào trọng số gốc, phải chạy trước khi đặt parametrization)."""
+
+    def __init__(self, use_bn: bool = True, arch: str = "mnist", n_classes: int = 0, width: float = 1.0):
         super().__init__()
         a = ARCHS[arch]
         self.n_classes, self.size = n_classes, a["size"]
         norm = (lambda c: nn.BatchNorm2d(c)) if use_bn else (lambda c: nn.Identity())
+        chans = [max(1, int(round(c * width))) for c in a["disc"]]
         layers, prev = [], a["in_ch"] + n_classes
-        for i, c in enumerate(a["disc"]):
+        for i, c in enumerate(chans):
             layers.append(nn.Conv2d(prev, c, 4, 2, 1))
             if i > 0:
                 layers.append(norm(c))
             layers.append(nn.LeakyReLU(0.2))
             prev = c
-        layers += [nn.Flatten(), nn.Linear(a["disc"][-1] * a["hw"] * a["hw"], 1)]
+        layers += [nn.Flatten(), nn.Linear(chans[-1] * a["hw"] * a["hw"], 1)]
         self.net = nn.Sequential(*layers)
 
     def forward(self, x, y=None):
         if self.n_classes:
             x = torch.cat([x, label_planes(y, self.size, self.n_classes)], 1)
         return self.net(x).squeeze(1)
+
+
+def add_spectral_norm(D: nn.Module) -> nn.Module:
+    """Chuẩn hóa phổ (Miyato et al. 2018) cho mọi Conv2d/Linear của D: W <- W / sigma_max(W), sigma ước lượng bằng một bước
+    lặp lũy thừa mỗi lần forward. Gọi sau init_weights."""
+    from torch.nn.utils.parametrizations import spectral_norm
+    for name, m in list(D.named_modules()):
+        if isinstance(m, (nn.Conv2d, nn.Linear)):
+            spectral_norm(m)
+    return D

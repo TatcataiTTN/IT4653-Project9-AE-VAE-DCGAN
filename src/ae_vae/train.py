@@ -16,6 +16,7 @@ Chỉ số trên tập test (đo ở chế độ eval, không dùng dữ liệu 
 Mô hình CVAE nhận nhãn y ở cả encoder và decoder; AE/VAE bỏ qua y (giao diện chung).
 """
 import json
+import math
 import os
 import time
 
@@ -38,15 +39,39 @@ def bce_loss(logits, x):
     return F.binary_cross_entropy_with_logits(logits, x, reduction="sum") / x.shape[0]
 
 
+LOG_SIGMA_MIN = math.log(1e-3)       # sigma học được (E18) không xuống dưới 1e-3, tránh loss tiến về -vô cực
+
+
+def recon_loss(logits, x, kind: str = "bce", log_sigma=None):
+    """Hàm tái tạo (E18), cộng trên pixel, trung bình theo batch. Mọi kiểu đều dùng cùng giá trị trung bình sigmoid(logit) của
+    decoder, nên cách sinh ảnh và các chỉ số đo (recon_mse, bce) không đổi; chỉ đổi giả định phân phối p(x|z):
+        bce    Bernoulli: BCE(x, sigmoid(logit))                         (gốc, E1)
+        mse    Gaussian sigma^2 = 1/2:  sum (x - mean)^2                 (cách viết "MSE cộng trên pixel" phổ biến)
+        l1     Laplace b = 1:           sum |x - mean|
+        gauss  Gaussian sigma chung học được: sum (x - mean)^2 / (2 sigma^2) + D log sigma   (bỏ hằng số D/2 log 2 pi)"""
+    if kind == "bce":
+        return bce_loss(logits, x)
+    mean = torch.sigmoid(logits)
+    b = x.shape[0]
+    if kind == "mse":
+        return (mean - x).pow(2).sum() / b
+    if kind == "l1":
+        return (mean - x).abs().sum() / b
+    if kind == "gauss":
+        ls = log_sigma.clamp(min=LOG_SIGMA_MIN)
+        return ((mean - x).pow(2).sum() / b) * 0.5 * torch.exp(-2 * ls) + x[0].numel() * ls
+    raise ValueError(f"hàm tái tạo không hợp lệ: {kind!r}")
+
+
 def kl_divergence(mu, logvar):
     """KL(q(z|x) || N(0,I)) cộng trên chiều ẩn, trung bình theo batch. Luôn >= 0."""
     return -0.5 * (1 + logvar - mu.pow(2) - logvar.exp()).sum() / mu.shape[0]
 
 
-def vae_loss(logits, x, mu, logvar, beta: float = 1.0, free_bits: float = 0.0):
-    """Trả về (loss, bce, kl). `free_bits` > 0 (E10): KL của mỗi chiều (trung bình theo batch) chỉ bị phạt khi vượt ngưỡng,
+def vae_loss(logits, x, mu, logvar, beta: float = 1.0, free_bits: float = 0.0, recon: str = "bce", log_sigma=None):
+    """Trả về (loss, tái tạo, kl). `recon` (E18): xem recon_loss; mặc định 'bce' giữ đúng công thức cũ. `free_bits` > 0 (E10): KL của mỗi chiều (trung bình theo batch) chỉ bị phạt khi vượt ngưỡng,
     loss dùng sum_j max(KL_j, free_bits); giá trị `kl` trả về vẫn là KL thật để ghi nhật ký."""
-    bce = bce_loss(logits, x)
+    bce = bce_loss(logits, x) if recon == "bce" else recon_loss(logits, x, recon, log_sigma)
     if free_bits <= 0:                                   # đúng công thức cũ (E1): giữ nguyên thứ tự phép tính để tái lập từng chữ số
         kl = kl_divergence(mu, logvar)
         return bce + beta * kl, bce, kl
@@ -120,9 +145,10 @@ def _snapshot(model, z_dim, x_train, out_dir, epoch, device):
 def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch_size: int = 128, lr: float = 1e-3,
                  beta: float = 1.0, device=None, out_dir: str = None, snapshot_epochs=SNAPSHOT_EPOCHS, log=print,
                  arch: str = "mnist", optimizer: str = "adam", beta1: float = 0.9, weight_decay: float = 0.0, sched: str = None,
-                 anneal_epochs: int = 0, free_bits: float = 0.0, ckpt_epochs=(), budget_s: float = 0.0) -> dict:
+                 anneal_epochs: int = 0, free_bits: float = 0.0, ckpt_epochs=(), budget_s: float = 0.0, recon: str = "bce") -> dict:
     """Huấn luyện một AE, VAE hoặc CVAE. Nếu có `out_dir`: lưu model.pt, history.json và lưới ảnh theo epoch.
     `optimizer`, `beta1`, `weight_decay`, `sched` (E9): mặc định cho đúng Adam(lr) như E1, xem src/hparams.py.
+    `recon` (E18): hàm tái tạo bce | mse | l1 | gauss (sigma chung học được, cùng bộ tối ưu và lr với mô hình).
     Đợt 2: `anneal_epochs`, `free_bits` (E10); `ckpt_epochs` lưu model_epXX.pt (E12); `budget_s` > 0 (E14): dừng khi tổng thời gian
     các bước cập nhật đạt budget_s giây, lưu model_bXXX.pt ở 1/8, 1/4, 1/2 và toàn bộ ngân sách. Mặc định giữ đúng hành vi cũ."""
     device = device or data.x_train.device
@@ -131,7 +157,12 @@ def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch
     set_seed(seed, deterministic=True)
     model = build_model(kind, z_dim, arch).to(device)
     variational = kind in VARIATIONAL
-    opt = make_optimizer(model.parameters(), optimizer, lr, beta1, weight_decay)
+    log_sigma = None
+    params = list(model.parameters())
+    if recon == "gauss":                              # khởi tạo sigma = 1; tham số nằm ngoài mô hình nên checkpoint giữ nguyên dạng
+        log_sigma = torch.zeros((), device=device, requires_grad=True)
+        params.append(log_sigma)
+    opt = make_optimizer(params, optimizer, lr, beta1, weight_decay)
     gen = make_generator(seed, device)
     history, status, t0 = [], "ok", time.time()
     ck_cfg = {"seed": seed, "lr": lr, "beta": beta, "dataset": data.name, "arch": arch, "anneal_epochs": anneal_epochs, "free_bits": free_bits}
@@ -154,10 +185,10 @@ def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch
             if variational:
                 logits, mu, logvar = model(x, y)
                 b_t = beta * min(1.0, gstep / (anneal_epochs * steps_per_epoch)) if anneal_epochs else beta
-                loss, bce, kl = vae_loss(logits, x, mu, logvar, b_t, free_bits)
+                loss, bce, kl = vae_loss(logits, x, mu, logvar, b_t, free_bits, recon, log_sigma)
             else:
                 logits, _ = model(x, y)
-                bce = bce_loss(logits, x)
+                bce = bce_loss(logits, x) if recon == "bce" else recon_loss(logits, x, recon, log_sigma)
                 loss, kl = bce, torch.zeros((), device=device)
             opt.zero_grad(set_to_none=True)
             loss.backward()
@@ -181,6 +212,8 @@ def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch
         val = evaluate_recon(model, data.x_val, seed=0, y=data.y_val)
         history.append({"epoch": epoch, "train_loss": tr[0], "train_bce": tr[1], "train_kl": tr[2], "val_bce": val["bce"],
                         "val_kl": val["kl"], "val_mse": val["recon_mse"], "sec": time.time() - t_ep})
+        if log_sigma is not None:
+            history[-1]["sigma"] = float(log_sigma.detach().clamp(min=LOG_SIGMA_MIN).exp())
         if not all(map(lambda v: v == v and abs(v) != float("inf"), tr)):       # NaN hoặc inf
             status = "diverged"
             log(f"  [{kind} z={z_dim} s={seed}] loss không hữu hạn ở epoch {epoch}, dừng")
@@ -199,7 +232,8 @@ def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch
     test = evaluate_recon(model, data.x_test, seed=0, y=data.y_test)
     result = {"status": status, "train_time_s": train_time, "metrics": test, "history": history,
               "n_params": count_params(model), "epochs_done": len(history), "budget_log": budget_log,
-              "update_time_s": clock.used if clock else None}
+              "update_time_s": clock.used if clock else None, "recon": recon,
+              "sigma": float(log_sigma.detach().clamp(min=LOG_SIGMA_MIN).exp()) if log_sigma is not None else None}
     if out_dir:
         stats = None
         if kind == "AE" and status == "ok":
@@ -210,7 +244,8 @@ def train_ae_vae(kind: str, z_dim: int, seed: int, data, epochs: int = 30, batch
         save_checkpoint(os.path.join(out_dir, "model.pt"), model, kind, z_dim,
                         {"seed": seed, "epochs": epochs, "batch_size": batch_size, "lr": lr, "beta": beta, "dataset": data.name, "arch": arch,
                          "optimizer": optimizer, "beta1": beta1, "weight_decay": weight_decay, "sched": sched,
-                         "anneal_epochs": anneal_epochs, "free_bits": free_bits},
+                         "anneal_epochs": anneal_epochs, "free_bits": free_bits,
+                         **({"recon": recon, "sigma": result["sigma"]} if recon != "bce" else {})},
                         latent_stats=stats)
         json.dump({"history": history, "test": test, "train_time_s": train_time, "n_params": result["n_params"], "budget_log": budget_log},
                   open(os.path.join(out_dir, "history.json"), "w"), indent=1)

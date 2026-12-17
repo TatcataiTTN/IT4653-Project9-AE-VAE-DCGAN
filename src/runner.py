@@ -34,10 +34,11 @@ from src.run_log import LOG_PATH, done_run_ids, log_run, read_log
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PLAN = os.path.join(ROOT, "ke_hoach_lan_chay.csv")
 DEFAULT_RESULTS = os.path.join(ROOT, "results")
-TRAIN_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15"}
-EVAL_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15"}   # E7 có AUROC lúc huấn luyện
-WAVE2 = {"E10", "E11", "E12", "E13", "E14", "E15"}               # đợt 2: biến thể đọc bằng parse_variant, đo bằng evaluate_extended
-MONITORED = {"E11", "E13", "E15"}                                # GAN được theo dõi trong lúc huấn luyện
+TRAIN_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15", "E17", "E18"}
+EVAL_IMPLEMENTED = {"E1", "E4", "E5", "E6", "E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15", "E17", "E18"}   # E7: AUROC lúc huấn luyện
+WAVE2 = {"E10", "E11", "E12", "E13", "E14", "E15", "E17", "E18"}   # đợt 2: biến thể đọc bằng parse_variant, đo bằng evaluate_extended
+MONITORED = {"E11", "E13", "E15", "E17"}                         # GAN được theo dõi trong lúc huấn luyện
+# E16 không huấn luyện: lệnh `e16` đo nội suy trên checkpoint của E12 (AE, VAE) và E10 (beta = 4).
 CKPT_EPOCHS = (1, 5, 10, 20, 30)
 
 
@@ -164,7 +165,10 @@ def run_train_row(row: dict, ctx: Context) -> dict:
         res = train_ae_vae(model, z, seed, train_data, epochs=epochs, batch_size=bs, lr=lr, beta=beta, device=ctx.device,
                            out_dir=out_dir, log=say, arch=arch, optimizer=hp.get("opt", "adam"), beta1=hp.get("b1", 0.9),
                            weight_decay=hp.get("wd", 0.0), sched=hp.get("sched"), anneal_epochs=hp.get("anneal", 0),
-                           free_bits=hp.get("fb", 0.0), ckpt_epochs=CKPT_EPOCHS if hp.get("ckpt") else (), budget_s=hp.get("budget", 0.0))
+                           free_bits=hp.get("fb", 0.0), ckpt_epochs=CKPT_EPOCHS if hp.get("ckpt") else (), budget_s=hp.get("budget", 0.0),
+                           recon=hp.get("recon", "bce"))
+        if "recon" in hp:
+            cfg.update(recon=hp["recon"], sigma=res.get("sigma"))
         if res.get("budget_log"):
             cfg.update(budget_log=res["budget_log"], update_time_s=round(res["update_time_s"], 2))
         if row["experiment"] in WAVE2:
@@ -210,8 +214,10 @@ def run_train_row(row: dict, ctx: Context) -> dict:
                           use_bn=(bool(hp["bn"]) if "bn" in hp else None), r1_gamma=hp.get("r1"),
                           ckpt_epochs=CKPT_EPOCHS if hp.get("ckpt") else (), budget_s=hp.get("budget", 0.0),
                           monitor=monitor, monitor_every=hp.get("mon", 0), frame_every=500 if hp.get("mon") else 0,
+                          d_width=hp.get("dw", 1.0), spectral=bool(hp.get("sn", 0)),
                           **({"snapshot_epochs": snaps} if snaps else {}))
-        cfg.update(res["config"], n_params_g=res["n_params_g"], n_params_d=res["n_params_d"], epochs_done=res["epochs_done"],
+        cfg.update(res["config"], **res.get("tail", {}))
+        cfg.update(n_params_g=res["n_params_g"], n_params_d=res["n_params_d"], epochs_done=res["epochs_done"],
                    sec_per_epoch=round(float(np.mean([h["sec"] for h in res["history"]])), 3) if res["history"] else None)
         if res.get("budget_log"):
             cfg.update(budget_log=res["budget_log"], update_time_s=round(res["update_time_s"], 2))
@@ -407,6 +413,8 @@ def eval_wave2(a, rows) -> int:
                 keep = ("hist", "n_classes", "entropy_bits", "mean_conf", "cond_acc", "is_clf", "is_clf_sd", "is_inc", "is_inc_sd",
                         "precision", "recall", "density", "coverage", "prdc_k", "lap_var", "hf_ratio", "by_n")
                 cfgj = {k: (round(v, 5) if isinstance(v, float) else v) for k, v in ev.items() if k in keep}
+                if r["experiment"] == "E18":
+                    cfgj.update(recon_sharpness(ck, data, ctx, os.path.join(ctx.results, r["run_id"])))
                 cfgj.update(source_run=r["run_id"], checkpoint=os.path.basename(ck), variant=r["variant"], n_samples=ev["n"],
                             classifier_test_acc=clf_info["test_acc"], kaggle_kernel=ctx.kernel,
                             fid_extractor="torchvision-inception_v3 (không phải bản TF của FID gốc)" if inception else None)
@@ -421,6 +429,75 @@ def eval_wave2(a, rows) -> int:
                         latent_dim=int(r["latent_dim"]), seed=int(r["seed"]), status="error", notes=repr(e)[:300])
                 if a.stop_on_error:
                     return 1
+    return 0
+
+
+def recon_sharpness(ck: str, data, ctx, out_dir: str) -> dict:
+    """E18: độ nét của ẢNH TÁI TẠO (z = mu, 2 000 ảnh test đầu) và của chính 2 000 ảnh test đó (mốc), cùng hàm sharpness như ảnh sinh.
+    Lưu thêm lưới tái tạo 16 ảnh test đầu (hàng trên ảnh thật, hàng dưới ảnh tái tạo) vào recon16.png."""
+    import torch
+    from src.eval.sharpness import sharpness
+    from src.sampling import load_checkpoint
+    from src.viz import save_grid
+    kind, model, _ = load_checkpoint(ck, ctx.device)
+    x = data.x_test[:2000]
+    with torch.no_grad():
+        e = model.encode(x)
+        rec = torch.sigmoid(model.decode(e[0] if isinstance(e, tuple) else e))
+    s_rec, s_real = sharpness(rec), sharpness(x)
+    save_grid(torch.cat([x[:16], rec[:16]]), os.path.join(out_dir, "recon16.png"), f"{os.path.basename(out_dir)}: ảnh thật / tái tạo", ncols=16)
+    return {"rec_lap_var": round(s_rec["lap_var"], 6), "rec_hf_ratio": round(s_rec["hf_ratio"], 6),
+            "real_lap_var": round(s_real["lap_var"], 6), "real_hf_ratio": round(s_real["hf_ratio"], 6),
+            "rec_mse_2000": round(float((rec - x).pow(2).mean()), 6)}
+
+
+E16_MODELS = {"AE": "E12-AE-z32-ckpt1-s{s}", "VAE": "E12-VAE-z32-ckpt1-s{s}", "BVAE4": "E10-VAE-z32-beta4-s{s}"}
+
+
+def cmd_e16(a) -> int:
+    """E16 (phần của anh Long): nội suy tuyến tính (lerp) so với nội suy cầu (slerp) trên AE, VAE và beta-VAE (beta = 4), z = 32.
+    Không huấn luyện: dùng model.pt của E12 (AE, VAE) và E10 (beta = 4), seed 0..4 (chạy `train --ids ...` trước nếu chưa có).
+    100 cặp ảnh test cố định (seed 2026; 50 cặp cùng chữ số, 50 cặp khác), 11 bước gồm hai đầu mút. Mỗi (mô hình, kiểu, seed)
+    một dòng nhật ký E16-interp-<mô hình>-z32-<lerp|slerp>-s<seed>; đường cong theo bước lưu ở results/E16/e16_stats.json."""
+    from src.ae_vae import latent
+    from src.sampling import load_checkpoint
+    guard_official_log(a)
+    ctx = Context(a)
+    data = ctx.data("MNIST")
+    clf, clf_info = ctx.classifier("MNIST")
+    out = os.path.join(ctx.results, "E16")
+    os.makedirs(out, exist_ok=True)
+    pairs = latent.choose_pairs_balanced(data.y_test, n_same=50, n_diff=50, seed=2026)
+    json.dump({"seed": 2026, "steps": 11, "pairs": pairs}, open(os.path.join(out, "cap_noi_suy.json"), "w"), indent=0)
+    plan_ids = {r["run_id"] for r in read_plan(a.plan)}
+    done = done_run_ids(a.log)
+    seeds = [int(s) for s in (a.seeds or "0,1,2,3,4").split(",")]
+    allstats = {}
+    for s in seeds:
+        for name, tmpl in E16_MODELS.items():
+            p = os.path.join(ctx.results, tmpl.format(s=s), "model.pt")
+            if not os.path.exists(p):
+                say(f"  thiếu checkpoint {p}: bỏ qua {name} seed {s}")
+                continue
+            kind, model, ck = load_checkpoint(p, ctx.device)
+            for method in ("lerp", "slerp"):
+                rid = f"E16-interp-{name}-z32-{method}-s{s}"
+                if rid not in plan_ids:
+                    raise SystemExit(f"{rid} không có trong kế hoạch")
+                st = latent.interp_experiment(model, ck, clf, data.x_test, data.y_test, pairs, method, steps=11)
+                allstats[rid] = st
+                if s == seeds[0]:
+                    latent.save_path_grid(model, ck, data.x_test, pairs, method, os.path.join(out, f"grid_{name}_{method}_s{s}.png"))
+                say(f"  {rid}: mean_conf={st['mean_conf']:.4f} min_conf={st['min_conf']:.4f} ba_lop={st['third_class_rate']:.3f} "
+                    f"dai={st['path_len']:.2f} logp_giam={st['logp_drop']:.2f}")
+                if a.force or rid not in done:
+                    keep = {k: (round(v, 6) if isinstance(v, float) else v) for k, v in st.items() if not k.endswith("_by_step")}
+                    log_run(path=a.log, run_id=rid, experiment="E16", model="VAE" if name == "BVAE4" else name, dataset="MNIST",
+                            latent_dim=32, seed=s, epochs=30, status="ok", notes=f"nội suy {method}, {len(pairs)} cặp, 11 bước",
+                            config_json={**keep, "source_run": tmpl.format(s=s), "method": method, "model_name": name,
+                                         "n_pairs": len(pairs), "steps": 11, "pair_seed": 2026,
+                                         "classifier_test_acc": clf_info["test_acc"], "kaggle_kernel": ctx.kernel})
+    json.dump(allstats, open(os.path.join(out, "e16_stats.json"), "w"), indent=0)
     return 0
 
 
@@ -523,7 +600,8 @@ def build_parser():
     sub = p.add_subparsers(dest="cmd", required=True)
     for name, fn, help_ in (("train", cmd_train, "huấn luyện các lượt trong kế hoạch"), ("eval", cmd_eval, "đánh giá checkpoint (FID, FD-MNIST, histogram)"),
                             ("e2", cmd_e2, "hình E2 từ checkpoint E1"), ("list", cmd_list, "liệt kê kế hoạch và lượt đã xong"),
-                            ("fidn", cmd_fidn, "E9: FID của một checkpoint theo số ảnh sinh n")):
+                            ("fidn", cmd_fidn, "E9: FID của một checkpoint theo số ảnh sinh n"),
+                            ("e16", cmd_e16, "E16: nội suy lerp và slerp trên checkpoint E12, E10")):
         s = sub.add_parser(name, help=help_)
         s.set_defaults(fn=fn)
         s.add_argument("--plan", default=DEFAULT_PLAN)

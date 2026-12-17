@@ -325,3 +325,75 @@ E15-DCGAN-z32-lrg1e-3-lrd5e-4-s2,E15,DCGAN,MNIST,32,lrg_1e-3+lrd_5e-4,2,30,dot2,
 E15-DCGAN-z32-lrg1e-3-lrd1e-3-s0,E15,DCGAN,MNIST,32,lrg_1e-3+lrd_1e-3,0,30,dot2,ke_hoach,Nghĩa; bản đồ lr
 E15-DCGAN-z32-lrg1e-3-lrd1e-3-s1,E15,DCGAN,MNIST,32,lrg_1e-3+lrd_1e-3,1,30,dot2,ke_hoach,Nghĩa; bản đồ lr
 E15-DCGAN-z32-lrg1e-3-lrd1e-3-s2,E15,DCGAN,MNIST,32,lrg_1e-3+lrd_1e-3,2,30,dot2,ke_hoach,Nghĩa; bản đồ lr
+E16-interp-AE-z32-lerp-s0,E16,AE,MNIST,32,interp_lerp,0,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-AE-z32-slerp-s0,E16,AE,MNIST,32,interp_slerp,0,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-VAE-z32-lerp-s0,E16,VAE,MNIST,32,interp_lerp,0,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-VAE-z32-slerp-s0,E16,VAE,MNIST,32,interp_slerp,0,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-BVAE4-z32-lerp-s0,E16,VAE,MNIST,32,beta_4+interp_lerp,0,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-BVAE4-z32-slerp-s0,E16,VAE,MNIST,32,beta_4+interp_slerp,0,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-AE-z32-lerp-s1,E16,AE,MNIST,32,interp_lerp,1,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-AE-z32-slerp-s1,E16,AE,MNIST,32,interp_slerp,1,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-VAE-z32-lerp-s1,E16,VAE,MNIST,32,interp_lerp,1,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-VAE-z32-slerp-s1,E16,VAE,MNIST,32,interp_slerp,1,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-BVAE4-z32-lerp-s1,E16,VAE,MNIST,32,beta_4+interp_lerp,1,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-BVAE4-z32-slerp-s1,E16,VAE,MNIST,32,beta_4+interp_slerp,1,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-AE-z32-lerp-s2,E16,AE,MNIST,32,interp_lerp,2,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-AE-z32-slerp-s2,E16,AE,MNIST,32,interp_slerp,2,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-VAE-z32-lerp-s2,E16,VAE,MNIST,32,interp_lerp,2,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-VAE-z32-slerp-s2,E16,VAE,MNIST,32,interp_slerp,2,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-BVAE4-z32-lerp-s2,E16,VAE,MNIST,32,beta_4+interp_lerp,2,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-BVAE4-z32-slerp-s2,E16,VAE,MNIST,32,beta_4+interp_slerp,2,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-AE-z32-lerp-s3,E16,AE,MNIST,32,interp_lerp,3,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-AE-z32-slerp-s3,E16,AE,MNIST,32,interp_slerp,3,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-VAE-z32-lerp-s3,E16,VAE,MNIST,32,interp_lerp,3,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-VAE-z32-slerp-s3,E16,VAE,MNIST,32,interp_slerp,3,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-BVAE4-z32-lerp-s3,E16,VAE,MNIST,32,beta_4+interp_lerp,3,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-BVAE4-z32-slerp-s3,E16,VAE,MNIST,32,beta_4+interp_slerp,3,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-AE-z32-lerp-s4,E16,AE,MNIST,32,interp_lerp,4,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-AE-z32-slerp-s4,E16,AE,MNIST,32,interp_slerp,4,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-VAE-z32-lerp-s4,E16,VAE,MNIST,32,interp_lerp,4,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-VAE-z32-slerp-s4,E16,VAE,MNIST,32,interp_slerp,4,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-BVAE4-z32-lerp-s4,E16,VAE,MNIST,32,beta_4+interp_lerp,4,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E16-interp-BVAE4-z32-slerp-s4,E16,VAE,MNIST,32,beta_4+interp_slerp,4,30,dot2,ke_hoach,"Long; nội suy lerp và slerp, không huấn luyện thêm"
+E17-DCGAN-z32-dw0.5-s0,E17,DCGAN,MNIST,32,dw_0.5,0,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-dw0.5-s1,E17,DCGAN,MNIST,32,dw_0.5,1,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-dw0.5-s2,E17,DCGAN,MNIST,32,dw_0.5,2,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-dw2-s0,E17,DCGAN,MNIST,32,dw_2,0,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-dw2-s1,E17,DCGAN,MNIST,32,dw_2,1,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-dw2-s2,E17,DCGAN,MNIST,32,dw_2,2,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-ttur-s0,E17,DCGAN,MNIST,32,lrg_1e-4+lrd_4e-4,0,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-ttur-s1,E17,DCGAN,MNIST,32,lrg_1e-4+lrd_4e-4,1,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-ttur-s2,E17,DCGAN,MNIST,32,lrg_1e-4+lrd_4e-4,2,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-b1_0-s0,E17,DCGAN,MNIST,32,b1_0,0,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-b1_0-s1,E17,DCGAN,MNIST,32,b1_0,1,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-b1_0-s2,E17,DCGAN,MNIST,32,b1_0,2,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-b1_0.9-s0,E17,DCGAN,MNIST,32,b1_0.9,0,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-b1_0.9-s1,E17,DCGAN,MNIST,32,b1_0.9,1,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-b1_0.9-s2,E17,DCGAN,MNIST,32,b1_0.9,2,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-sn-s0,E17,DCGAN,MNIST,32,sn_1,0,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-sn-s1,E17,DCGAN,MNIST,32,sn_1,1,30,dot2,ke_hoach,Tân; cân bằng G và D
+E17-DCGAN-z32-sn-s2,E17,DCGAN,MNIST,32,sn_1,2,30,dot2,ke_hoach,Tân; cân bằng G và D
+E18-AE-z32-bce-s0,E18,AE,MNIST,32,recon_bce,0,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-AE-z32-bce-s1,E18,AE,MNIST,32,recon_bce,1,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-AE-z32-bce-s2,E18,AE,MNIST,32,recon_bce,2,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-AE-z32-mse-s0,E18,AE,MNIST,32,recon_mse,0,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-AE-z32-mse-s1,E18,AE,MNIST,32,recon_mse,1,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-AE-z32-mse-s2,E18,AE,MNIST,32,recon_mse,2,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-AE-z32-l1-s0,E18,AE,MNIST,32,recon_l1,0,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-AE-z32-l1-s1,E18,AE,MNIST,32,recon_l1,1,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-AE-z32-l1-s2,E18,AE,MNIST,32,recon_l1,2,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-AE-z32-gauss-s0,E18,AE,MNIST,32,recon_gauss,0,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-AE-z32-gauss-s1,E18,AE,MNIST,32,recon_gauss,1,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-AE-z32-gauss-s2,E18,AE,MNIST,32,recon_gauss,2,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-bce-s0,E18,VAE,MNIST,32,recon_bce,0,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-bce-s1,E18,VAE,MNIST,32,recon_bce,1,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-bce-s2,E18,VAE,MNIST,32,recon_bce,2,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-mse-s0,E18,VAE,MNIST,32,recon_mse,0,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-mse-s1,E18,VAE,MNIST,32,recon_mse,1,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-mse-s2,E18,VAE,MNIST,32,recon_mse,2,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-l1-s0,E18,VAE,MNIST,32,recon_l1,0,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-l1-s1,E18,VAE,MNIST,32,recon_l1,1,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-l1-s2,E18,VAE,MNIST,32,recon_l1,2,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-gauss-s0,E18,VAE,MNIST,32,recon_gauss,0,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-gauss-s1,E18,VAE,MNIST,32,recon_gauss,1,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ
+E18-VAE-z32-gauss-s2,E18,VAE,MNIST,32,recon_gauss,2,30,dot2,ke_hoach,Tươi; nguồn gốc độ mờ

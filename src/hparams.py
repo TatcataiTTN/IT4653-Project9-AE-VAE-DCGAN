@@ -20,6 +20,12 @@ Mỗi biến thể của E9 đổi MỘT thứ so với cấu hình gốc (giố
     ckpt_1           (E12) lưu checkpoint ở các mốc epoch 1, 5, 10, 20, 30
     budget_200       (E14) dừng khi tổng thời gian của các bước cập nhật đạt 200 giây; lưu checkpoint ở 25, 50, 100, 200 giây
     mon_100          (E13) theo dõi mỗi 100 bước: phân bố nhãn, FD-MNIST nhẹ, chuẩn gradient, khung ảnh cho GIF
+    --- thêm cho E17, E18 (đợt 2, phần của anh Tân và chị Tươi) ---
+    dw_2             (E17) độ rộng D: số kênh mọi lớp Conv của D nhân với hệ số này (0.5: D yếu đi, 2: D mạnh lên)
+    sn_1             (E17) chuẩn hóa phổ (spectral normalization, Miyato et al. 2018) mọi lớp Conv/Linear của D, THAY cho BatchNorm
+                     của D (cách dùng của bài SN-GAN); G giữ nguyên
+    recon_mse        (E18) hàm tái tạo của AE/VAE: bce (gốc, Bernoulli) | mse (tổng bình phương, Gaussian sigma^2 = 1/2)
+                     | l1 (tổng trị tuyệt đối, Laplace b = 1) | gauss (Gaussian có sigma chung học được)
     ep_60, z_100     chỉ là nhãn cho dễ đọc: số epoch và chiều ẩn vẫn lấy từ kế hoạch, bộ chạy kiểm hai nhãn này khớp với kế hoạch
 Nhiều thay đổi ghép bằng dấu "+", ví dụ "lrg_1e-4+lrd_4e-4" (TTUR, Heusel et al. 2017). Số epoch và chiều ẩn lấy từ cột
 `epochs`, `latent_dim` của kế hoạch, không đặt trong biến thể.
@@ -35,7 +41,9 @@ import torch
 OPTIMIZERS = ("adam", "adamw", "sgd", "rmsprop")
 KEYS = {"lr": float, "lrg": float, "lrd": float, "bs": int, "beta": float, "b1": float, "opt": str, "wd": float, "sched": str,
         "heldout": int, "ep": int, "z": int,
-        "anneal": int, "fb": float, "gloss": str, "dsteps": int, "bn": int, "r1": float, "ckpt": int, "budget": float, "mon": int}
+        "anneal": int, "fb": float, "gloss": str, "dsteps": int, "bn": int, "r1": float, "ckpt": int, "budget": float, "mon": int,
+        "dw": float, "sn": int, "recon": str}
+RECON_LOSSES = ("bce", "mse", "l1", "gauss")
 
 
 def parse_variant(variant: str) -> dict:
@@ -52,6 +60,10 @@ def parse_variant(variant: str) -> dict:
         raise ValueError(f"bộ tối ưu phải thuộc {OPTIMIZERS}, nhận {out['opt']!r}")
     if "gloss" in out and out["gloss"] not in ("sat", "ns"):
         raise ValueError(f"gloss phải là 'sat' (bão hòa) hoặc 'ns' (không bão hòa), nhận {out['gloss']!r}")
+    if "recon" in out and out["recon"] not in RECON_LOSSES:
+        raise ValueError(f"recon phải thuộc {RECON_LOSSES}, nhận {out['recon']!r}")
+    if "dw" in out and not out["dw"] > 0:
+        raise ValueError(f"dw phải dương, nhận {out['dw']!r}")
     if "sched" in out and out["sched"] not in ("cos",):
         raise ValueError(f"lịch tốc độ học chỉ có 'cos', nhận {out['sched']!r}")
     return out

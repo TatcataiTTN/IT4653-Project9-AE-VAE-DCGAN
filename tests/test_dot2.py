@@ -79,3 +79,50 @@ def test_merge_accepts_checkpoint_eval_ids():
     assert check_row(row, plan) is None
     assert check_row(dict(row, run_id="E12-VAE-z32-ckpt1-s0-b025-eval"), plan) is None
     assert check_row(dict(row, run_id="E12-VAE-z32-ckpt1-s9-ep05-eval"), plan) is not None
+
+
+def test_e17_e18_variants_parse_and_build():
+    import torch
+    from src.gan.models import Discriminator, add_spectral_norm, init_weights
+    hp = parse_variant("dw_0.5+sn_1")
+    assert hp == {"dw": 0.5, "sn": 1}
+    assert parse_variant("recon_gauss") == {"recon": "gauss"}
+    with pytest.raises(ValueError):
+        parse_variant("recon_huber")
+    D = Discriminator(use_bn=False, width=2.0)
+    D.apply(init_weights)
+    add_spectral_norm(D)
+    assert D.net[0].out_channels == 128
+    assert D(torch.rand(3, 1, 28, 28)).shape == (3,)
+
+
+def test_recon_losses_and_default_unchanged():
+    import torch
+    from src.ae_vae.train import bce_loss, recon_loss, vae_loss
+    torch.manual_seed(0)
+    logits, x = torch.randn(4, 1, 28, 28), torch.rand(4, 1, 28, 28)
+    mu, lv = torch.randn(4, 8), torch.randn(4, 8)
+    assert torch.equal(vae_loss(logits, x, mu, lv)[0], vae_loss(logits, x, mu, lv, recon="bce")[0])
+    assert torch.equal(recon_loss(logits, x, "bce"), bce_loss(logits, x))
+    m = torch.sigmoid(logits)
+    assert torch.allclose(recon_loss(logits, x, "mse"), (m - x).pow(2).sum() / 4)
+    ls = torch.zeros(())
+    assert torch.allclose(recon_loss(logits, x, "gauss", ls), 0.5 * (m - x).pow(2).sum() / 4)
+
+
+def test_slerp_keeps_norm_and_endpoints():
+    import torch
+    from src.ae_vae.latent import choose_pairs_balanced, interp_u
+    g = torch.Generator().manual_seed(0)
+    u1, u2 = torch.randn(5, 32, generator=g), torch.randn(5, 32, generator=g)
+    t = torch.linspace(0, 1, 11)
+    for m in ("lerp", "slerp"):
+        p = interp_u(u1, u2, t, m)
+        assert torch.allclose(p[:, 0], u1, atol=1e-5) and torch.allclose(p[:, -1], u2, atol=1e-5)
+    mid_l = interp_u(u1, u2, t, "lerp")[:, 5].norm(dim=1)
+    mid_s = interp_u(u1, u2, t, "slerp")[:, 5].norm(dim=1)
+    assert (mid_s > mid_l).all()
+    y = torch.arange(1000) % 10
+    pairs = choose_pairs_balanced(y, 5, 5, seed=1)
+    assert all(y[a] == y[b] for a, b in pairs[:5]) and all(y[a] != y[b] for a, b in pairs[5:])
+    assert pairs == choose_pairs_balanced(y, 5, 5, seed=1)
