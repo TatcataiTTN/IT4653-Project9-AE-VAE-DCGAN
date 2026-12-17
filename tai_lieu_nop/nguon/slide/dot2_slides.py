@@ -47,7 +47,7 @@ LEAD = {
     "@d2_e14": "Cùng 200 giây GPU, GAN vẫn tốt nhất dù chạy ít epoch hơn nhiều",
     "@d2_e15": "Không ô nào hỏng; lr của G quyết định chất lượng nhiều hơn lr của D",
     "@d2_ket_luan": "Các kết luận của đợt một vững hơn, và có thêm bằng chứng cho phần GAN hỏng",
-    "@huong_moi": "Hướng tiếp theo xuất phát từ kết quả của cả hai đợt",
+    "@huong_moi": "Hướng tiếp theo xuất phát từ kết quả của cả ba đợt",
 }
 
 
@@ -131,12 +131,12 @@ def d2_ket_luan(old, so, go):
 
 def huong_moi(old, so, go):
     rows = [["Xác nhận ô tốt nhất của E15 bằng seed mới", f"FID {n('e15.best')} được chọn sau khi xem cả lưới"],
-            ["Nội suy cầu, nhiều cặp ảnh hơn", "VAE không nội suy mượt hơn AE (M3), mới đo 8 cặp"],
+            ["L1 kèm giữ KL vừa phải (σ có sàn, prior học được)", "E18: hàm cho ảnh nét nhất lại làm mã xa tiên nghiệm"],
             ["Precision, recall trên đặc trưng khác Inception", "Nhận xét “GAN thắng nhờ độ phủ” mới đo trên Inception"],
             ["Diffusion, flow trên cùng decoder", "GAN cho FID thấp nhất trong ba họ cổ điển"],
             ["Bất thường bằng tỉ số likelihood", "Chữ số 1 có AUROC dưới 0,5 (E7)"]]
     return (tbl(["Hướng tiếp theo", "Xuất phát từ kết quả đo"], rows, "dense")
-            + src(f"Nguồn: White {cite('white16')}; Kynkäänniemi {cite('kynk19', 'kynk23')}; Kingma {cite('kingma21')}; Nalisnick {cite('nalisnick19')}."))
+            + src(f"Nguồn: Rybkin {cite('rybkin21')}; Kynkäänniemi {cite('kynk19', 'kynk23')}; Kingma {cite('kingma21')}; Nalisnick {cite('nalisnick19')}."))
 
 
 BUILDERS = {"@d2_tong": d2_tong, "@d2_e10": d2_e10, "@d2_e11a": d2_e11a, "@d2_e11b": d2_e11b, "@d2_e12": d2_e12,

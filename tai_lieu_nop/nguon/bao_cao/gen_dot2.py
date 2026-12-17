@@ -215,7 +215,9 @@ M["d2.e15.bad"] = str(sum(map(sum, E15["bad"]))); M["d2.e15.n"] = str(sum(map(su
 M["d2.e15.lrd1e3"] = vn(E15["mean"][lrs.index("2e-4")][lrs.index("1e-3")])
 
 # ---------------------------------------------------------------- tổng
-plan = [r for r in csv.DictReader(open(os.path.join(ROOT, "ke_hoach_lan_chay.csv"), encoding="utf-8")) if r["loai"] == "dot2"]
+DOT2 = ("E10", "E11", "E12", "E13", "E14", "E15")      # loai "dot2" của kế hoạch còn gồm E16–E18 (đợt ba, gen_dot3.py)
+plan = [r for r in csv.DictReader(open(os.path.join(ROOT, "ke_hoach_lan_chay.csv"), encoding="utf-8"))
+        if r["loai"] == "dot2" and r["experiment"] in DOT2]
 done = sum(1 for r in plan if LOG.get(r["run_id"], {}).get("status") in ("ok", "diverged"))
 M["d2.plan"] = str(len(plan)); M["d2.done"] = str(done)
 M["d2.evals"] = str(sum(1 for k in LOG if k.startswith(("E10", "E11", "E12", "E13", "E14", "E15")) and k.endswith("-eval")))

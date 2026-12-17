@@ -1,0 +1,167 @@
+% Mục 3.4: đợt ba (E16, E17, E18) và khảo sát siêu tham số E9. Mọi số là macro \num{d3....} do gen_dot3.py sinh từ
+% results/dot3/so_lieu_dot3.json (tools/ve_hinh_dot3.py đọc nhật ký); hình lấy thẳng từ results/dot3/. Không gõ số tay.
+% Mỗi thí nghiệm viết theo bốn ý: câu hỏi, cách làm, kết quả, ý nghĩa. Văn phong: câu ngắn, không em dash.
+\section{Thí nghiệm bổ sung đợt ba: nội suy, cân bằng $G$ và $D$, độ mờ của VAE (E16--E18) và khảo sát siêu tham số (E9)}
+\label{muc:dot3}
+
+Sau đợt hai, ba câu hỏi vẫn chưa có câu trả lời đo được. Thứ nhất, E2 kết luận VAE không nội suy mượt hơn AE, nhưng E2 chỉ có 8 cặp ảnh và chỉ dùng nội suy tuyến tính. Thứ hai, E15 cho thấy đổi tốc độ học không làm DCGAN hỏng; câu hỏi còn lại là các cách cân bằng $G$ và $D$ khác (độ rộng của $D$, hệ số $\beta_1$ của Adam, chuẩn hóa phổ) có làm ảnh tốt hơn không. Thứ ba, báo cáo đã nhiều lần nói ảnh VAE ``mờ'' mà chưa đo được độ mờ đến từ đâu. Ba thí nghiệm E16, E17, E18 trả lời ba câu hỏi này. Mục này cũng báo cáo E9, khảo sát siêu tham số theo tập kiểm định, có trong kế hoạch từ đầu nhưng đến đợt này mới chạy.
+
+Đợt ba gồm \num{d3.done} trên \num{d3.plan} lượt (E16 30, E17 18, E18 24, E9 \num{d3.e9.n}), nhật ký chính có \num{d3.log} dòng và đủ mọi lượt của kế hoạch. Ba lượt E9 dùng SGD với tốc độ học $10^{-2}$ phân kỳ ngay epoch đầu; nhóm giữ chúng trong nhật ký như một kết quả. Hai phép kiểm cho thấy kết quả tái lập được. E16 cần lại 15 mô hình của E10 và E12, nên nhóm huấn luyện lại trên một kernel khác; mọi số đo của \num{d3.rep.n} mô hình này lệch \num{d3.rep.max} so với nhật ký chính. Ba cấu hình GAN có mặt ở cả E9 và E17 (chạy trên hai kernel khác nhau) cho FID lệch nhau nhiều nhất \num{d3.rep.overlap}. Mỗi mục con dưới đây viết theo bốn ý: câu hỏi, cách làm, kết quả và ý nghĩa.
+
+\subsection{Nội suy tuyến tính và nội suy cầu (E16)}
+
+\paragraph{Câu hỏi.} VAE có nội suy mượt hơn AE không, khi đo trên nhiều cặp ảnh hơn E2? Và điểm giữa đường nội suy tuyến tính có rơi vào vùng ít dữ liệu như lập luận ở mục~\ref{muc:phan-tich} không?
+
+\paragraph{Cách làm.} E16 dùng AE và VAE của E12 ($z = 32$, năm seed) và $\beta$-VAE với $\beta = 4$ của E10. Với mỗi seed, nhóm chọn cố định 100 cặp ảnh test (seed chọn cặp 2026): 50 cặp cùng chữ số và 50 cặp khác chữ số. Mã của hai ảnh được đưa về tọa độ chuẩn hóa theo phân phối tiên nghiệm, $u = L^{-1}(z - m)$: với VAE thì $m = 0$, $L = I$; với AE thì $m$ và $L$ lấy từ Gaussian khớp lên mã huấn luyện, đúng cách AE lấy mẫu ở E3. Đường nội suy có 11 bước, theo hai cách \cite{white16}:
+\begin{equation}
+u_{\text{lerp}}(t) = (1 - t)\,u_1 + t\,u_2, \qquad
+u_{\text{slerp}}(t) = \frac{\sin((1 - t)\,\omega)}{\sin\omega}\,u_1 + \frac{\sin(t\,\omega)}{\sin\omega}\,u_2, \quad \cos\omega = \frac{u_1^\top u_2}{\lVert u_1\rVert\,\lVert u_2\rVert}.
+\end{equation}
+Nội suy cầu (slerp) đi trên cung tròn nên giữ chuẩn của $u$ gần như không đổi. Ảnh dọc đường được chấm bằng bộ phân loại MNIST: độ tin cậy trung bình, độ tin cậy thấp nhất ở các bước bên trong, tỉ lệ bước bị phân vào một ``chữ số thứ ba'' khác hai đầu mút, \texttt{step\_cv} (hệ số biến thiên của khoảng cách giữa hai ảnh liền kề; nhỏ là đều bước) và mức hụt chuẩn ở giữa đường, $1 - \min_t \lVert u(t)\rVert / \tfrac12(\lVert u_1\rVert + \lVert u_2\rVert)$.
+
+\paragraph{Kết quả.} Bảng~\ref{tab:e16} và Hình~\ref{fig:e16} tóm tắt kết quả. Nội suy tuyến tính kéo mã vào gần gốc: ở giữa đường, chuẩn của $u$ hụt \num{d3.e16.vae.lerp.dippct}\% với VAE và \num{d3.e16.ae.lerp.dippct}\% với AE, còn nội suy cầu chỉ hụt \num{d3.e16.vae.slerp.dippct}\% và \num{d3.e16.ae.slerp.dippct}\% (Hình~\ref{fig:e16}, phải). Đúng ở chỗ chuẩn hụt nhiều nhất, độ tin cậy giảm sâu nhất (Hình~\ref{fig:e16}, trái). Đổi sang nội suy cầu làm độ tin cậy thấp nhất tăng \num{d3.e16.d.sl.vae} với VAE và \num{d3.e16.d.sl.bvae} với $\beta$-VAE (khoảng tin cậy 95\% không chứa 0), nhưng với AE thì không khác (\num{d3.e16.d.sl.ae}).
+
+Với 100 cặp và năm seed, VAE nhỉnh hơn AE ở độ tin cậy thấp nhất: hơn \num{d3.e16.d.va.lerp} khi nội suy tuyến tính và \num{d3.e16.d.va.slerp} khi nội suy cầu. Mức chênh nhỏ nhưng ổn định qua các seed, và ngược dấu với E2 (8 cặp, ba seed). VAE vẫn đi không đều bước bằng AE: \texttt{step\_cv} là \num{d3.e16.vae.lerp.cv.m} so với \num{d3.e16.ae.lerp.cv.m}, giống E2. Phần khó nằm ở cặp khác chữ số: độ tin cậy thấp nhất của AE là \num{d3.e16.ae.lerp.minsame.m} với cặp cùng chữ số nhưng chỉ \num{d3.e16.ae.lerp.mindiff.m} với cặp khác chữ số, và tỉ lệ bước bị đọc thành một chữ số thứ ba là \num{d3.e16.ae.lerp.third.m}. $\beta$-VAE có tỉ lệ này cao nhất (\num{d3.e16.bvae.lerp.third.m}); nhóm cho rằng khi chỉ còn ít chiều hoạt động, đường đi giữa hai chữ số dễ cắt qua vùng của một chữ số khác. Hình~\ref{fig:e16luoi} cho hai cặp ví dụ.
+
+\begin{takeaway}[Ý nghĩa của E16]
+Lập luận ``điểm giữa của nội suy tuyến tính rơi vào vùng ít dữ liệu'' được xác nhận bằng số đo: chuẩn hụt khoảng một phần tư, và nội suy cầu giảm được lỗi này cho VAE và $\beta$-VAE. Kết luận của E2 cần sửa lại: trên nhiều cặp hơn, VAE nội suy nhỉnh hơn AE một chút về độ tin cậy, dù bước đi kém đều hơn. Với AE, tiên nghiệm Gaussian chỉ là xấp xỉ khớp sau huấn luyện, nên giữ chuẩn không giúp gì.
+\end{takeaway}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/bang_e16}}
+\caption[E16: nội suy tuyến tính và nội suy cầu]{E16: chất lượng đường nội suy, 100 cặp ảnh mỗi seed, năm seed. ``Chữ số thứ ba'': tỉ lệ bước bên trong của cặp khác chữ số bị phân vào lớp khác hai đầu mút. Cột cuối: mức hụt chuẩn của $u$ ở giữa đường.}
+\label{tab:e16}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{E16_duong_noi_suy.png}
+\caption[E16: độ tin cậy và chuẩn của mã dọc đường nội suy]{E16. Trái: độ tin cậy của bộ phân loại theo vị trí $t$ trên đường (trung bình 100 cặp và năm seed). Phải: chuẩn của mã trong tọa độ chuẩn hóa theo tiên nghiệm. Nét liền: nội suy tuyến tính; nét đứt: nội suy cầu.}
+\label{fig:e16}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{E16_luoi_noi_suy.png}
+\caption[E16: ví dụ đường nội suy]{E16: hai cặp ví dụ (seed 0), một cặp cùng chữ số và một cặp khác chữ số, theo ba mô hình và hai cách nội suy.}
+\label{fig:e16luoi}
+\end{figure}
+
+\subsection{Cân bằng sức mạnh của $G$ và $D$ (E17)}
+
+\paragraph{Câu hỏi.} Ngoài tốc độ học (E15), các cách thường dùng để cân bằng $G$ và $D$ có làm DCGAN tốt hơn cấu hình gốc không? Và loss dao động ít hơn có đi kèm ảnh tốt hơn không?
+
+\paragraph{Cách làm.} E17 đổi một thứ mỗi lần so với baseline của E12, ba seed mỗi biến thể: (1) $D$ hẹp còn một nửa số kênh hoặc rộng gấp đôi; (2) TTUR \cite{heusel17}, lr của $G$ là $10^{-4}$ và của $D$ là $4\cdot 10^{-4}$; (3) $\beta_1$ của Adam bằng 0 hoặc $0{,}9$ thay cho $0{,}5$; (4) chuẩn hóa phổ ở mọi lớp của $D$ thay cho BatchNorm. Chuẩn hóa phổ chia mỗi ma trận trọng số cho giá trị kỳ dị lớn nhất của nó, $W \leftarrow W / \sigma_{\max}(W)$, để giới hạn hằng số Lipschitz của $D$ \cite{miyato18}. Ngoài FID, nhóm ghi độ lệch chuẩn của loss $D$ trong 10\% số bước cuối (``dao động loss $D$'') và trung vị chuẩn gradient của $G$.
+
+\paragraph{Kết quả.} Không biến thể nào hỏng theo ngưỡng của E11 (\num{d3.e17.bad}/\num{d3.e17.n} lượt), và không biến thể nào tốt hơn baseline rõ ràng (Bảng~\ref{tab:e17}, Hình~\ref{fig:e17}). Baseline có FID \num{d3.e17.base.fid}. $D$ rộng gấp đôi (\num{d3.e17.wide.fid}) và $\beta_1 = 0$ (\num{d3.e17.bzero.fid}) ngang baseline trong nhiễu; $\beta_1 = 0$ có FD-MNIST thấp nhất (\num{d3.e17.bzero.fd.m} so với \num{d3.e17.base.fd.m}). $D$ hẹp (\num{d3.e17.narrow.fid}) và TTUR (\num{d3.e17.ttur.fid}) kém hơn. $\beta_1 = 0{,}9$ kém nhất: FID \num{d3.e17.bnine.fid}, FD-MNIST \num{d3.e17.bnine.fd.m} và recall chỉ \num{d3.e17.bnine.rec.m}, tức mất bớt độ đa dạng. Chuẩn hóa phổ làm loss $D$ gần như phẳng (dao động \num{d3.e17.sn.std.m} so với \num{d3.e17.base.std.m}, giảm khoảng \num{d3.e17.sn.ratio} lần) và chuẩn gradient của $G$ nhỏ hơn mười lần (\num{d3.e17.sn.gn.m} so với \num{d3.e17.base.gn.m}), nhưng FID lại tăng lên \num{d3.e17.sn.fid}. Recall của nó cao nhất (\num{d3.e17.sn.rec.m}) còn precision thấp hơn baseline (\num{d3.e17.sn.prec.m} so với \num{d3.e17.base.prec.m}); Hình~\ref{fig:e17luoi} cho thấy nét chữ đủ dạng nhưng méo hơn.
+
+\begin{takeaway}[Ý nghĩa của E17]
+Cấu hình DCGAN gốc đã gần tốt nhất trong các cách cân bằng đã thử trên MNIST. Loss ổn định không đồng nghĩa với ảnh tốt: chuẩn hóa phổ làm loss $D$ phẳng nhất nhưng FID kém hơn baseline khoảng 50\%. Vì vậy báo cáo không dùng độ ổn định của loss làm thước đo chất lượng. TTUR kém hơn có lẽ vì nó hạ lr của $G$ xuống $10^{-4}$: E9 với lr $10^{-4}$ cho cả hai mạng cho FID \num{d3.e9.gan.lr1em4.fid.m}, gần bằng TTUR, khớp với nhận xét ở E15 rằng lr của $G$ quyết định chất lượng nhiều hơn lr của $D$.
+\end{takeaway}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/bang_e17}}
+\caption[E17: các cách cân bằng $G$ và $D$]{E17: FID, FD-MNIST, precision và recall ở epoch 30; dao động loss $D$ là độ lệch chuẩn trong 10\% số bước cuối; chuẩn grad $G$ là trung vị cả quá trình; ``Hỏng'' theo ngưỡng của E11. Ba seed; baseline là E12 seed 0 đến 2.}
+\label{tab:e17}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{E17_can_bang.png}
+\caption[E17: FID theo biến thể và dao động loss so với FID]{E17. Trái: FID theo biến thể (cột: trung bình, chấm: từng seed). Phải: mỗi chấm là một lượt; trục ngang là dao động loss $D$, trục dọc là FID.}
+\label{fig:e17}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{E17_luoi_epoch30.png}
+\caption[E17: ảnh sinh ở epoch 30]{E17: ảnh sinh ở epoch 30, seed 0, cùng nhiễu.}
+\label{fig:e17luoi}
+\end{figure}
+
+\subsection{Ảnh VAE mờ vì đâu (E18)}
+
+\paragraph{Câu hỏi.} Ảnh của VAE mờ hơn ảnh GAN. Đó là bản chất của VAE, hay là hệ quả của việc chọn hàm tái tạo BCE?
+
+\paragraph{Cách làm.} Hàm tái tạo tương ứng với một giả định về phân phối của pixel khi biết mã $z$. E18 huấn luyện AE và VAE ($z = 32$, ba seed) với bốn hàm: BCE (Bernoulli, như mọi thí nghiệm trước); MSE, tức Gauss với $\sigma^2 = \tfrac12$; L1, tức Laplace; và Gauss với một $\sigma$ chung học cùng mạng \cite{rybkin21}. Với $D = 784$ pixel, số hạng tái tạo của trường hợp cuối là
+\begin{equation}
+-\log p(x \mid z) = \frac{\lVert x - \hat x\rVert^2}{2\sigma^2} + D\log\sigma + \text{hằng số}.
+\end{equation}
+Độ nét đo bằng phương sai của ảnh sau bộ lọc Laplacian, trên 2\,000 ảnh sinh và 2\,000 ảnh tái tạo; ảnh test thật có độ nét \num{d3.e18.real}, ảnh của DCGAN \num{d3.e18.gan}.
+
+\paragraph{Kết quả.} Bảng~\ref{tab:e18} và Hình~\ref{fig:e18} cho thấy hàm tái tạo đổi kết quả của VAE rất mạnh. L1 cho FID \num{d3.e18.vae.l1.fid}, thấp hơn BCE (\num{d3.e18.vae.bce.fid}) khoảng \num{d3.e18.l1.gain} điểm và thấp nhất trong mọi cấu hình VAE không dùng nhãn của báo cáo, kể cả VAE chạy 70 epoch ở E14 (\num{d2.e14.VAE.200.m}); ảnh của nó nét gần gấp đôi (\num{d3.e18.vae.l1.lap.m} so với \num{d3.e18.vae.bce.lap.m}). MSE cho ảnh mờ nhất (độ nét \num{d3.e18.vae.mse.lap.m}): KL chỉ còn \num{d3.e18.vae.mse.kl.m} nat, mô hình dùng \num{d3.e18.vae.mse.au.m} chiều, recall \num{d3.e18.vae.mse.rec.m}. Gauss với $\sigma$ học được tái tạo tốt nhất (MSE tái tạo \num{d3.e18.vae.gauss.mse.m}, bằng AE), $\sigma$ hội tụ về \num{d3.e18.vae.gauss.sigma.m}; nhưng KL tăng lên \num{d3.e18.vae.gauss.kl.m} nat và ảnh sinh từ tiên nghiệm kém (FID \num{d3.e18.vae.gauss.fid}). Hình~\ref{fig:e18tt} so ảnh tái tạo của bốn hàm trên cùng 16 ảnh test.
+
+Với AE, FID gần như không đổi theo hàm tái tạo (từ \num{d3.e18.ae.l1.fid.m} đến \num{d3.e18.ae.gauss.fid.m}), dù ảnh AE với L1 nét không kém VAE với L1. Lỗi chính của AE vì vậy là ở bước lấy mẫu, không phải ở độ mờ, đúng như giải thích ở mục~\ref{muc:phan-tich}. Không cấu hình AE hay VAE nào đạt độ nét của ảnh thật và của DCGAN.
+
+\paragraph{Giải thích.} Nhóm đọc kết quả theo hai cơ chế; cả hai là suy luận, khớp với số đo nhưng chưa kiểm riêng. (1) Hàm tái tạo quyết định decoder trả về đại lượng nào của phân phối pixel khi mã chưa xác định hết nét chữ. MSE và BCE cho trung bình có điều kiện, tức một ảnh xám pha trộn nhiều nét; L1 cho trung vị, mà với pixel gần như chỉ đen hoặc trắng thì trung vị gần 0 hoặc 1 hơn, nên ảnh nét hơn. (2) Hàm tái tạo còn đặt trọng số tương đối giữa tái tạo và KL, giống $\beta$ ở E10. Với MSE và $\sigma^2 = \tfrac12$, số hạng tái tạo nhỏ hơn BCE nhiều lần, nên KL thắng thế: KL và số chiều hoạt động của nó (\num{d3.e18.vae.mse.kl.m} nat, \num{d3.e18.vae.mse.au.m} chiều) nằm giữa $\beta = 2$ và $\beta = 4$ của E9 (\num{d3.e9.vae.beta2.kl.m} và \num{d3.e9.vae.beta4.kl.m} nat). Khi $\sigma$ học được co về \num{d3.e18.vae.gauss.sigma.m}, trọng số $1/(2\sigma^2)$ của số hạng tái tạo lên hàng trăm, nên KL mất tác dụng như $\beta$ rất nhỏ: KL \num{d3.e18.vae.gauss.kl.m} nat còn cao hơn cả $\beta = 0{,}1$ của E10 (\num{d2.e10.z32.beta0p1.rate.m} nat), và ảnh sinh từ tiên nghiệm kém đi vì cùng lý do như ở E10.
+
+\begin{takeaway}[Ý nghĩa của E18]
+Độ mờ của VAE trong báo cáo một phần là do chọn hàm tái tạo, không hoàn toàn là bản chất của VAE: chỉ đổi BCE sang L1, FID của VAE giảm từ \num{d3.e18.vae.bce.fid.m} xuống \num{d3.e18.vae.l1.fid.m}. Một hàm tái tạo tốt cho VAE phải vừa cho ảnh nét vừa giữ KL ở mức vừa phải. VAE tốt nhất vẫn kém GAN (FID \num{d3.e17.base.fid.m}), nên thứ tự M4 không đổi.
+\end{takeaway}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/bang_e18}}
+\caption[E18: bốn hàm tái tạo cho AE và VAE]{E18: bốn hàm tái tạo, $z = 32$, ba seed. ``Nét'': phương sai Laplacian (ảnh thật \num{d3.e18.real}, DCGAN \num{d3.e18.gan}). MSE tái tạo đo trên ảnh test, giải mã từ $z = \mu$. Chiều HĐ: số chiều hoạt động.}
+\label{tab:e18}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{E18_do_net.png}
+\caption[E18: độ nét theo hàm tái tạo và quan hệ với FID]{E18. Trái: độ nét của ảnh tái tạo và ảnh sinh theo hàm tái tạo; đường đứt là ảnh thật, đường chấm là DCGAN. Phải: độ nét và FID của ảnh sinh, mỗi điểm là trung bình ba seed.}
+\label{fig:e18}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{E18_tai_tao_VAE.png}
+\caption[E18: ảnh tái tạo của VAE theo hàm tái tạo]{E18: ảnh tái tạo của VAE (seed 0) trên cùng 16 ảnh test; mỗi khối, hàng trên là ảnh thật, hàng dưới là ảnh tái tạo.}
+\label{fig:e18tt}
+\end{figure}
+
+\subsection{Khảo sát siêu tham số theo tập kiểm định (E9)}
+
+\paragraph{Câu hỏi.} Cấu hình chính được chốt trước khi chạy theo bài gốc (Phụ lục~C), chưa được chọn trên dữ liệu. Nếu chọn lại trên tập kiểm định thì cấu hình có đổi nhiều không, và thứ tự GAN, VAE, AE có đổi không?
+
+\paragraph{Cách làm.} Mỗi lượt đổi đúng một siêu tham số quanh cấu hình gốc, ba seed, chọn theo số đo trên 5\,000 ảnh kiểm định; tập test chỉ dùng để báo cáo sau khi chọn. VAE được chọn theo $-$ELBO kiểm định tính với $\beta = 1$ (cách đo này bất lợi cho các biến thể $\beta \ne 1$, vì chúng tối ưu một mục tiêu khác), GAN theo FID kiểm định, AE theo MSE kiểm định. Kế hoạch chia phần cho bốn thành viên theo mô hình: tốc độ học, batch, $\beta$ và bộ tối ưu (Adam, AdamW, RMSprop, SGD) cho VAE và AE; tốc độ học, $\beta_1$, TTUR, batch, RMSprop và $z = 100$ cho GAN; 60 epoch và lịch cosine cho cả ba họ; phát hiện bất thường với $z = 8$ và $z = 128$ (một seed mỗi chữ số, so với $z = 32$ của E7). Tổng \num{d3.e9.n} lượt.
+
+\paragraph{Kết quả.} Với cả VAE và GAN, biến thể tốt nhất trên tập kiểm định là huấn luyện 60 epoch (Bảng~\ref{tab:e9}, Hình~\ref{fig:e9}). VAE đạt $-$ELBO kiểm định \num{d3.e9.vae.ep60.val_elbo.m} và FID test \num{d3.e9.vae.ep60.fid}, so với \num{d3.e9.vae.base.fid} của cấu hình gốc; GAN đạt FID test \num{d3.e9.gan.ep60.fid}, so với \num{d3.e9.gan.base.fid}. Batch 64 đứng thứ hai ở cả hai họ (VAE \num{d3.e9.vae.bs64.fid.m}, GAN \num{d3.e9.gan.bs64.fid.m}). Đổi bộ tối ưu sang AdamW hay RMSprop không khác cấu hình gốc trong nhiễu. SGD học chậm hơn Adam nhiều (FID \num{d3.e9.vae.optsgdlr1em3.fid.m} với lr $10^{-3}$ và \num{d3.e9.vae.optsgdlr1em4.fid.m} với lr $10^{-4}$), còn với lr $10^{-2}$ thì cả ba seed phân kỳ ngay epoch đầu (\num{d3.e9.div} lượt). Ở GAN, $\beta_1 = 0{,}9$ (\num{d3.e9.gan.b10p9.fid.m}) và batch 256 (\num{d3.e9.gan.bs256.fid.m}, dao động lớn giữa các seed) kém nhất; lịch cosine cho FID \num{d3.e9.gan.schedcos.fid.m} nhưng FD-MNIST tăng gần gấp đôi (\num{d3.e9.gan.schedcos.fd.m}). Với AE, 60 epoch giảm MSE tái tạo \num{d3.e9.ae.ep60.gain}\% nhưng FID không đổi (\num{d3.e9.ae.ep60.fid.m} so với \num{d3.e9.ae.base.fid.m}), còn đổi tốc độ học thì đều kém hơn.
+
+Phát hiện bất thường tốt hơn khi chiều ẩn nhỏ: AUROC trung bình trên mười chữ số là \num{d3.e9.au.z8} với $z = 8$, \num{d3.e9.au.z32} với $z = 32$ và \num{d3.e9.au.z128} với $z = 128$ (Bảng~\ref{tab:e9au}). AE có mã lớn tái tạo tốt cả chữ số chưa từng thấy, nên sai số tái tạo kém phân biệt hơn. Chữ số 1 dưới mức ngẫu nhiên ở cả ba cỡ (\num{d3.e9.au.z8.one}, \num{d3.e9.au.z32.one}, \num{d3.e9.au.z128.one}), nên hiện tượng ở E7 không phụ thuộc chiều ẩn.
+
+\begin{takeaway}[Ý nghĩa của E9]
+Cấu hình gốc đã nằm gần vùng tốt của các tham số được quét; cải thiện lớn nhất đến từ việc huấn luyện lâu hơn, không từ việc chọn lại tốc độ học hay bộ tối ưu. Khi cả ba họ cùng chạy 60 epoch, thứ tự vẫn là GAN (\num{d3.e9.gan.ep60.fid.m}), VAE (\num{d3.e9.vae.ep60.fid.m}), AE (\num{d3.e9.ae.ep60.fid.m}). Kết luận M4 vì vậy không phụ thuộc việc chọn siêu tham số trước.
+\end{takeaway}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/bang_e9}}
+\caption[E9: khảo sát siêu tham số của VAE và GAN]{E9: mỗi dòng đổi một siêu tham số so với cấu hình gốc, ba seed. VAE chọn theo $-$ELBO kiểm định (tính với $\beta = 1$), GAN theo FID kiểm định; FID test chỉ để báo cáo. Mốc gốc là E1 (VAE) và E4 baseline (GAN). Chiều HĐ: số chiều hoạt động.}
+\label{tab:e9}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\adjustbox{max width=\linewidth}{\input{generated/bang_e9_auroc}}
+\caption[E9: AUROC phát hiện bất thường theo chiều ẩn]{E9: AUROC khi AE học trên chín chữ số và chấm chữ số còn lại bằng sai số tái tạo, theo chữ số bị loại và theo $z$; một seed. Dòng $z = 32$ lấy từ E7.}
+\label{tab:e9au}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{E9_khao_sat.png}
+\caption[E9: FID theo siêu tham số và AUROC theo chiều ẩn]{E9. Trái và giữa: FID test của VAE và GAN theo biến thể, xếp từ tốt đến kém (cột: trung bình, chấm: từng seed; đường đứt: cấu hình gốc). Phải: AUROC theo chữ số bị loại cho ba cỡ chiều ẩn; đường chấm là mức ngẫu nhiên $0{,}5$.}
+\label{fig:e9}
+\end{figure}
+
+\subsection{Điều đợt thí nghiệm thứ ba thay đổi}
+
+Đợt ba sửa một kết luận và làm rõ hai kết luận khác. Kết luận được sửa là về nội suy: trên 100 cặp và năm seed, VAE nhỉnh hơn AE một chút, và một phần ảnh xấu giữa đường của VAE đến từ việc nội suy tuyến tính kéo mã vào gần gốc, giảm được bằng nội suy cầu (E16). Kết luận ``ảnh VAE mờ'' được làm rõ: độ mờ phụ thuộc mạnh vào hàm tái tạo, và hàm tái tạo tác động qua hai đường, đại lượng mà decoder trả về và trọng số tương đối với KL (E18). Kết luận về GAN được củng cố: các cách cân bằng $G$ và $D$ phổ biến không vượt cấu hình DCGAN gốc trên MNIST, và loss ổn định hơn không có nghĩa là ảnh tốt hơn (E17). Cuối cùng, khảo sát theo tập kiểm định (E9) cho thấy thứ tự GAN, VAE, AE không đổi khi chọn lại siêu tham số.

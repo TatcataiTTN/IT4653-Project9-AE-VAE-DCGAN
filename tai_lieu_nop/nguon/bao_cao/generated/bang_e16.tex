@@ -1,0 +1,21 @@
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Mô hình} & \textbf{Cách nội suy} & \textbf{Tin cậy TB} & \textbf{Tin cậy thấp nhất} & \textbf{Chữ số thứ ba} & \textbf{\texttt{step\_cv}} & \textbf{$\lVert u\rVert$ hụt ở giữa} \\
+\midrule
+AE & lerp & 0,968 ± 0,001 & 0,823 ± 0,011 & 0,087 ± 0,005 & 0,132 ± 0,004 & 0,28 ± 0,00 \\
+ & slerp & 0,969 ± 0,001 & 0,825 ± 0,013 & 0,093 ± 0,003 & 0,136 ± 0,002 & 0,10 ± 0,00 \\
+\addlinespace
+VAE & lerp & 0,973 ± 0,003 & 0,835 ± 0,013 & 0,097 ± 0,009 & 0,231 ± 0,009 & 0,27 ± 0,00 \\
+ & slerp & 0,975 ± 0,001 & 0,854 ± 0,012 & 0,100 ± 0,005 & 0,199 ± 0,006 & 0,07 ± 0,00 \\
+\addlinespace
+$\beta$-VAE ($\beta = 4$) & lerp & 0,963 ± 0,002 & 0,811 ± 0,012 & 0,161 ± 0,014 & 0,167 ± 0,013 & 0,26 ± 0,00 \\
+ & slerp & 0,969 ± 0,001 & 0,843 ± 0,009 & 0,156 ± 0,010 & 0,210 ± 0,007 & 0,08 ± 0,01 \\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{Chênh lệch ``tin cậy thấp nhất'' ghép cặp theo seed, khoảng tin cậy 95\% bootstrap (5 seed)}} \\
+\multicolumn{2}{@{}l}{slerp trừ lerp, AE} & \multicolumn{5}{l}{0,002 [−0,010; 0,014] (khoảng chứa 0)} \\
+\multicolumn{2}{@{}l}{slerp trừ lerp, VAE} & \multicolumn{5}{l}{0,019 [0,005; 0,032]} \\
+\multicolumn{2}{@{}l}{slerp trừ lerp, $\beta$-VAE} & \multicolumn{5}{l}{0,031 [0,021; 0,046]} \\
+\multicolumn{2}{@{}l}{VAE trừ AE, lerp} & \multicolumn{5}{l}{0,012 [0,003; 0,018]} \\
+\multicolumn{2}{@{}l}{VAE trừ AE, slerp} & \multicolumn{5}{l}{0,029 [0,017; 0,042]} \\
+\bottomrule
+\end{tabular}

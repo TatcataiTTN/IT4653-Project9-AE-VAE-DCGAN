@@ -13,7 +13,7 @@
 \usepackage{setspace}
 \setstretch{1.2}
 \usepackage{graphicx}
-\graphicspath{{figures/}{figures/papers/}{figures/demo/}{../../../docs/so-do/pdf/}{../hinh_ket_qua/out/pdf/}{../../../results/dot2/}}
+\graphicspath{{figures/}{figures/papers/}{figures/demo/}{../../../docs/so-do/pdf/}{../hinh_ket_qua/out/pdf/}{../../../results/dot2/}{../../../results/dot3/}}
 \usepackage{booktabs}
 \usepackage{adjustbox}
 \usepackage{array}
@@ -90,6 +90,7 @@
 \input{generated/so_lieu}
 \input{../hinh_ket_qua/out/so_lieu}   % số của Phụ lục E (\kq...), sinh bởi ../hinh_ket_qua/ve_hinh.py
 \input{generated/so_lieu_dot2}       % số của mục 3.3 (đợt 2, \num{d2....}), sinh bởi gen_dot2.py
+\input{generated/so_lieu_dot3}       % số của mục 3.4 (đợt 3 và E9, \num{d3....}), sinh bởi gen_dot3.py
 \begin{document}
 
 % ===== BÌA =====
@@ -130,7 +131,7 @@
 \noindent Các mô hình sinh ảnh hiện nay, từ GAN tới mô hình khuếch tán, phần lớn kế thừa hai ý tưởng gốc: cận dưới biến phân (ELBO) của autoencoder biến phân và trò chơi đối nghịch của GAN. Hiểu hai ý tưởng này trên một bài toán nhỏ, có kiểm soát, giúp giải thích vì sao các mô hình lớn hơn chọn hàm mục tiêu như vậy và vì sao chúng gặp những khó khăn quen thuộc như ảnh mờ hay huấn luyện bất ổn.
 Báo cáo so sánh autoencoder (AE), VAE và DCGAN trên MNIST trong cùng điều kiện: chung một decoder, cùng ngân sách huấn luyện, ba seed cho mỗi cấu hình, và mọi lượt chạy ghi vào nhật ký để bảng và hình sinh lại được từ đó. Nhóm khảo sát ảnh hưởng của chiều ẩn tới tái tạo, cấu trúc không gian ẩn qua bản đồ hai chiều và nội suy, chất lượng ảnh sinh bằng FID, và độ ổn định của GAN qua bốn biến thể huấn luyện; phần mở rộng lặp lại trên Fashion-MNIST và CelebA, thêm phát hiện bất thường và sinh ảnh theo nhãn.
 Kết quả cho thấy GAN sinh ảnh gần dữ liệu thật nhất, AE tái tạo tốt nhất khi chiều ẩn đủ lớn, còn VAE chấp nhận tái tạo kém hơn để có không gian ẩn lấy mẫu được và ảnh sinh tốt hơn AE. Trong các cách chỉnh DCGAN đã thử, chỉ việc bỏ BatchNorm làm chất lượng ảnh giảm rõ. Một số khác biệt nhỏ, như độ mượt khi nội suy, nằm trong dao động giữa các seed nên báo cáo không kết luận.
-Đợt thí nghiệm thứ hai (\num{d2.done} lượt) kiểm các giải thích còn bỏ ngỏ. Quét trọng số KL cho thấy số chiều hoạt động của VAE đi theo $\beta$ chứ không theo chiều ẩn. Thứ tự GAN, VAE, AE vững với năm seed và khi so ở cùng số giây GPU. GAN hỏng được khi dùng loss bão hòa (gradient của $G$ giảm khoảng \num{d2.e11.gn.orders} bậc 10) hoặc khi bỏ các mẹo của DCGAN (sụp còn một kiểu ảnh); phạt R1 ngăn được sụp, còn chỉ đổi tốc độ học thì không làm DCGAN hỏng. \num{goals.ok} trên \num{goals.n} mục tiêu đo được đặt ra từ đầu đạt.
+Đợt thí nghiệm thứ hai (\num{d2.done} lượt) kiểm các giải thích còn bỏ ngỏ. Quét trọng số KL cho thấy số chiều hoạt động của VAE đi theo $\beta$ chứ không theo chiều ẩn. Thứ tự GAN, VAE, AE vững với năm seed và khi so ở cùng số giây GPU. GAN hỏng được khi dùng loss bão hòa (gradient của $G$ giảm khoảng \num{d2.e11.gn.orders} bậc 10) hoặc khi bỏ các mẹo của DCGAN (sụp còn một kiểu ảnh); phạt R1 ngăn được sụp, còn chỉ đổi tốc độ học thì không làm DCGAN hỏng. Đợt thứ ba (\num{d3.done} lượt, gồm khảo sát siêu tham số) cho thấy nội suy cầu giảm được vùng ảnh xấu giữa đường của VAE, các cách cân bằng $G$ và $D$ phổ biến không vượt cấu hình DCGAN gốc, và độ mờ của VAE phụ thuộc mạnh vào hàm tái tạo: chỉ đổi BCE sang L1, FID của VAE giảm từ \num{d3.e18.vae.bce.fid.m} xuống \num{d3.e18.vae.l1.fid.m}. Chọn lại siêu tham số trên tập kiểm định không đổi thứ tự của ba họ. \num{goals.ok} trên \num{goals.n} mục tiêu đo được đặt ra từ đầu đạt.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -140,6 +141,7 @@ Kết quả cho thấy GAN sinh ảnh gần dữ liệu thật nhất, AE tái t
 \input{sections/02_co_so_phuong_phap}
 \input{sections/03_thi_nghiem}
 \input{sections/03b_dot2}
+\input{sections/03c_dot3}
 \input{sections/04_ket_luan}
 
 \input{sections/97_tai_lieu_tham_khao}
