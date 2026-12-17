@@ -15,11 +15,22 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault("DOT2_OUT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "dot3"))
 import ve_hinh_dot2 as V  # noqa: E402
-from ve_hinh_dot2 import LOG, RES, ci_str, ev, f, gan_flags, plan, plt, save, vn  # noqa: E402
+from ve_hinh_dot2 import LOG, RES, ci_str, ev, f, gan_flags, plan, plt, vn  # noqa: E402
 from src.stats import mean_ci  # noqa: E402
 
 OUT = V.OUT
 NUM = {}
+
+
+def save(fig, name):
+    """Như ve_hinh_dot2.save, thêm dấu phẩy thập phân trên trục tuyến tính (báo cáo tiếng Việt)."""
+    from matplotlib.ticker import FuncFormatter
+    comma = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))
+    for ax in fig.axes:
+        for a, sc in ((ax.xaxis, ax.get_xscale()), (ax.yaxis, ax.get_yscale())):
+            if sc == "linear" and a.get_major_locator().__class__.__name__ != "FixedLocator":
+                a.set_major_formatter(comma)
+    V.save(fig, name)
 NAMES16 = {"AE": "AE", "VAE": "VAE", "BVAE4": "β-VAE (β = 4)"}
 C16 = {"AE": "#2b6cb0", "VAE": "#7557b0", "BVAE4": "#3e8e5c"}
 
@@ -66,7 +77,7 @@ def e16():
             if os.path.exists(p):
                 grids.append((f"{NAMES16[name]}, {m}", np.load(p).astype(np.float32)))
     if grids:
-        fig, axes = plt.subplots(len(grids), 2, figsize=(12, 1.25 * len(grids) + 0.6))
+        fig, axes = plt.subplots(len(grids), 2, figsize=(12, 0.82 * len(grids) + 0.5))
         for i, (lab, g) in enumerate(grids):
             for j, cap in enumerate(("cặp cùng chữ số", "cặp khác chữ số")):
                 strip = np.concatenate(list(g[j, :, 0]), axis=1)
@@ -248,15 +259,126 @@ def e18():
     return "\n".join(tab)
 
 
+# ====================================================================================== E9
+E9_VAE = {"lr_3e-4": "lr 3·10⁻⁴", "lr_3e-3": "lr 3·10⁻³", "bs_64": "batch 64", "bs_256": "batch 256", "ep_60": "60 epoch",
+          "sched_cos": "lịch cosine", "opt_adamw": "AdamW", "opt_rmsprop": "RMSprop", "opt_sgd+lr_1e-3": "SGD lr 10⁻³",
+          "opt_sgd+lr_1e-4": "SGD lr 10⁻⁴", "opt_sgd+lr_1e-2": "SGD lr 10⁻²", "beta_0.5": "β = 0,5", "beta_2": "β = 2", "beta_4": "β = 4"}
+E9_GAN = {"lr_1e-4": "lr 10⁻⁴", "lr_4e-4": "lr 4·10⁻⁴", "lrg_1e-4+lrd_4e-4": "TTUR", "b1_0.0": "β₁ = 0", "b1_0.9": "β₁ = 0,9",
+          "bs_64": "batch 64", "bs_256": "batch 256", "ep_60": "60 epoch", "sched_cos": "lịch cosine", "opt_rmsprop": "RMSprop",
+          "z_100": "z = 100"}
+E9_AE = {"lr_3e-4": "lr 3·10⁻⁴", "lr_3e-3": "lr 3·10⁻³", "ep_60": "60 epoch"}
+
+
+def e9():
+    """Khảo sát siêu tham số E9: đổi một tham số mỗi lượt quanh cấu hình gốc, 3 seed (bất thường: 1 seed mỗi chữ số).
+    Mốc gốc: E1 (AE, VAE z = 32) và E4 baseline (GAN), cùng mã và cùng seed."""
+    P = [r for r in csv.DictReader(open(os.path.join(V.ROOT, "ke_hoach_lan_chay.csv"), encoding="utf-8")) if r["experiment"] == "E9"]
+    if not any(LOG.get(r["run_id"]) for r in P):
+        print("E9: chưa có số liệu")
+        return None
+
+    def collect(model, variant):
+        d = {k: [] for k in ("fid", "fid_val", "fd", "val_elbo", "mse", "val_mse", "kl", "au", "status", "loss_d")}
+        for r in P:
+            if r["model"] != model or r["variant"] != variant:
+                continue
+            tr, e = LOG.get(r["run_id"]), ev(r["run_id"])
+            if not tr:
+                continue
+            d["status"].append(tr["status"])
+            if tr["status"] != "ok":                     # lượt phân kỳ: chỉ đếm, không lấy số đo
+                continue
+            d["val_elbo"].append(tr["cfg"].get("val_neg_elbo")); d["val_mse"].append(tr["cfg"].get("val_mse"))
+            d["mse"].append(f(tr["recon_mse"])); d["kl"].append(f(tr["kl"])); d["au"].append(f(tr["active_units"]))
+            if e:
+                d["fid"].append(f(e["fid"])); d["fd"].append(f(e["fid_clf"])); d["fid_val"].append(e["cfg"].get("fid_val"))
+        return {k: [x for x in v if x is not None] for k, v in d.items()}
+
+    def base(model):
+        rids = [f"E1-{model}-z32-s{s}" for s in range(3)] if model != "DCGAN" else [f"E4-DCGAN-z32-baseline-s{s}" for s in range(3)]
+        d = {"fid": [], "fd": [], "mse": [], "kl": [], "au": []}
+        for rid in rids:
+            tr, e = LOG.get(rid), ev(rid)
+            if tr:
+                d["mse"].append(f(tr["recon_mse"])); d["kl"].append(f(tr["kl"])); d["au"].append(f(tr["active_units"]))
+            if e:
+                d["fid"].append(f(e["fid"])); d["fd"].append(f(e["fid_clf"]))
+        return {k: [x for x in v if x is not None] for k, v in d.items()}
+
+    res = {"VAE": {v: collect("VAE", v) for v in E9_VAE}, "DCGAN": {v: collect("DCGAN", v) for v in E9_GAN},
+           "AE": {v: collect("AE", v) for v in E9_AE}, "base": {m: base(m) for m in ("AE", "VAE", "DCGAN")}}
+    # AUROC theo chiều ẩn: z = 8, 128 từ E9; z = 32 từ E7 (cùng mã, cùng seed 0)
+    au = {}
+    for z in (8, 32, 128):
+        exp = "E7" if z == 32 else "E9"
+        au[z] = {dg: f(LOG[f"{exp}-AE-z{z}-heldout_{dg}-s0"]["auroc"]) for dg in range(10) if f"{exp}-AE-z{z}-heldout_{dg}-s0" in LOG}
+    res["auroc"] = au
+
+    fig, axes = plt.subplots(1, 3, figsize=(17, 5.4), gridspec_kw={"width_ratios": [1.25, 1.1, 0.9]})
+    for ax, model, names, col in ((axes[0], "VAE", E9_VAE, V.C["VAE"]), (axes[1], "DCGAN", E9_GAN, V.C["DCGAN"])):
+        order = sorted(names, key=lambda v: np.mean(res[model][v]["fid"]) if res[model][v]["fid"] else 1e9)
+        for i, v in enumerate(order):
+            xs = res[model][v]["fid"]
+            if xs:
+                ax.barh(i, np.mean(xs), color=col, alpha=0.6)
+                ax.scatter(xs, [i] * len(xs), color="black", s=14, zorder=3)
+            else:
+                ax.text(1, i, "phân kỳ, không có ảnh", va="center", fontsize=11, color="#c0443f")
+        b = np.mean(res["base"][model]["fid"])
+        ax.axvline(b, color="black", ls="--", lw=1.5, label=f"cấu hình gốc ({vn(b, 1)})")
+        ax.set_yticks(range(len(order)), [names[v] for v in order])
+        ax.set_ylim(len(order) - 0.4, -0.6)
+        ax.set_xlabel("FID trên tập test (thấp là tốt)")
+        ax.set_title(f"E9. {'VAE' if model == 'VAE' else 'GAN'}: đổi một tham số mỗi lượt")
+        ax.legend(loc="upper right", fontsize=11)
+    ax = axes[2]
+    for z, mk in ((8, "o"), (32, "s"), (128, "^")):
+        dg = sorted(au[z])
+        ax.plot(dg, [au[z][k] for k in dg], marker=mk, lw=1.8, label=f"z = {z} (TB {vn(np.mean(list(au[z].values())), 2)})")
+    ax.axhline(0.5, color="gray", ls=":", lw=1.5)
+    ax.set_xticks(range(10))
+    ax.set_xlabel("chữ số bị loại khi huấn luyện")
+    ax.set_ylabel("AUROC")
+    ax.set_title("E9. Phát hiện bất thường theo chiều ẩn")
+    ax.set_ylim(0, 1.04)
+    ax.legend(fontsize=10, ncol=1, loc="upper center", bbox_to_anchor=(0.5, -0.17), frameon=False)
+    save(fig, "E9_khao_sat.png")
+
+    tab = ["### VAE (z = 32); mốc gốc là E1", "", "| Biến thể | Lượt ok | −ELBO val | FID test | KL | Chiều hoạt động |", "|---|---|---|---|---|---|",
+           f"| gốc (E1) | 3/3 | — | {ci_str(res['base']['VAE']['fid'], 1)} | {ci_str(res['base']['VAE']['kl'], 1)} | {ci_str(res['base']['VAE']['au'], 1)} |"]
+    for v, lab in E9_VAE.items():
+        d = res["VAE"][v]
+        ok = sum(s == "ok" for s in d["status"])
+        tab.append(f"| {lab} | {ok}/{len(d['status'])} | {ci_str(d['val_elbo'], 1)} | {ci_str(d['fid'], 1)} | {ci_str(d['kl'], 1)} | {ci_str(d['au'], 1)} |")
+    tab += ["", "### GAN (z = 32, trừ z = 100); mốc gốc là E4 baseline", "", "| Biến thể | FID val | FID test | FD-MNIST |", "|---|---|---|---|",
+            f"| gốc (E4) | — | {ci_str(res['base']['DCGAN']['fid'], 1)} | {ci_str(res['base']['DCGAN']['fd'], 1)} |"]
+    for v, lab in E9_GAN.items():
+        d = res["DCGAN"][v]
+        tab.append(f"| {lab} | {ci_str(d['fid_val'], 1)} | {ci_str(d['fid'], 1)} | {ci_str(d['fd'], 1)} |")
+    tab += ["", "### AE (z = 32); mốc gốc là E1", "", "| Biến thể | MSE val | MSE test |", "|---|---|---|",
+            f"| gốc (E1) | — | {ci_str(res['base']['AE']['mse'], 5)} |"]
+    for v, lab in E9_AE.items():
+        d = res["AE"][v]
+        tab.append(f"| {lab} | {ci_str(d['val_mse'], 5)} | {ci_str(d['mse'], 5)} |")
+    tab += ["", "### AUROC phát hiện bất thường theo chữ số bị loại (1 seed)", "", "| z | " + " | ".join(str(k) for k in range(10)) + " | TB |",
+            "|---" * 12 + "|"]
+    for z in (8, 32, 128):
+        tab.append(f"| {z} | " + " | ".join(vn(au[z][k], 3) for k in range(10)) + f" | {vn(np.mean(list(au[z].values())), 3)} |")
+    NUM["E9"] = {"VAE": res["VAE"], "DCGAN": res["DCGAN"], "AE": res["AE"], "base": res["base"],
+                 "auroc": {str(z): {str(k): v for k, v in au[z].items()} for z in au}}
+    return "\n".join(tab)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     parts = []
     for name, fn in (("E16 nội suy lerp và slerp (anh Long)", e16), ("E17 cân bằng G và D (anh Tân)", e17),
-                     ("E18 nguồn gốc độ mờ (chị Tươi)", e18)):
+                     ("E18 nguồn gốc độ mờ (chị Tươi)", e18),
+                     ("E9 khảo sát siêu tham số (cả nhóm)", e9)):
         t = fn()
         if t:
             parts.append(f"## {name}\n\n{t}\n")
     open(os.path.join(OUT, "bang_dot3.md"), "w", encoding="utf-8").write(
-        "# Bảng E16 đến E18 (sinh tự động từ nhật ký)\n\nKhoảng tin cậy: bootstrap 95% theo seed. n là số seed.\n\n" + "\n".join(parts))
+        "# Bảng E16 đến E18 và E9 (sinh tự động từ nhật ký)\n\nKhoảng tin cậy: bootstrap 95% theo seed. n là số seed.\n\n" + "\n".join(parts))
     json.dump(NUM, open(os.path.join(OUT, "so_lieu_dot3.json"), "w"), ensure_ascii=False, default=float)
     print("xong:", os.path.join(OUT, "bang_dot3.md"))
