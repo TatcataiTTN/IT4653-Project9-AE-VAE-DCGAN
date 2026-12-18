@@ -452,7 +452,7 @@ def e13():
     vs = list(E13_NAMES)
     fig, ax = plt.subplots(figsize=(9, 4.6))
     cols = plt.cm.tab10(np.linspace(0, 1, 10))
-    WARM = 469    # bỏ epoch đầu (469 bước): ảnh còn mờ nên entropy thấp không phải là sụp
+    WARM = 429    # bỏ epoch đầu (55 000 ảnh / batch 128 = 429 bước): ảnh còn mờ nên entropy thấp không phải là sụp; theo dõi mỗi 100 bước nên kết quả như dùng 469
     tab = ["| Cấu hình | Lượt có sụp sau epoch 1 (entropy < 2,5) | Tỉ lệ thời gian sụp | Bước sụp đầu tiên (trung vị) | Đủ lớp ở cuối (entropy ≥ 2,5) | FD nhẹ cuối từng seed | FID cuối |", "|" + "---|" * 7]
     NUM["E13"] = {}
     for i, v in enumerate(vs):

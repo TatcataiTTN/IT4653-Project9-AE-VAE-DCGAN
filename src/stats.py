@@ -3,6 +3,7 @@
 Đơn vị lấy mẫu là SEED (mỗi seed là một lần huấn luyện độc lập), không phải từng ảnh: độ bất định cần báo cáo là độ dao động giữa
 các lần huấn luyện. Với n = 3 đến 5 seed, khoảng tin cậy bootstrap khá rộng; đó chính là thông tin cần đưa vào báo cáo.
 """
+import itertools
 import math
 import random
 
@@ -32,11 +33,25 @@ def welch(a, b):
     return (t, df, _t_sf2(abs(t), df))
 
 
-def permutation_p(a, b, n_perm: int = 20000, seed: int = 0):
-    """p hai phía của kiểm định hoán vị cho chênh lệch trung bình (chính xác khi n nhỏ, không giả định phân phối chuẩn)."""
+def permutation_p(a, b, n_perm: int = 20000, seed: int = 0, exact_max: int = 50000):
+    """p hai phía của kiểm định hoán vị cho chênh lệch trung bình (không giả định phân phối chuẩn).
+
+    Khi số cách chia nhóm C(n_a + n_b, n_a) không quá exact_max thì liệt kê đủ mọi cách chia (p chính xác,
+    ví dụ 5 so với 5 seed có 252 cách, p nhỏ nhất là 2/252); nếu nhiều hơn thì lấy mẫu n_perm hoán vị ngẫu nhiên.
+    """
     a, b = [float(x) for x in a], [float(x) for x in b]
     obs = abs(sum(a) / len(a) - sum(b) / len(b))
-    pool, rng, hit = a + b, random.Random(seed), 0
+    pool = a + b
+    if math.comb(len(pool), len(a)) <= exact_max:
+        tot, hit = sum(pool), 0
+        n = 0
+        for idx in itertools.combinations(range(len(pool)), len(a)):
+            sa = sum(pool[i] for i in idx)
+            n += 1
+            if abs(sa / len(a) - (tot - sa) / len(b)) >= obs - 1e-12:
+                hit += 1
+        return hit / n
+    rng, hit = random.Random(seed), 0
     for _ in range(n_perm):
         rng.shuffle(pool)
         pa, pb = pool[:len(a)], pool[len(a):]

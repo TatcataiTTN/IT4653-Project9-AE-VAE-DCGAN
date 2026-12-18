@@ -258,6 +258,38 @@ M["d3.done"] = str(sum(1 for r in dot3 + n9 if LOG.get(r["run_id"], {}).get("sta
 with open(os.path.join(ROOT, "nhat_ky_thi_nghiem.csv"), encoding="utf-8") as fh:
     M["d3.log"] = str(sum(1 for _ in csv.DictReader(fh)))          # số dòng (kể cả lượt chạy lại xác nhận), không phải số run_id
 
+# Bảng danh mục thí nghiệm (mục 2.3): số lượt đếm từ ke_hoach_lan_chay.csv, nội dung mô tả cố định
+DANH_MUC = [
+    ("E1", "Chiều ẩn ảnh hưởng thế nào tới tái tạo của AE và VAE?", "AE, VAE; $z \\in \\{2, 8, 32, 128\\}$", "\\ref{muc:ket-qua}"),
+    ("E2", "Không gian ẩn có cấu trúc không, nội suy có mượt không?", "dùng lại mô hình E1", "\\ref{muc:ket-qua}"),
+    ("E3", "Ba họ xếp hạng thế nào về chất lượng ảnh sinh?", "dùng lại mô hình E1, E4 ở $z = 32$", "\\ref{muc:ket-qua}"),
+    ("E4", "Thành phần nào của DCGAN quan trọng?", "baseline và ba biến thể", "\\ref{muc:ket-qua}"),
+    ("E5", "Kết luận có giữ trên dữ liệu khác?", "AE, VAE, GAN trên Fashion-MNIST", "\\ref{muc:ket-qua}"),
+    ("E6", "VAE và GAN làm gì trên ảnh màu lớn hơn?", "CelebA $64 \\times 64$, một seed", "\\ref{muc:ket-qua}"),
+    ("E7", "AE có phát hiện được chữ số lạ?", "AE, mỗi lượt bỏ một chữ số khỏi tập huấn luyện", "\\ref{muc:ket-qua}"),
+    ("E8", "Mô hình có nhãn sinh đúng chữ số yêu cầu?", "CVAE, CGAN", "\\ref{muc:ket-qua}"),
+    ("E10", "KL giới hạn lượng thông tin của VAE thế nào?", "quét trọng số $\\beta$, free bits", "\\ref{muc:dot2}"),
+    ("E11", "GAN hỏng khi nào, cách nào ngăn được?", "loss bão hòa, bỏ mẹo DCGAN, R1", "\\ref{muc:dot2}"),
+    ("E12", "Thứ tự ba họ có vững với năm seed?", "AE, VAE, GAN, năm seed", "\\ref{muc:dot2}"),
+    ("E13", "Sụp đổ diễn ra theo thời gian thế nào?", "theo dõi nhãn ảnh sinh mỗi 100 bước", "\\ref{muc:dot2}"),
+    ("E14", "So ở cùng số giây GPU thì sao?", "cùng ngân sách thời gian", "\\ref{muc:dot2}"),
+    ("E15", "Tốc độ học của $G$ và $D$ ảnh hưởng thế nào?", "lưới tốc độ học $G \\times D$", "\\ref{muc:dot2}"),
+    ("E16", "VAE có nội suy mượt hơn AE trên nhiều cặp ảnh?", "100 cặp, nội suy tuyến tính và nội suy cầu", "\\ref{muc:dot3}"),
+    ("E17", "Cách cân bằng $G$ và $D$ nào tốt hơn cấu hình gốc?", "độ rộng $D$, $\\beta_1$, TTUR, chuẩn hóa phổ", "\\ref{muc:dot3}"),
+    ("E18", "Ảnh VAE mờ do bản chất hay do hàm tái tạo?", "BCE, MSE, L1, Gauss học $\\sigma$", "\\ref{muc:dot3}"),
+    ("E9", "Chọn lại siêu tham số có đổi kết luận?", "epoch, tốc độ học, batch, $\\beta$, bộ tối ưu", "\\ref{muc:dot3}"),
+]
+_cnt = {}
+for r in PLAN:
+    _cnt[r["experiment"]] = _cnt.get(r["experiment"], 0) + 1
+rows = []
+for ma, hoi, cauhinh, muc in DANH_MUC:
+    rows.append(f"{ma} & {hoi} & {cauhinh} & {_cnt.get(ma, 0) or '0'} & {muc} \\\\")
+head = ["\\begin{tabular}{@{}lp{6.2cm}p{4.6cm}rl@{}}", "\\toprule",
+        "\\textbf{Mã} & \\textbf{Câu hỏi} & \\textbf{Mô hình, cấu hình} & \\textbf{Lượt} & \\textbf{Mục} \\\\", "\\midrule"]
+open(os.path.join(OUT, "bang_danh_muc.tex"), "w", encoding="utf-8").write("\n".join(head + rows + ["\\bottomrule", "\\end{tabular}"]) + "\n")
+M["dm.tong"] = str(sum(_cnt.values()))
+
 lines = ["% Sinh tự động bởi gen_dot3.py từ results/dot3/so_lieu_dot3.json và nhật ký. KHÔNG sửa tay."]
 for k in sorted(M):
     lines.append(f"\\expandafter\\def\\csname num@{k}\\endcsname{{{M[k]}}}")

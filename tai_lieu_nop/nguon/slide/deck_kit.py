@@ -82,7 +82,7 @@ class Deck:
     def cover(self, heading, subtitle="", kicker="Bài tập lớn"):
         a = "; ".join(self.authors)
         self.items.append(("cover", "", f'<div class="mdeck-slide cover"><div class="kicker">{kicker}</div><h2>{heading}</h2>'
-                           f'<p>{subtitle}</p><p><b>{a}</b></p><p class="src">{self.course} · __N__ slide · {self.minutes} phút</p></div>'))
+                           f'<p>{subtitle}</p><p><b>{a}</b></p><p class="src">{self.course}</p></div>'))
 
     def slide(self, title, body, sect="", smax=None):
         assert "?" not in title, f"tiêu đề không đặt câu hỏi: {title}"

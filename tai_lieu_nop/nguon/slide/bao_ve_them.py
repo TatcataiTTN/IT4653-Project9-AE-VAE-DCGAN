@@ -217,8 +217,8 @@ def hyperparam_slides(d, plan):
             ["Nguyễn Thu Tươi", "Bất thường với z = 8, 128; FID theo số ảnh", cnt.get("Tươi", 0)]]
     d.slide(f"Khảo sát {sum(cnt.values())} lượt, chọn theo tập kiểm định",
             tbl(["Người", "Đổi một tham số mỗi lượt", "Số lượt"], [[a, b, str(c)] for a, b, c in rows], "dense")
-            + callout("warn", "Giới hạn", "Đổi từng tham số quanh cấu hình gốc, ba seed; không thấy tương tác giữa các tham số.")
-            + src(f"Đã chạy đủ {sum(cnt.values())} lượt; kết quả ở mục 3.4 (slide E9). TTUR theo Heusel et al. {cite('heusel17')}."),
+            + callout("warn", "Giới hạn", "Đổi từng tham số quanh cấu hình gốc, ba seed; cách này không đo được tương tác giữa các tham số.")
+            + src(f"Phân công theo kế hoạch; đã chạy đủ {sum(cnt.values())} lượt, kết quả ở mục 3.4. TTUR theo Heusel et al. {cite('heusel17')}."),
             "Phương pháp", smax=1.3)
 
 

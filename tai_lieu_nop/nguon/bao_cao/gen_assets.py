@@ -239,13 +239,13 @@ def goals(recs, e2):
             v_ = mean_std(col(pick(recs, experiment="E1", model="VAE", latent_dim=z), "recon_mse"))
             if a_ and v_ and abs(a_["mean"] - v_["mean"]) <= max(a_["std"] or 0, v_["std"] or 0):
                 tie.append(z)
-        out.append(("M1", "recon_mse trung bình của AE nhỏ hơn của VAE ở mọi chiều ẩn z", "AE nhỏ hơn VAE ở z = " + ", ".join(str(z) for z, x in diffs if x) + ("" if ok else "; không ở z = " + ", ".join(str(z) for z, x in diffs if not x))
+        out.append(("M1", "Sai số tái tạo trung bình của AE nhỏ hơn của VAE ở mọi chiều ẩn z", "AE nhỏ hơn VAE ở z = " + ", ".join(str(z) for z, x in diffs if x) + ("" if ok else "; không ở z = " + ", ".join(str(z) for z, x in diffs if not x))
                     + ("; ở z = " + ", ".join(str(z) for z in tie) + " chênh lệch nằm trong độ lệch chuẩn" if tie else ""), ok))
         mono = {}
         for m in ("AE", "VAE"):
             vals = [mean(pick(recs, experiment="E1", model=m, latent_dim=z), "recon_mse") for z in Z if z <= 32]
             mono[m] = all(a > b for a, b in zip(vals, vals[1:]))
-        out.append(("M2", "recon_mse giảm khi z tăng từ 2 qua 8 đến 32, cả AE và VAE", "AE " + ("giảm" if mono["AE"] else "không giảm") + ", VAE " + ("giảm" if mono["VAE"] else "không giảm"), all(mono.values())))
+        out.append(("M2", "Sai số tái tạo giảm khi z tăng từ 2 qua 8 đến 32, cả AE và VAE", "AE " + ("giảm" if mono["AE"] else "không giảm") + ", VAE " + ("giảm" if mono["VAE"] else "không giảm"), all(mono.values())))
     ca, cv = [x["mean_conf"] for x in e2 if x["model"] == "AE" and x["mean_conf"] is not None], [x["mean_conf"] for x in e2 if x["model"] == "VAE" and x["mean_conf"] is not None]
     if ca and cv:
         noise = abs(statistics.fmean(cv) - statistics.fmean(ca)) <= max(statistics.stdev(cv) if len(cv) > 1 else 0, statistics.stdev(ca) if len(ca) > 1 else 0)

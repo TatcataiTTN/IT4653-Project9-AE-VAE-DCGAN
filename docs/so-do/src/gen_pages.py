@@ -311,7 +311,11 @@ def h7():
         p.bar(x0, 100, 330, 34, t, 16, PAL[role][3])
     W, H, gap = 330, 80, 20
     ys = [152 + i * (H + gap) for i in range(5)]
-    a = [p.box(40, ys[0], W, H, "ke_hoach_lan_chay.csv\n163 dòng: 59 chính + 104 khảo sát", "blue"),
+    import csv
+    plan = list(csv.DictReader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "ke_hoach_lan_chay.csv"), encoding="utf-8")))
+    n9 = sum(r["experiment"] == "E9" for r in plan)
+    n18 = sum(r["experiment"] in [f"E{i}" for i in range(1, 9)] for r in plan)
+    a = [p.box(40, ys[0], W, H, f"ke_hoach_lan_chay.csv: {len(plan)} dòng\n({n18} theo đề, {len(plan) - n18} làm thêm)", "blue"),
          p.box(40, ys[1], W, H, "python -m src.runner train\n--ids … hoặc --nguoi Tên", "purple"),
          p.box(40, ys[2], W, H, "load_dataset: chia tập\n55 000 / 5 000 / 10 000\nset_seed, chế độ tất định", "yellow"),
          p.box(40, ys[3], W, H, "train_ae_vae | train_dcgan\nhparams: biến thể E9", "yellow"),

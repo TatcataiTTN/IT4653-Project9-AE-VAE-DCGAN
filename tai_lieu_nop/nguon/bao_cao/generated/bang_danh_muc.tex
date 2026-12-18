@@ -1,0 +1,24 @@
+\begin{tabular}{@{}lp{6.2cm}p{4.6cm}rl@{}}
+\toprule
+\textbf{Mã} & \textbf{Câu hỏi} & \textbf{Mô hình, cấu hình} & \textbf{Lượt} & \textbf{Mục} \\
+\midrule
+E1 & Chiều ẩn ảnh hưởng thế nào tới tái tạo của AE và VAE? & AE, VAE; $z \in \{2, 8, 32, 128\}$ & 24 & \ref{muc:ket-qua} \\
+E2 & Không gian ẩn có cấu trúc không, nội suy có mượt không? & dùng lại mô hình E1 & 0 & \ref{muc:ket-qua} \\
+E3 & Ba họ xếp hạng thế nào về chất lượng ảnh sinh? & dùng lại mô hình E1, E4 ở $z = 32$ & 0 & \ref{muc:ket-qua} \\
+E4 & Thành phần nào của DCGAN quan trọng? & baseline và ba biến thể & 12 & \ref{muc:ket-qua} \\
+E5 & Kết luận có giữ trên dữ liệu khác? & AE, VAE, GAN trên Fashion-MNIST & 9 & \ref{muc:ket-qua} \\
+E6 & VAE và GAN làm gì trên ảnh màu lớn hơn? & CelebA $64 \times 64$, một seed & 2 & \ref{muc:ket-qua} \\
+E7 & AE có phát hiện được chữ số lạ? & AE, mỗi lượt bỏ một chữ số khỏi tập huấn luyện & 10 & \ref{muc:ket-qua} \\
+E8 & Mô hình có nhãn sinh đúng chữ số yêu cầu? & CVAE, CGAN & 2 & \ref{muc:ket-qua} \\
+E10 & KL giới hạn lượng thông tin của VAE thế nào? & quét trọng số $\beta$, free bits & 52 & \ref{muc:dot2} \\
+E11 & GAN hỏng khi nào, cách nào ngăn được? & loss bão hòa, bỏ mẹo DCGAN, R1 & 21 & \ref{muc:dot2} \\
+E12 & Thứ tự ba họ có vững với năm seed? & AE, VAE, GAN, năm seed & 15 & \ref{muc:dot2} \\
+E13 & Sụp đổ diễn ra theo thời gian thế nào? & theo dõi nhãn ảnh sinh mỗi 100 bước & 12 & \ref{muc:dot2} \\
+E14 & So ở cùng số giây GPU thì sao? & cùng ngân sách thời gian & 15 & \ref{muc:dot2} \\
+E15 & Tốc độ học của $G$ và $D$ ảnh hưởng thế nào? & lưới tốc độ học $G \times D$ & 48 & \ref{muc:dot2} \\
+E16 & VAE có nội suy mượt hơn AE trên nhiều cặp ảnh? & 100 cặp, nội suy tuyến tính và nội suy cầu & 30 & \ref{muc:dot3} \\
+E17 & Cách cân bằng $G$ và $D$ nào tốt hơn cấu hình gốc? & độ rộng $D$, $\beta_1$, TTUR, chuẩn hóa phổ & 18 & \ref{muc:dot3} \\
+E18 & Ảnh VAE mờ do bản chất hay do hàm tái tạo? & BCE, MSE, L1, Gauss học $\sigma$ & 24 & \ref{muc:dot3} \\
+E9 & Chọn lại siêu tham số có đổi kết luận? & epoch, tốc độ học, batch, $\beta$, bộ tối ưu & 104 & \ref{muc:dot3} \\
+\bottomrule
+\end{tabular}

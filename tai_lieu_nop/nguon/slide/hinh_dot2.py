@@ -69,7 +69,7 @@ def e10_luoi():
 
 
 # ---------------------------------------------------------------- E11
-E11N = {"baseline": "baseline", "gloss_sat": "loss bão hòa", "gloss_sat+lrd_1e-3": "bão hòa + lr D 10⁻³", "dsteps_5": "D 5 bước / G"}
+E11N = {"baseline": "baseline", "gloss_sat": "loss bão hòa", "gloss_sat+lrd_1e-3": "bão hòa + lr D 10⁻³", "dsteps_5": "D cập nhật 5 lần mỗi bước G"}
 
 
 def e11_grad():
@@ -88,9 +88,10 @@ def e11_grad():
         k = 5
         g = np.convolve(g, np.ones(k) / k, mode="valid")
         ax.plot(st[k - 1:], g, color=col, lw=2, label=E11N[v])
-    ax.set_yscale("log"); ax.set_xlabel("bước"); ax.set_ylabel("chuẩn gradient của G")
+    ax.set_yscale("log"); ax.set_xlabel("nghìn bước"); ax.set_ylabel("chuẩn gradient của G")
+    ax.set_xticks([0, 4000, 8000, 12000], ["0", "4", "8", "12"])
     ax.yaxis.set_major_formatter(C.FuncFormatter(lambda v, _: f"$10^{{{int(round(math.log10(v)))}}}$"))
-    ax.legend(frameon=False, fontsize=15, loc="center right")
+    ax.legend(frameon=False, fontsize=14, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, columnspacing=1.0, handlelength=1.4)
     C.save(fig, os.path.join(OUT, "d2_e11_grad.png"))
 
 
@@ -142,7 +143,8 @@ def e13():
     im = b.imshow(H, aspect="auto", cmap="magma", vmin=0, vmax=0.4, extent=[m[0]["step"] / 1000, m[-1]["step"] / 1000, 9.5, -0.5])
     b.set_yticks([0, 3, 6, 9]); b.set_xlabel("nghìn bước"); b.set_ylabel("chữ số"); b.grid(False)
     b.set_title("bão hòa + lr D, seed 0", fontsize=16)
-    fig.colorbar(im, ax=b, fraction=0.05, pad=0.02)
+    cb = fig.colorbar(im, ax=b, fraction=0.05, pad=0.02)
+    cb.ax.yaxis.set_major_formatter(C.vn_axis); cb.set_label("tỉ lệ ảnh", fontsize=14)
     C.save(fig, os.path.join(OUT, "d2_e13.png"))
 
 

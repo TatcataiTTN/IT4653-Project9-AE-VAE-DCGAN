@@ -41,9 +41,9 @@ Khoảng tin cậy: bootstrap 95% theo seed. n là số seed.
 
 | Cặp | Chênh FID trung bình | Welch p | Hoán vị p |
 |---|---|---|---|
-| DCGAN so với VAE | -26,0 | 2.3e-11 | 0.0074 |
-| VAE so với AE | -32,1 | 3.7e-08 | 0.0074 |
-| DCGAN so với AE | -58,1 | 1e-09 | 0.0074 |
+| DCGAN so với VAE | -26,0 | 2.3e-11 | 0.0079 |
+| VAE so với AE | -32,1 | 3.7e-08 | 0.0079 |
+| DCGAN so với AE | -58,1 | 1e-09 | 0.0079 |
 
 ## E13 tiến trình sụp đổ
 

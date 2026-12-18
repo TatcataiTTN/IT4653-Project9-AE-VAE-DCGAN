@@ -33,9 +33,9 @@ CHUONG = {
 MUC = {  # mục con của từng chương, đúng tên trong báo cáo
     1: [("1.1", "Bối cảnh và động lực"), ("1.2", "Đóng góp và phân công"), ("1.3", "Mục tiêu đo được")],
     2: [("2.1", "Cơ sở lý thuyết"), ("2.2", "Dữ liệu"), ("2.3", "Phương pháp")],
-    3: [("3.1", "Kết quả E1 đến E8"), ("3.2", "Phân tích và thảo luận"), ("3.3", "Đợt hai: E10 đến E15"),
-        ("3.4", "Đợt ba: E16 đến E18, E9")],
-    4: [("4", "Đối chiếu năm mục tiêu"), ("4", "Kết luận đợt hai"), ("4", "Kết luận đợt ba"), ("4", "Hướng phát triển")],
+    3: [("3.1", "Kết quả E1 đến E8"), ("3.2", "Phân tích và thảo luận"), ("3.3", "Kiểm chứng: E10 đến E15"),
+        ("3.4", "Đo trực tiếp: E16 đến E18, E9")],
+    4: [("4", "Đối chiếu năm mục tiêu"), ("4", "Độ vững và sự cố của GAN"), ("4", "Độ mờ, nội suy, siêu tham số"), ("4", "Hướng phát triển")],
 }
 
 # (chương, mục, tiêu đề cũ hoặc "@tên slide gộp", tiêu đề mới, người nói[, dòng dẫn thay câu cũ]).
@@ -52,33 +52,34 @@ BO_CUC = [
     (2, "2.1", "@gan", "2.1 GAN và DCGAN", TA),
     (2, "2.1", "@ham_mat_mat", "2.1 Hàm mất mát của ba họ", TA),
     (2, "2.1", "FID và FD-MNIST khác nhau ở bộ đặc trưng", "2.1 Chỉ số đánh giá: FID và FD-MNIST", TA,
-     "FID và FD-MNIST cùng công thức Fréchet, chỉ khác bộ trích đặc trưng"),
+     "FID và FD-MNIST cùng công thức Fréchet, chỉ khác bộ trích đặc trưng; càng thấp, ảnh sinh càng gần ảnh thật"),
     (2, "2.2", "@du_lieu", "2.2 Dữ liệu: MNIST, Fashion-MNIST, CelebA", TA),
     (2, "2.3", "@io", "2.3 Đầu vào và đầu ra của từng mô hình", TA),
     (2, "2.3", "Encoder nén 28×28 về 7×7, decoder dựng ngược lại", "2.3 Kiến trúc AE, VAE: encoder và decoder", TA,
-     "Decoder dùng chung cho cả ba họ và làm luôn generator của DCGAN"),
+     "Một decoder dùng chung: AE, VAE dùng để giải mã, GAN dùng làm bộ sinh"),
     (2, "2.3", "G là decoder cộng tanh; D chấm thật hay giả bằng một logit", "2.3 Kiến trúc DCGAN: generator và discriminator", TA),
     (2, "2.3", "@toi_uu", "2.3 Tối ưu: Adam, learning rate, β₁", TA),
     (2, "2.3", "Nhãn vào CVAE và CGAN bằng one-hot và 10 kênh ảnh", "2.3 Kiến trúc CVAE và CGAN: thêm nhãn", LO),
-    (2, "2.3", "Phụ lục: sơ đồ lớp UML của mã mô hình", "2.3 Mã nguồn: sơ đồ lớp các module", LO,
-     "AE, VAE ghép từ Encoder và Decoder; Generator dùng lại Decoder; CVAE kế thừa VAE"),
     (2, "2.3", "@ke_hoach", "2.3 Luồng chạy, kế hoạch và tái lập", LO),
     (2, "2.3", "@nhat_ky", "2.3 Nhật ký chạy và thời gian huấn luyện", LO),
+    (2, "2.3", "@danh_muc", "2.3 Danh mục thí nghiệm", LO),
 
     (3, "3.1", "VAE dừng giảm sai số tái tạo từ z = 32", "3.1 Chiều ẩn (E1): sai số tái tạo", LO),
-    (3, "3.1", "VAE z = 128 chỉ dùng khoảng 31 trên 128 chiều", "3.1 Chiều ẩn (E1): KL và số chiều hoạt động", LO),
-    (3, "3.1", "Nội suy của VAE chưa mượt hơn AE", "3.1 Bản đồ ẩn và nội suy (E2)", LO),
+    (3, "3.1", "VAE z = 128 chỉ dùng khoảng 31 trên 128 chiều", "3.1 Chiều ẩn (E1): KL và số chiều hoạt động", LO,
+     "Ở z = 128, VAE chỉ dùng khoảng 31 chiều; các chiều còn lại không mang thông tin về ảnh"),
+    (3, "3.1", "Nội suy của VAE chưa mượt hơn AE", "3.1 Nội suy giữa hai ảnh (E2)", LO,
+     "Với tám cặp ảnh, ảnh giữa đường của VAE không dễ nhận ra hơn của AE"),
     (3, "3.1", "GAN cho FID thấp nhất ở z = 32", "3.1 FID của ba họ (E3) và biến thể GAN (E4)", TU),
     (3, "3.1", "GAN sinh ảnh nét hơn VAE và AE", "3.1 So sánh ba họ (E3): ảnh sinh", TU),
-    (3, "3.1", "@e4", "3.1 Bốn biến thể GAN (E4): độ ổn định", TU),
+    (3, "3.1", "@e4", "3.1 Baseline và ba biến thể GAN (E4)", TU),
     (3, "3.1", "Fashion-MNIST: GAN giữ chi tiết, VAE đúng dáng nhưng mờ", "3.1 Mở rộng (E5): Fashion-MNIST", TU),
     (3, "3.1", "@e7_e8", "3.1 Mở rộng (E7, E8): bất thường và sinh theo nhãn", TU),
     (3, "3.2", "@vi_sao", "3.2 Phân tích: vì sao có các kết quả trên", TU),
     (3, "3.2", "@han_che", "3.2 Lỗi và hạn chế", TU),
 
     # Mục 3.3 (đợt 2, 16/12/2026): Nghĩa thiết kế, chạy và trình bày; nội dung ở dot2_slides.py
-    (3, "3.3", "@d2_tong", "3.3 Đợt hai: bốn câu hỏi, sáu thí nghiệm", NG),
-    (3, "3.3", "@d2_e10", "3.3 Rate–distortion của VAE (E10)", NG),
+    (3, "3.3", "@d2_tong", "3.3 Kiểm chứng: năm câu hỏi, sáu thí nghiệm", NG),
+    (3, "3.3", "@d2_e10", "3.3 Đánh đổi nén và tái tạo của VAE (E10)", NG),
     (3, "3.3", "@d2_e11a", "3.3 Ba sự cố của GAN (E11): gradient biến mất", NG),
     (3, "3.3", "@d2_e11b", "3.3 Ba sự cố của GAN (E11): mode collapse và R1", NG),
     (3, "3.3", "@d2_e12", "3.3 So sánh chính với năm seed (E12)", NG),
@@ -88,7 +89,7 @@ BO_CUC = [
 
     # Mục 3.4 (đợt 3, 18/12/2026): E16 anh Long, E17 anh Tân, E18 chị Tươi giải thích và trình bày; Nghĩa mở đầu và nói E9.
     # Mã và toàn bộ lượt chạy do Nghĩa làm (ghi ở slide tổng quan 3.4 và Phụ lục B của báo cáo). Nội dung ở dot3_slides.py.
-    (3, "3.4", "@d3_tong", "3.4 Đợt ba: ba câu hỏi còn lại và khảo sát siêu tham số", NG),
+    (3, "3.4", "@d3_tong", "3.4 Đo trực tiếp: nội suy, cân bằng G và D, độ mờ, siêu tham số", NG),
     (3, "3.4", "@d3_e16", "3.4 Nội suy tuyến tính và nội suy cầu (E16)", LO),
     (3, "3.4", "@d3_e17", "3.4 Cân bằng G và D (E17)", TA),
     (3, "3.4", "@d3_e18a", "3.4 Ảnh VAE mờ vì đâu (E18): độ nét và FID", TU),
@@ -97,8 +98,8 @@ BO_CUC = [
     (3, "3.4", "@d3_e9b", "3.4 Khảo sát siêu tham số (E9): bất thường theo chiều ẩn", NG),
 
     (4, "4", "4 trên 5 mục tiêu đo được đạt", "4. Kết luận: đối chiếu năm mục tiêu", NG),
-    (4, "4", "@d2_ket_luan", "4. Kết luận: đợt thí nghiệm thứ hai", NG),
-    (4, "4", "@d3_ket_luan", "4. Kết luận: đợt thí nghiệm thứ ba", NG),
+    (4, "4", "@d2_ket_luan", "4. Kết luận: độ vững và các sự cố của GAN", NG),
+    (4, "4", "@d3_ket_luan", "4. Kết luận: độ mờ, nội suy và siêu tham số", NG),
     (4, "4", "@huong_moi", "4. Hướng phát triển", NG),
 ]
 
@@ -106,9 +107,9 @@ BO_CUC = [
 LAM = {
     "2.1 Autoencoder và VAE": LO, "2.1 Chỉ số đánh giá: FID và FD-MNIST": TU, "2.2 Dữ liệu: MNIST, Fashion-MNIST, CelebA": LO,
     "2.3 Đầu vào và đầu ra của từng mô hình": LO, "2.3 Kiến trúc AE, VAE: encoder và decoder": LO,
-    "2.3 Kiến trúc CVAE và CGAN: thêm nhãn": TU, "2.3 Mã nguồn: sơ đồ lớp các module": NG,
+    "2.3 Kiến trúc CVAE và CGAN: thêm nhãn": TU, "2.3 Danh mục thí nghiệm": NG,
     "2.3 Luồng chạy, kế hoạch và tái lập": NG, "2.3 Nhật ký chạy và thời gian huấn luyện": NG,
-    "3.1 Bốn biến thể GAN (E4): độ ổn định": TA, "3.2 Phân tích: vì sao có các kết quả trên": TA, "3.2 Lỗi và hạn chế": NG,
+    "3.1 Baseline và ba biến thể GAN (E4)": TA, "3.2 Phân tích: vì sao có các kết quả trên": TA, "3.2 Lỗi và hạn chế": NG,
 }
 
 # Phụ lục: (nhóm, tiêu đề cũ, tiêu đề mới). Mở khi trả lời câu hỏi.
@@ -118,7 +119,9 @@ PHU_LUC = [
     ("A. Kết quả bổ sung", "CelebA 64 × 64: VAE mờ mà mượt, DCGAN nét nhưng méo", "PL E6: ảnh sinh CelebA"),
     ("A. Kết quả bổ sung", "@d3_pl_e16", "PL E16: ví dụ đường nội suy"),
     ("A. Kết quả bổ sung", "@d3_pl_e17", "PL E17: ảnh sinh ở epoch 30"),
-    ("B. Siêu tham số", "Khảo sát 104 lượt, chọn theo tập kiểm định", "PL E9: phân công khảo sát siêu tham số"),
+    ("B. Siêu tham số và mã nguồn", "Khảo sát 104 lượt, chọn theo tập kiểm định", "PL E9: phân công khảo sát siêu tham số"),
+    ("B. Siêu tham số và mã nguồn", "Phụ lục: một lệnh chạy đi tới bảng trong báo cáo thế nào", "PL: luồng chạy từ kế hoạch tới báo cáo"),
+    ("B. Siêu tham số và mã nguồn", "Phụ lục: sơ đồ lớp UML của mã mô hình", "PL: sơ đồ lớp các module"),
 ]
 TAI_LIEU = re.compile(r"^Tài liệu tham khảo \(\d+/\d+\)$")
 
@@ -149,17 +152,18 @@ LEAD = {
     "@lo_trinh": "Nhóm cài đặt các mốc gốc (đỏ, ✓); các mốc sau là hướng phát triển tiếp",
     "@ham_mat_mat": "AE, VAE học tái tạo từng pixel; GAN học qua phán xét của D",
     "@du_lieu": "Ba bộ dữ liệu ảnh nhỏ; tập test chỉ mở để báo cáo",
-    "@io": "Cùng một ảnh 28 × 28 vào, ba cách sinh ảnh ra; mỗi lượt để lại một dòng nhật ký",
-    "@toi_uu": "Adam cho cả ba họ; tăng lr của D lên 10⁻³ thì D thắng thế, loss G cao hơn, FID tăng",
+    "@io": "AE, VAE nhận ảnh; G của GAN nhận nhiễu; cả ba trả ra ảnh 28 × 28",
+    "@toi_uu": "AE, VAE dùng Adam mặc định; GAN dùng tốc độ học (lr) 2 · 10⁻⁴, β₁ = 0,5 theo DCGAN",
     "@nhat_ky": "Mỗi lượt huấn luyện hoặc đo ghi một dòng; GAN tốn gấp đôi thời gian AE, VAE",
-    "@phan_cong": "Mỗi người trình bày phần mình phụ trách; phần người khác làm đã được chính người làm kiểm tra chéo",
+    "@danh_muc": "E1 đến E8 theo đề bài; E10 đến E15 kiểm chứng; E16 đến E18 và E9 đo thêm",
+    "@phan_cong": "Bốn người, mỗi người trình bày phần mình làm",
     "@ae_vae": "AE chỉ học tái tạo; VAE thêm số hạng KL để lấy mẫu được từ 𝒩(0, I)",
     "@gan": "G và D học ngược chiều nhau; DCGAN thêm các lựa chọn giữ huấn luyện ổn định",
     "@ke_hoach": None,          # dùng tiêu đề cũ của slide các lượt chạy
     "@e4": "Không lượt GAN nào hỏng trong 12 lượt; bỏ BatchNorm làm GAN chậm ra chữ số",
-    "@e7_e8": "Chữ số lạ vẫn có thể được tái tạo tốt; mô hình có nhãn sinh đúng chữ số yêu cầu",
-    "@vi_sao": "Bốn giải thích khớp với số đo; ba giải thích đầu được E10, E16, E18 kiểm lại ở mục 3.3 và 3.4",
-    "@han_che": "Ba seed, 30 epoch và siêu tham số đặt trước đã được kiểm lại ở mục 3.3, 3.4; FID của torchvision vẫn là giới hạn",
+    "@e7_e8": "AE phát hiện chữ số lạ ở mức vừa phải, thất bại với chữ số 1; CVAE, CGAN sinh đúng chữ số yêu cầu",
+    "@vi_sao": "KL giới hạn thông tin của VAE; BCE từng pixel làm ảnh mờ; BatchNorm giữ GAN ổn định",
+    "@han_che": "Ba hạn chế đầu đã được đo lại; sai số của bộ phân loại vẫn còn",
 }
 
 
@@ -224,23 +228,22 @@ def _io(old, so):
 
 
 def _ham_mat_mat(old, so):
-    rows = [["AE", "BCE(x̂, x), cộng trên 784 pixel", "Tái tạo đúng từng pixel", "–"],
+    rows = [["AE", "BCE(x̂, x), cộng trên 784 pixel", "Tái tạo đúng từng pixel", "không"],
             ["VAE", "BCE + KL(q(z|x) ‖ 𝒩(0, I)) = −ELBO", "Thêm prior để lấy mẫu được", "trọng số KL β = 1"],
-            ["GAN: D", "BCE(D(x), 1) + BCE(D(G(z)), 0)", "Phân biệt ảnh thật, ảnh giả", "nhãn thật 1; E4: 0,9"],
-            ["GAN: G", "BCE(D(G(z)), 1) = −log D(G(z))", "Không bão hòa khi D thắng", "–"]]
+            ["GAN: D", "BCE(D(x), 1) + BCE(D(G(z)), 0)", "Phân biệt ảnh thật, ảnh giả", "nhãn thật 1"],
+            ["GAN: G", "BCE(D(G(z)), 1) = −log D(G(z))", "Không bão hòa khi D thắng", "không"]]
     return (tbl(["Mô hình", "Hàm mất mát", "Ý tưởng", "Tham số"], rows, "dense")
             + img("loss_thuc_te.png", 1080)
-            + src(f"Đường: trung bình 3 seed trên tập huấn luyện, z = 32, dải mờ là khoảng giữa các seed; nét chấm là mức cân bằng 2 log 2 (D) và log 2 (G). "
-                  f"CVAE, CGAN giữ nguyên các hàm này, ghép thêm nhãn y one-hot. Nguồn: Kingma 2014 {cite('kingma14')}; Goodfellow 2014 {cite('goodfellow14')}."))
+            + src(f"Trung bình 3 seed, z = 32; nét chấm: mức cân bằng 2 log 2 (D), log 2 (G). CVAE, CGAN ghép thêm nhãn y. Nguồn: Kingma 2014 {cite('kingma14')}; Goodfellow 2014 {cite('goodfellow14')}."))
 
 
 def _toi_uu(old, so):
     rows = [["AE, VAE", "Adam", "10⁻³", "0,9", "Mặc định của Adam"],
             ["GAN: G và D", "Adam", "2 · 10⁻⁴", "0,5", "lr 10⁻³ quá lớn; β₁ = 0,9 dao động (DCGAN)"],
-            ["E4: lr của D", "Adam", "D: 10⁻³", "0,5", "Kiểm khi D học nhanh hơn G"]]
+            ["Một biến thể GAN", "Adam", "D: 10⁻³", "0,5", "Kiểm khi D học nhanh hơn G"]]
     return (tbl(["Mô hình", "Tối ưu", "lr", "β₁", "Vì sao"], rows, "dense")
             + img("lr_thuc_te.png", 1080)
-            + src("Hình: E4, trung bình 3 seed, dải mờ là khoảng giữa các seed; chấm đen là FID từng seed. Chung: batch 128, 30 epoch, β₂ = 0,999. "
+            + src("Hình: E4 (slide sau), trung bình 3 seed, dải mờ là khoảng giữa các seed; chấm đen là FID từng seed. Chung: batch 128, 30 epoch, β₂ = 0,999. "
                   f"Nguồn: Kingma, Ba 2015 {cite('adam15')}; Radford 2016 {cite('radford16')}."))
 
 
@@ -255,17 +258,20 @@ def _nhat_ky(old, so):
     lines = ["run_id                          giây    FID"] + [
         f"{k:<30}{vn(float(by[k]['train_time_s'])):>6}  {vn(float(by[k]['fid'])) if by[k]['fid'] else '–':>5}" for k in pick if k in by]
     code = '<pre class="code" style="font-size:calc(20px*var(--s,1))">' + "\n".join(lines) + "</pre>"
-    return (_kpis([(str(len(rows)), "dòng nhật ký, 26 cột"), (f"{so['runs']}", "lượt theo kế hoạch, đủ"),
-                   (str(len(rows) - ok), "lượt hỏng"), (f"{vn(hrs)} giờ", "GPU Tesla T4, tổng thời gian ghi")], 4)
-            + cols(img("thoi_gian.png", 600), code + '<p class="src">Trích nhật ký: dòng huấn luyện ghi thời gian, dòng “-eval” ghi thời gian đo và FID.</p>', "600px 1fr")
-            + src("Mỗi chấm là một lượt huấn luyện (không tính lượt đo). Cột khác của nhật ký: cấu hình, seed, commit git, thiết bị, phiên bản PyTorch, recon_mse, KL, AUROC."))
+    del code
+    return (_kpis([(str(len(rows)), "dòng nhật ký, 26 cột"), (f"{so['runs']}", "lượt theo kế hoạch, đều chạy xong"),
+                   (str(len(rows) - ok), "lượt hỏng: E9 dùng SGD lr 10⁻²"), (f"{vn(hrs)} giờ", "GPU Tesla T4, tổng thời gian ghi")], 4)
+            + cols(img("thoi_gian.png", 600),
+                   callout("info", "Một dòng nhật ký ghi gì", "Cấu hình, seed, commit git, thiết bị, thời gian huấn luyện, sai số tái tạo, KL, FID, AUROC.")
+                   + callout("warn", "Lượt hỏng vẫn được ghi", "Ba lượt SGD phân kỳ ngay epoch đầu; nhóm giữ chúng như một kết quả của khảo sát."), "600px 1fr")
+            + src("Mỗi chấm là một lượt huấn luyện (không tính lượt đo)."))
 
 
 def _ae_vae(old, so):
     return (formula("AE: &nbsp; x̂ = g<sub>θ</sub>(f<sub>φ</sub>(x)), &nbsp; L<sub>AE</sub> = BCE(x̂, x)", 30)
             + formula("VAE: &nbsp; L<sub>VAE</sub> = BCE(x̂, x) + KL(q<sub>φ</sub>(z|x) ‖ 𝒩(0, I)) = −ELBO, &nbsp; ELBO ≤ log p(x)", 30)
             + formula("Đổi biến: &nbsp; z = μ + σ ⊙ ε, &nbsp; ε ∼ 𝒩(0, I)", 30)
-            + cols(callout("info", "AE", "Không có prior trên z: sinh ảnh bằng cách lấy mẫu từ Gaussian khớp lên mã huấn luyện."),
+            + cols(callout("info", "AE", "AE không có prior trên z, nên nhóm lấy mẫu từ một Gaussian khớp lên mã của tập huấn luyện."),
                    callout("warn", "VAE", "Đổi biến cho gradient đi qua phép lấy mẫu; cái giá là KL giới hạn thông tin mã giữ về ảnh."))
             + src(f"Nguồn: Hinton 2006 {cite('hinton06')}; Kingma, Welling 2014, 2019 {cite('kingma14', 'kingma19')}; Rezende 2014 {cite('rezende14')}."))
 
@@ -284,8 +290,17 @@ def _ke_hoach(old, so):
     """Sơ đồ luồng chạy (H7) thay bảng số lượt; số lượt nằm ở dòng dẫn."""
     r = old.get("Cùng mã, cùng seed cho đúng cùng số", (None, None, ""))[2]
     good = re.findall(r'<div class="callout good"><div class="lbl">.*?</div>(.*?)</div>', r, re.S)
-    return (img("H7_luong_chay.png", 880)
-            + src(("Đã kiểm: " + html.unescape(re.sub(r"<.*?>", "", good[0])).strip() + " " if good else "") + "Mỗi lượt đặt seed, bật chế độ tất định và ghi một dòng nhật ký; lượt hỏng vẫn được ghi. Nguồn: docs/so-do/, docs/bien-ban-hop.md (CP-003, CP-005)."))
+    import csv as _csv
+    plan = list(_csv.DictReader(open(os.path.join(REPO, "ke_hoach_lan_chay.csv"), encoding="utf-8")))
+    buoc = [("1. Kế hoạch", f"{len(plan)} lượt viết trước khi chạy: cấu hình, seed, số epoch"),
+            ("2. Huấn luyện trên GPU Kaggle", "đặt seed, chế độ tất định; mỗi lượt ghi một dòng nhật ký"),
+            ("3. Đo", "sinh 10 000 ảnh với cùng nhiễu; FID, FD-MNIST, nhãn ảnh sinh"),
+            ("4. Tổng hợp", "gộp nhật ký thành bảng, hình; báo cáo và slide đọc cùng nguồn")]
+    flow = '<div class="kpis" style="grid-template-columns:repeat(4,1fr)">' + "".join(
+        f'<div class="kpi"><b style="font-size:calc(24px*var(--s,1))">{a}</b><span>{b}</span></div>' for a, b in buoc) + "</div>"
+    return (flow
+            + callout("good", "Chạy lại cho cùng số", html.unescape(re.sub(r"<.*?>", "", good[0])).strip() if good else "Cùng mã, cùng seed cho cùng con số.")
+            + src("Sơ đồ chi tiết các lệnh và tệp ở phụ lục."))
 
 
 def _e4(old, so):
@@ -298,8 +313,8 @@ def _e4(old, so):
 def _e7_e8(old, so):
     e = so["ext"]
     return (cols(img("auroc_nho.png", 600), img("cond_grids_gon.png", 560), "600px 1fr")
-            + cols(callout("warn", "E7: AE làm bộ phát hiện bất thường", f"AUROC trung bình {e['au']}; chữ số 1 chỉ {e['au1']}, dưới mức ngẫu nhiên 0,5."),
-                   callout("good", "E8: sinh theo nhãn, 1 seed", f"cond_acc: CGAN {e['cg']}, CVAE {e['cv']}; mỗi hàng một chữ số yêu cầu."), "600px 1fr")
+            + cols(callout("warn", "E7: AE làm bộ phát hiện bất thường", f"AUROC trung bình {e['au']}; chữ số 1 chỉ {e['au1']}. AUROC 1 là tách hoàn toàn, 0,5 là đoán bừa."),
+                   callout("good", "E8: sinh theo nhãn, 1 seed", f"Tỉ lệ ảnh sinh đúng chữ số yêu cầu: CGAN {e['cg']}, CVAE {e['cv']}; mỗi hàng một chữ số."), "600px 1fr")
             + src(f"E7: AE z = 32 học trên chín chữ số, điểm bất thường là sai số tái tạo; hiện tượng tương tự ở Nalisnick 2019 {cite('nalisnick19')}. "
                   f"E8: Kingma 2014 {cite('kingma14b')}, Mirza 2014 {cite('mirza14')}."))
 
@@ -307,34 +322,56 @@ def _e7_e8(old, so):
 def _vi_sao(old, so):
     rows = [["AE tái tạo tốt hơn VAE từ z = 32", f"KL dừng quanh {so['kl']} nat; VAE dùng {so['au']} trên 128 chiều",
              "KL giới hạn thông tin mã giữ về ảnh"],
-            ["Nội suy VAE không tốt hơn AE", f"Độ tin cậy thấp nhất: VAE {so['mv']}, AE {so['ma']}",
+            ["Nội suy VAE chưa tốt hơn AE (8 cặp)", f"Độ tin cậy thấp nhất: VAE {so['mv']}, AE {so['ma']}",
              "Decoder trả về nét trung bình; điểm giữa đường lệch khỏi vùng prior"],
             ["GAN có FID thấp nhất", "Ảnh VAE mờ, nhiều ảnh AE đứt nét", "BCE từng pixel cho ảnh trung bình; D phạt ảnh mờ"],
             ["Bỏ BatchNorm làm FID tăng", f"FID gấp {so['nobn']} lần; ảnh epoch 1 có sọc", "Mất cơ chế giữ thang kích hoạt theo batch"]]
-    return (tbl(["Kết quả", "Bằng chứng đo được", "Giải thích [suy luận]"], rows, "dense")
-            + src(f"β-VAE {cite('higgins17')}: đã kiểm ở E10 (mục 3.3). Nội suy cầu {cite('white16')}: E16; hàm tái tạo và ảnh mờ: E18 (mục 3.4). Tách BatchNorm ở G và D: hướng phát triển. "
+    return (tbl(["Kết quả", "Bằng chứng đo được", "Giải thích của nhóm"], rows, "dense")
+            + src(f"Đã đo lại: KL bằng β-VAE {cite('higgins17')} ở E10; nội suy cầu {cite('white16')} ở E16; hàm tái tạo ở E18. Tách BatchNorm ở G và D: hướng phát triển. "
                   f"Posterior collapse: Bowman 2016 {cite('bowman16')}; Burda 2016 {cite('burda16')}."))
 
 
 def _phan_cong(old, so):
-    rows = [["Trương Tuấn Nghĩa", "Hạ tầng, E5, E10–E15; mã, chạy E16–E18, E9", "Chương 1; 3.3; 3.4 (mở đầu, E9); chương 4", "–"],
+    rows = [["Trương Tuấn Nghĩa", "Hạ tầng, Fashion-MNIST, E10 đến E15; mã và chạy E16 đến E18, E9", "Chương 1; 3.3; 3.4 (mở đầu, E9); chương 4", "không"],
             ["Đào Duy Tân", "DCGAN, E4; E17 (giải thích)", "Chương 2 tới tối ưu; E17", "Long, Tươi"],
             ["Trần Hoàng Long", "AE, VAE, E1, E2; E16 (giải thích)", "CVAE, CGAN, mã, nhật ký, E1, E2; E16", "Tươi, Nghĩa"],
-            ["Nguyễn Thu Tươi", "Đo chất lượng, E6–E8; E18 (giải thích)", "E3, E4, mở rộng, phân tích; E18", "Tân, Nghĩa"]]
+            ["Nguyễn Thu Tươi", "Đo chất lượng, E6 đến E8; E18 (giải thích)", "E3, E4, mở rộng, phân tích; E18", "Tân, Nghĩa"]]
     return (tbl(["Thành viên", "Làm", "Trình bày", "Người làm kiểm tra chéo"], rows, "dense")
             + callout("info", "Đóng góp chung", "Bộ mã PyTorch cho năm mô hình, chạy lại bằng một lệnh; mọi số đọc từ nhật ký.")
-            + src("Báo cáo mục 1.2. Claude Code hỗ trợ viết mã, đã khai trong README và báo cáo."))
+            + src("Claude Code hỗ trợ viết mã, đã khai trong README và báo cáo."))
 
 
 def _han_che(old, so):
     rows = [["Ba seed mỗi cấu hình", "Chênh lệch cỡ một độ lệch chuẩn không đủ để kết luận", "E12: so sánh chính với 5 seed"],
             ["FID của torchvision", "Chỉ so sánh trong bài; FID gộp độ nét và độ phủ", "E12: thêm precision, recall"],
             ["Ngân sách cố định 30 epoch", "Siêu tham số không chọn lại cho từng mô hình", "E14: cùng giây GPU; E15: lưới lr; E9: chọn lại trên tập kiểm định"],
-            ["Bộ phân loại có sai số", "Histogram nhãn và cond_acc lệch cỡ sai số đó", "Còn nguyên"]]
-    return tbl(["Hạn chế", "Ảnh hưởng tới kết luận", "Đợt hai"], rows, "dense") + src("Báo cáo mục 3.2, đoạn Lỗi và hạn chế; mục 3.3.")
+            ["Bộ phân loại có sai số", "Histogram nhãn và tỉ lệ sinh đúng nhãn lệch cỡ sai số đó", "Chưa xử lý"]]
+    return tbl(["Hạn chế", "Ảnh hưởng tới kết luận", "Đã xử lý ở"], rows, "dense")
 
 
-BUILDERS = {"@boi_canh": _boi_canh, "@lo_trinh": _lo_trinh, "@du_lieu": _du_lieu, "@io": _io, "@ham_mat_mat": _ham_mat_mat,
+def _danh_muc(old, so):
+    """Bảng tra mã thí nghiệm, ba nhóm; số lượt đếm từ ke_hoach_lan_chay.csv."""
+    import csv as _csv
+    plan = list(_csv.DictReader(open(os.path.join(REPO, "ke_hoach_lan_chay.csv"), encoding="utf-8")))
+    cnt = lambda ids: sum(r["experiment"] in ids for r in plan)
+    nhom = [("Theo đề bài", ["E1", "E2", "E3", "E4"],
+             [("E1", "chiều ẩn"), ("E2", "bản đồ ẩn, nội suy"), ("E3", "so ba họ bằng FID"), ("E4", "baseline và ba biến thể GAN")]),
+            ("Mở rộng", ["E5", "E6", "E7", "E8"],
+             [("E5", "Fashion-MNIST"), ("E6", "CelebA 64 × 64"), ("E7", "phát hiện chữ số lạ"), ("E8", "sinh theo nhãn")]),
+            ("Kiểm chứng, mục 3.3", [f"E{i}" for i in range(10, 16)],
+             [("E10", "trọng số KL β"), ("E11", "ba sự cố của GAN"), ("E12", "năm seed"), ("E13", "sụp đổ theo thời gian"),
+              ("E14", "cùng giây GPU"), ("E15", "lưới tốc độ học")]),
+            ("Đo trực tiếp, mục 3.4", ["E16", "E17", "E18", "E9"],
+             [("E16", "nội suy cầu"), ("E17", "cân bằng G và D"), ("E18", "hàm tái tạo, độ mờ"), ("E9", "khảo sát siêu tham số")])]
+    ma = '<span style="color:#ce1628;font-weight:700">{}</span> {}'
+    box = "".join(f'<div class="kpi" style="text-align:left"><b style="font-size:calc(24px*var(--s,1))">{t} · {cnt(ids)} lượt</b>'
+                  + "<span>" + "<br>".join(ma.format(m, x) for m, x in its) + "</span></div>"
+                  for t, ids, its in nhom)
+    return (f'<div class="kpis" style="grid-template-columns:repeat(4,1fr)">{box}</div>'
+            + src("E2, E3 đo trên mô hình có sẵn. E9 có trong kế hoạch từ đầu, chạy cùng E16 đến E18."))
+
+
+BUILDERS = {"@danh_muc": _danh_muc, "@boi_canh": _boi_canh, "@lo_trinh": _lo_trinh, "@du_lieu": _du_lieu, "@io": _io, "@ham_mat_mat": _ham_mat_mat,
             "@toi_uu": _toi_uu, "@nhat_ky": _nhat_ky, "@phan_cong": _phan_cong, "@ae_vae": _ae_vae, "@gan": _gan,
             "@ke_hoach": _ke_hoach, "@e4": _e4, "@e7_e8": _e7_e8, "@vi_sao": _vi_sao, "@han_che": _han_che}
 
@@ -354,18 +391,18 @@ def _tong_quan(so, n_of):
     """Một slide tổng quát: ba câu hỏi của báo cáo, thí nghiệm trả lời, câu trả lời có số đo."""
     rows = [["1. Chiều ẩn ảnh hưởng thế nào tới AE, VAE",
              _go(n_of("3.1 Chiều ẩn (E1): sai số tái tạo"), "E1, E2"),
-             f"AE tái tạo tốt hơn từ z = 32; VAE chỉ dùng {so['au']}/128 chiều"],
+             f"AE tái tạo tốt hơn VAE từ z = 32; VAE chỉ dùng {so['au']}/128 chiều"],
             ["2. Ba họ xếp hạng ra sao về ảnh sinh",
              _go(n_of("3.1 FID của ba họ (E3) và biến thể GAN (E4)"), "E3, E5"),
              f"FID: GAN {so['gan']} &lt; VAE {so['vae']} &lt; AE {so['ae']}" + ("; giữ nguyên trên Fashion-MNIST" if so["e5"] else "")],
             ["3. Thành phần nào của DCGAN quan trọng",
-             _go(n_of("3.1 Bốn biến thể GAN (E4): độ ổn định"), "E4"),
+             _go(n_of("3.1 Baseline và ba biến thể GAN (E4)"), "E4"),
              f"Chỉ bỏ BatchNorm làm FID tăng rõ ({so['nobn']} lần)"],
             ["4. Kết luận có vững, GAN hỏng khi nào",
-             _go(n_of("3.3 Đợt hai: bốn câu hỏi, sáu thí nghiệm"), "E10–E15"),
+             _go(n_of("3.3 Kiểm chứng: năm câu hỏi, sáu thí nghiệm"), "E10 đến E15"),
              "Vững; GAN hỏng khi loss bão hòa, bỏ mẹo DCGAN"],
             ["5. Độ mờ, nội suy, siêu tham số",
-             _go(n_of("3.4 Đợt ba: ba câu hỏi còn lại và khảo sát siêu tham số"), "E16–E18, E9"),
+             _go(n_of("3.4 Đo trực tiếp: nội suy, cân bằng G và D, độ mờ, siêu tham số"), "E16 đến E18, E9"),
              f"Độ mờ do hàm tái tạo (L1: FID {D3S.n('e18.vae.l1.fid.m')}); nội suy cầu giúp VAE"]]
     return (tbl(["Câu hỏi của báo cáo", "Thí nghiệm", "Câu trả lời"], rows, "dense")
             + src(f"Cách làm: chung decoder, cùng dữ liệu, 30 epoch, ba seed; {so['runs']} lượt theo kế hoạch qua ba đợt và "
@@ -376,7 +413,7 @@ def _muc_luc(chap_ranges, pl_start, ref_start):
     li = "".join(f'<li>{_go(a, f"<b>{k}.</b> {CHUONG[k][0]}")}<span class="rng">slide {a} đến {b}</span>'
                  f'<div class="sub">{" · ".join(n for _, n in MUC[k])}</div></li>' for k, (a, b) in chap_ranges.items())
     li += (f'<li>{_go(ref_start, "Tài liệu tham khảo")}<span class="rng">slide {ref_start} đến {ref_start + 2}</span></li>'
-           f'<li>{_go(pl_start, "Phụ lục: ảnh và kết quả bổ sung, khảo sát siêu tham số")}<span class="rng">từ slide {pl_start}</span></li>')
+           f'<li>{_go(pl_start, "Phụ lục: ảnh và kết quả bổ sung, siêu tham số, mã nguồn")}<span class="rng">từ slide {pl_start}</span></li>')
     return f'<ol class="agenda">{li}</ol>'
 
 
@@ -472,7 +509,7 @@ def sap_xep(d, so, out_json):
         elif kind == "overview":
             body = _tong_quan(so, lambda t: num[t])
             items.append(("slide", "Tổng quan", f'<div class="mdeck-slide th0"><h2>Tổng quan: năm câu hỏi và câu trả lời</h2>'
-                                                f'<p class="lead">Ba họ cùng decoder, cùng ngân sách: khác biệt đến từ hàm mục tiêu</p>{body}</div>'))
+                                                f'<p class="lead">Giữ decoder, dữ liệu và số epoch như nhau, chỉ đổi hàm mục tiêu</p>{body}</div>'))
             plan.append({"so": i, "loai": "tổng quan", "tieu_de": "Tổng quan: năm câu hỏi và câu trả lời", "nguoi": NG})
         elif kind == "divider":
             sub = []
@@ -493,7 +530,7 @@ def sap_xep(d, so, out_json):
                 h = f'<div class="mdeck-slide th0"><h2>{t_new}</h2><p class="lead">{D2S.LEAD[t_old]}</p>{body}</div>'
                 lead = D2S.LEAD[t_old]
             elif t_old.startswith("@"):
-                lead = LEAD[t_old] or f"Đủ {so['runs']} lượt theo kế hoạch, không lượt nào hỏng; chạy lại cho đúng cùng số"
+                lead = LEAD[t_old] or f"{so['runs']} lượt theo kế hoạch đều chạy xong; chạy lại trên notebook khác cho cùng số"
                 h = f'<div class="mdeck-slide th0"><h2>{t_new}</h2><p class="lead">{lead}</p>{new_html[t_old]}</div>'
             else:
                 _, _, h0 = old[t_old]
@@ -511,9 +548,8 @@ def sap_xep(d, so, out_json):
             groups = {}
             for g, _t, tn in PHU_LUC:
                 groups.setdefault(g, []).append((tn, num[tn]))
-            items.append(("slide", "Phụ lục", f'<div class="mdeck-slide th0" id="phu-luc" data-smax="2"><h2>Phụ lục: mở khi trả lời câu hỏi</h2>'
-                                              f'<p class="lead">Ảnh và kết quả bổ sung, khảo sát siêu tham số; bấm để tới slide</p>{_pl_index(groups)}'
-                                              + src("Bảng số đầy đủ (trung bình ± độ lệch chuẩn theo seed): báo cáo mục 3.3, 3.4 và Phụ lục E.") + '</div>'))
+            items.append(("slide", "Phụ lục", f'<div class="mdeck-slide th0" id="phu-luc" data-smax="2"><h2>Phụ lục</h2>'
+                                              f'<p class="lead">Ảnh và kết quả bổ sung, khảo sát siêu tham số, mã nguồn</p>{_pl_index(groups)}</div>'))
             plan.append({"so": i, "loai": "mục lục phụ lục", "tieu_de": "Phụ lục", "nguoi": "khi được hỏi"})
         elif kind == "pl":
             g, t_old, t_new = e

@@ -14,7 +14,9 @@
   \item \texttt{python -m tools.merge\_logs logs/*.csv --write}: gộp nhật ký của các kernel vào \texttt{nhat\_ky\_thi\_nghiem.csv}.
   \item \texttt{python -m tools.make\_tables}: sinh bảng tổng hợp (trung bình $\pm$ độ lệch chuẩn) và hình từ nhật ký; số trong báo cáo lấy từ cùng nguồn và cùng công thức.
 \end{enumerate}
-Hạt giống cố định trong mã (\texttt{set\_seed}, chế độ tất định), nên cùng mã và cùng seed trên cùng loại GPU cho cùng con số.
+Hạt giống cố định trong mã (\texttt{set\_seed}, chế độ tất định), nên cùng mã và cùng seed trên cùng loại GPU cho cùng con số. Mọi bảng, hình và số trong báo cáo do script sinh ra từ nhật ký, không gõ tay.
+
+\paragraph{Kiểm tra tái lập.} Ba phép kiểm cho thấy kết quả chạy lại cho cùng số. (1) \num{d2.e12.repro.n} lượt của E12 trùng cấu hình với E1 và E4, chạy bằng mã mới của E10 đến E15, cho FID lệch nhiều nhất \num{d2.e12.repro.max} so với lượt cũ. (2) E16 cần lại 15 mô hình của E10 và E12, nên nhóm huấn luyện lại chúng trên một notebook Kaggle khác; mọi số đo của \num{d3.rep.n} mô hình này trùng với nhật ký chính (sai lệch lớn nhất \num{d3.rep.max}). (3) Ba cấu hình GAN có mặt ở cả E9 và E17, chạy trên hai notebook khác nhau, cho FID lệch nhau nhiều nhất \num{d3.rep.overlap}.
 
 \paragraph{Thời gian chạy.} \ifhasEone Một lượt AE hoặc VAE 30 epoch mất trung bình \num{time.AE} giây (AE) và \num{time.VAE} giây (VAE) trên GPU nói trên; \fi Một lượt DCGAN mất trung bình \num{time.DCGAN} giây. Tổng thời gian GPU của các lượt huấn luyện trong nhật ký là \num{hours} giờ.
 

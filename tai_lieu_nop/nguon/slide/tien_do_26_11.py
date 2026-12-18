@@ -90,7 +90,7 @@ def fig_e1(recs, path):
     ax.set_xticks(Z)
     ax.set_xticklabels([str(z) for z in Z])
     ax.set_xlabel("chiều ẩn z")
-    ax.set_ylabel("recon_mse (log)")
+    ax.set_ylabel("MSE tái tạo (log)")
     ax.legend(frameon=False)
     C.save(fig, path)
     return path
@@ -99,7 +99,7 @@ def fig_e1(recs, path):
 def fig_fid(recs, path):
     e3 = [("AE", pick(recs, experiment="E1", model="AE", latent_dim=32)), ("VAE", pick(recs, experiment="E1", model="VAE", latent_dim=32)),
           ("GAN", pick(recs, experiment="E4", model="DCGAN", variant="baseline"))]
-    e4 = [(n, pick(recs, experiment="E4", variant=v)) for n, v in (("baseline", "baseline"), ("bỏ BN", "no_bn"), ("lr D", "lr_d_1e-3"), ("nhãn 0,9", "label_smooth_0.9"))]
+    e4 = [(n, pick(recs, experiment="E4", variant=v)) for n, v in (("baseline", "baseline"), ("bỏ\nBatchNorm", "no_bn"), ("lr D\n10⁻³", "lr_d_1e-3"), ("nhãn thật\n0,9", "label_smooth_0.9"))]
     if not any(col(rs, "fid") for _, rs in e3 + e4):
         return None
     have3 = all(col(rs, "fid") for _, rs in e3)
@@ -143,7 +143,7 @@ def fig_loss(recs, results, path):
         return None
     import numpy as np
     fig, axes = C.new_fig("two", ncols=4, sharey=True)
-    for ax, (name, v) in zip(axes, (("baseline", "baseline"), ("bỏ BN", "no_bn"), ("lr D", "lr_d_1e-3"), ("nhãn 0,9", "label_smooth_0.9"))):
+    for ax, (name, v) in zip(axes, (("baseline", "baseline"), ("bỏ BatchNorm", "no_bn"), ("lr D 10⁻³", "lr_d_1e-3"), ("nhãn thật 0,9", "label_smooth_0.9"))):
         for _, (vv, seed, dl, gl) in sorted(series.items()):
             if vv == v and len(dl) > 200:
                 k = np.ones(200) / 200
@@ -321,8 +321,9 @@ def main(argv=None):
             t5 = "Sai số tái tạo theo chiều ẩn của AE và VAE"
         au = mean(pick(recs, experiment="E1", model="VAE", latent_dim=max(Z)), "active_units")
         L = lambda m, z: col(pick(recs, experiment="E1", model=m, latent_dim=z), "recon_mse")        # noqa: E731
-        info = f"Ở z = {max(Z)}: AE {FMT(L('AE', max(Z)))}, VAE {FMT(L('VAE', max(Z)))}" + (f"; VAE chỉ dùng khoảng {VN(f'{au:.0f}')} trên {max(Z)} chiều." if au is not None else ".")
-        d.slide(t5, img("e1_recon.png", 1040) + callout("info", "Trung bình ba seed", info) + src(f"Ở z = {min(Z)} hai mô hình gần bằng nhau: AE {FMT(L('AE', min(Z)))}, VAE {FMT(L('VAE', min(Z)))}."), "Kết quả")
+        info = "Từ z = 32, sai số của AE vẫn giảm, của VAE gần như đứng yên; ở z = 2 hai mô hình gần bằng nhau."
+        d.slide(t5, img("e1_recon.png", 1040) + callout("info", "Trung bình ba seed", info)
+                + src(f"Sai số tái tạo: MSE trung bình trên pixel, tập test. Ở z = {max(Z)}: AE {FMT(L('AE', max(Z)))}, VAE {FMT(L('VAE', max(Z)))}."), "Kết quả")
     # chưa có E1: không thêm slide, bảng ở slide các lượt chạy đã nêu trạng thái
     if a.bao_ve:
         KQ.e1_slides(d, imgdir, REPO)
@@ -343,9 +344,10 @@ def main(argv=None):
             t5b = "Nội suy của VAE mượt hơn AE"
         else:
             t5b = "Nội suy trong không gian ẩn của AE và VAE"
-        info5b = (f"Độ tin cậy trung bình: AE {FMT(ca)}, VAE {FMT(cv)}. Thấp nhất giữa đường: AE {FMT(ma)}, VAE {FMT(mv)}.")
+        info5b = (f"Độ tin cậy thấp nhất giữa đường: AE {FMT(ma)}, VAE {FMT(mv)}. E16 (mục 3.4) đo lại với 100 cặp.")
         d.slide(t5b, img("interp.png", 1040) + callout("info", f"Bộ phân loại đo dọc đường, {len(ca)} seed", info5b)
-                + src("Hai trong tám cặp ảnh test, z = 32, seed 0; mỗi hàng 10 bước nội suy."), "Kết quả")
+                + src(f"Độ tin cậy: xác suất lớp lớn nhất mà bộ phân loại MNIST gán cho ảnh giải mã. Trung bình dọc đường: AE {FMT(ca)}, VAE {FMT(cv)}. "
+                      "Hai trong tám cặp ảnh test, z = 32, seed 0; mỗi hàng 10 bước nội suy."), "Kết quả")
     if a.bao_ve:
         KQ.e2_slides(d, imgdir)
 
@@ -360,7 +362,7 @@ def main(argv=None):
         t6 = "GAN cho FID thấp nhất ở z = 32" if f_gan < f_vae and f_gan < f_ae else "FID của AE, VAE và GAN ở z = 32"
         info6 = f"AE {VN(f'{f_ae:.1f}')}, VAE {VN(f'{f_vae:.1f}')}, GAN {VN(f'{f_gan:.1f}')}. "
         if f_nobn is not None and f_nobn >= 1.2 * f_gan:
-            info6 += f"Bỏ BatchNorm làm FID của GAN tăng {VN(f'{f_nobn / f_gan:.1f}')} lần."
+            info6 += f"Chỉ bỏ BatchNorm làm FID của GAN tăng rõ ({VN(f'{f_nobn / f_gan:.1f}')} lần); hai thay đổi còn lại gần như không đổi FID."
         else:
             info6 += f"Bỏ BatchNorm: {VN(f'{f_nobn:.1f}') if f_nobn is not None else 'chưa có'}."
         d.slide(t6, img("fid.png", 1080) + callout("info", "Trung bình ba seed", info6)
@@ -457,7 +459,7 @@ def main(argv=None):
         d.slide(f"{n_ok} trên {len(g)} mục tiêu đo được đạt",
                 tbl(["Mục tiêu", "Kết quả đo", "Đánh giá"], rows10, "dense")
                 + callout("warn", "Hạn chế", "Đợt một ba seed mỗi cấu hình (E12 lặp lại với năm seed); FID dùng Inception-v3 của torchvision nên chỉ so sánh trong bài.")
-                + src("Đạt hay không do mã tính từ nhật ký. Công cụ AI Claude Code hỗ trợ viết mã, đã khai trong README và báo cáo."), "Kết luận", smax=1.3)
+                + src("M1 không đạt vì ở z = 2 AE và VAE ngang nhau trong nhiễu."), "Kết luận", smax=1.3)
         BV.research(d, recs, pick, col, VN)
         BV.diagram_slides(d, imgdir, ["H6", "H7"], "Phụ lục", REPO)
         BV.references(d)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Slide kết quả chi tiết cho slide bảo vệ: dùng hình của ../hinh_ket_qua (ve_hinh.py vẽ từ results/ và nhật ký).
 Mọi con số trong lời giải thích đọc từ hinh_ket_qua/out/so_lieu.json và results/tong_hop/*.csv, không gõ tay.
-Nhãn [quan sát] là điều đọc bằng mắt từ ảnh; [suy luận] là giải thích chưa được kiểm bằng thí nghiệm riêng."""
+Câu tả ảnh là điều đọc bằng mắt; câu mở bằng "Cách giải thích của nhóm" là giải thích chưa được kiểm bằng thí nghiệm riêng."""
 import csv
 import json
 import os
@@ -30,16 +30,22 @@ def vn(x, nd=1):
     return f"{x:.{nd}f}".replace(".", ",")
 
 
-QS = '<b style="color:#2B6CB0">[quan sát]</b>'
-SL = '<b style="color:#B7791F">[suy luận]</b>'
+QS = ""                     # bỏ nhãn [quan sát]: câu tả ảnh tự đứng được
+SL = "Cách giải thích của nhóm:"
 
 
-def fig(d, imgdir, name, title, label, text, note, sect, max_h=MAX_H, kind="info"):
-    """Một slide: hình (giữ tỉ lệ, vừa khung) + một callout giải thích + dòng nguồn. Thiếu hình thì bỏ qua."""
+def fig(d, imgdir, name, title, label, text, note, sect, max_h=MAX_H, kind="info", crop_w=None):
+    """Một slide: hình (giữ tỉ lệ, vừa khung) + một callout giải thích + dòng nguồn. Thiếu hình thì bỏ qua.
+    crop_w: chỉ giữ crop_w pixel bên trái của hình (bỏ ô cuối không liên quan tới slide)."""
     p = os.path.join(FIG, name + ".png")
     if not os.path.exists(p):
         return False
-    shutil.copyfile(p, os.path.join(imgdir, name + ".png"))
+    if crop_w:
+        im = Image.open(p)
+        im.crop((0, 0, crop_w, im.size[1])).save(os.path.join(imgdir, name + ".png"))
+        p = os.path.join(imgdir, name + ".png")
+    else:
+        shutil.copyfile(p, os.path.join(imgdir, name + ".png"))
     w, h = Image.open(p).size
     if w / h < 2.0:
         # ảnh cao: đặt cạnh phần giải thích để không tràn chiều dọc (khung nội dung 1144 × khoảng 530 px)
@@ -76,10 +82,10 @@ def e1_slides(d, imgdir, repo):
         f"{vn(s['e1_VAE_z128_bce_ep30'])}). {SL} KL giới hạn lượng thông tin mã giữ lại.",
         "Đo trên tập kiểm định, trung bình 3 seed. BCE cộng trên 784 pixel; KL dạng đóng của hai Gaussian.", "Kết quả")
     fig(d, imgdir, "F16_kl_chieu_thoi_gian", f"VAE z = 128 chỉ dùng khoảng {vn(s['e1_VAE_z128_active'], 0)} trên 128 chiều",
-        "Chiều hoạt động: Var_x[μ_j] > 0,01",
+        "Chiều hoạt động: chiều mà μ còn thay đổi theo ảnh (phương sai > 0,01)",
         f"Ở z = 32, VAE dùng {vn(s['e1_VAE_z32_active'])} chiều; ở z = 128 chỉ {vn(s['e1_VAE_z128_active'])} chiều, các chiều còn lại sập về prior "
-        f"(posterior collapse từng chiều). Một lượt GAN mất {vn(s['thoi_gian_DCGAN'], 0)} giây, gấp khoảng {vn(s['thoi_gian_DCGAN'] / s['thoi_gian_VAE'])} lần VAE, vì mỗi batch có hai cập nhật.",
-        "Chiều hoạt động đo trên tập test; thời gian trung bình 3 seed ở z = 32 trên GPU Tesla T4.", "Kết quả")
+        "(posterior collapse từng chiều).",
+        "Chiều hoạt động đo trên tập test, trung bình 3 seed.", "Kết quả", crop_w=812)
     fig(d, imgdir, "F04_anh_sinh_theo_z", "Ảnh sinh theo z: AE xấu đi khi z lớn, VAE giữ ổn định",
         "Cùng nhiễu, epoch 30, seed 0",
         f"{QS} AE z = 128 sinh ra nhiều nét rời, không thành chữ số; VAE z = 128 vẫn ra chữ số. {SL} AE không có prior nên nhóm khớp một Gaussian "
@@ -106,7 +112,7 @@ def e2_slides(d, imgdir):
 def epoch_slide(d, imgdir):
     fig(d, imgdir, "F05_anh_sinh_theo_epoch", "GAN cần khoảng 5 epoch, AE và VAE gần như chỉ cần 1",
         "Cùng nhiễu cố định qua các epoch",
-        f"{QS} Ở epoch 1, AE và VAE đã ra hình dạng gần với epoch 30 (chỉ nét hơn dần); GAN ở epoch 1 còn là các mảng sáng rời rạc, "
+        f"{QS} Ảnh AE đã ra hình dạng gần với epoch 30 từ epoch 1, ảnh VAE từ khoảng epoch 5 (sau đó chỉ nét hơn dần); GAN ở epoch 1 còn là các mảng sáng rời rạc, "
         "đến epoch 5 mới thành chữ số. Lý do: AE, VAE cực tiểu một hàm mất mát cố định, còn G chỉ học qua phản hồi của D, mà D cũng đang học.",
         "z = 32, seed 0; mỗi ô 16 ảnh đầu của lưới. Nguồn: results/E1-*-z32-s0, results/E4-DCGAN-z32-baseline-s0.", "Kết quả", max_h=600)
 

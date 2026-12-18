@@ -71,8 +71,7 @@ def e17():
         xs = [x for x in D["E17"][v]["fid"] if x is not None]
         a.bar(i, np.mean(xs), color=C.GRAY if v == "baseline" else C.RED, alpha=0.75)
         a.scatter([i] * len(xs), xs, color="black", s=16, zorder=3)
-    a.set_xticks(range(len(N17)), [x.replace("chuẩn hóa phổ", "chuẩn\nhóa phổ").replace("β₁ = 0,9", "β₁ =\n0,9").replace("β₁ = 0", "β₁ =\n0")
-                                   if x != "β₁ = 0,9" else "β₁ =\n0,9" for x in N17.values()], fontsize=14)
+    a.set_xticks(range(len(N17)), list(N17.values()), fontsize=14, rotation=35, ha="right", rotation_mode="anchor")
     a.set_ylabel("FID (thấp là tốt)"); a.grid(axis="x", visible=False)
     for v, col in (("baseline", C.GRAY), ("sn_1", C.RED), ("lrg_1e-4+lrd_4e-4", C.ORANGE), ("b1_0.9", "#7557b0")):
         d = D["E17"][v]
