@@ -4,6 +4,27 @@ Một file, **mới nhất trên cùng**, mã `CP-NNN` tăng dần. Mỗi lần 
 
 ---
 
+## CP-009 · 22/12/2026 · Bản nộp: 18 thí nghiệm, phân công cuối và tỉ lệ đóng góp
+
+**Ai tham gia:** Trương Tuấn Nghĩa (chốt bản nộp, làm cùng trợ lý AI Claude Code).
+
+**Đã kiểm chứng**
+- Nhật ký 877 dòng, phủ đủ 398/398 lượt kế hoạch; 3 lượt E9 dùng SGD lr 10⁻² phân kỳ, giữ trong nhật ký. 78 kiểm thử qua.
+- Báo cáo 57 trang (thân bài 30 trang), biên dịch không lỗi; slide bảo vệ 66 slide (57 chính, 9 phụ lục), kiểm tra tự động không báo lỗi.
+- README và `docs/` cập nhật đủ E1–E18.
+
+**Quyết định**
+- Phân công cuối, giống slide "Phân công" và Bảng B.1. Mỗi người phụ trách một phần của đề bài và thêm một thí nghiệm bổ sung: anh Long E16 (nội suy cầu), anh Tân E17 (cân bằng G và D), chị Tươi E18 (độ mờ của VAE), em Nghĩa đợt hai E10–E15. Mã và lượt chạy của đợt ba cùng E9 do em Nghĩa viết và chạy; ba bạn giải thích và trình bày phần của mình.
+- Tỉ lệ đóng góp: mỗi người 25%.
+
+**Việc cần làm**
+| Việc | Người | Hạn |
+|---|---|---|
+| Đọc phần của mình trong báo cáo, slide và `docs/cau-hoi-bao-ve.md` | Anh Long, anh Tân, chị Tươi | trước buổi bảo vệ |
+| Tập bảo vệ chéo | cả nhóm | trước buổi bảo vệ |
+
+---
+
 ## CP-008 · 27/11/2026 · Đủ 59/59 lượt, báo cáo và slide đủ nội dung
 
 **Ai tham gia:** Trương Tuấn Nghĩa (biên tập báo cáo và slide, làm cùng trợ lý AI Claude Code).
