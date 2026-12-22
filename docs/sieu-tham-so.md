@@ -66,13 +66,13 @@ Tài liệu này để trả lời câu hỏi kiểu "siêu tham số này là g
 ## 3. Câu thầy hay hỏi và cách trả lời
 | Câu hỏi | Trả lời ngắn |
 |---|---|
-| Vì sao Adam mà không SGD? | Adam ít nhạy với tốc độ học vì tự chuẩn hóa theo độ lớn gradient; DCGAN cũng dùng Adam. Bằng chứng: SGD momentum 0,9 với lr 10⁻² phân kỳ ngay epoch đầu ở lần chạy thử, vì loss cộng trên 784 pixel. E9 thử SGD ở 10⁻³, 10⁻⁴, AdamW và RMSprop để có số đo. |
+| Vì sao Adam mà không SGD? | Adam ít nhạy với tốc độ học vì tự chuẩn hóa theo độ lớn gradient; DCGAN cũng dùng Adam. Số đo E9 với VAE: SGD lr 10⁻² phân kỳ cả 3 seed ngay epoch đầu (loss cộng trên 784 pixel nên gradient lớn); SGD 10⁻³ cho FID 47,6, SGD 10⁻⁴ cho 66,2; AdamW (38,4) và RMSprop (38,0) ngang Adam (38,2). |
 | Vì sao lr 10⁻³ cho VAE nhưng 2·10⁻⁴ cho GAN? | VAE cực tiểu một hàm mất mát cố định nên dùng mặc định của Adam. GAN là trò chơi hai người, bước lớn làm D và G dao động; DCGAN chọn 2·10⁻⁴ và β₁ = 0,5. E9 thử 10⁻⁴, 4·10⁻⁴ và TTUR (D 4·10⁻⁴, G 10⁻⁴). |
-| Vì sao 30 epoch, đã hội tụ chưa? | Là ngân sách chung để so công bằng. VAE đã gần hội tụ (giảm 0,3% trong 10 epoch cuối ở z = 32); AE còn giảm khoảng 4%, nên E9 chạy thêm bản 60 epoch. |
-| Batch 128 có ảnh hưởng không? | Có thể; E9 thử 64 và 256 với cùng tốc độ học. |
-| β = 1 có tốt nhất không? | β = 1 cho đúng ELBO. β lớn hơn ép mã gọn hơn nhưng tái tạo kém hơn (Higgins et al. 2017); E9 thử 0,5; 2; 4. |
+| Vì sao 30 epoch, đã hội tụ chưa? | Là ngân sách chung để so công bằng. VAE đã gần hội tụ (giảm 0,3% trong 10 epoch cuối ở z = 32); AE còn giảm khoảng 4%. E9 chạy 60 epoch: cả ba họ đều tốt lên (FID GAN 12,2 → 8,6, VAE 38,2 → 34,7; MSE của AE 0,00317 → 0,00306) nhưng thứ tự không đổi. |
+| Batch 128 có ảnh hưởng không? | Có, chủ yếu qua số bước cập nhật. Batch 64 (gấp đôi số bước) cho GAN FID 10,5 và VAE 36,8; batch 256 (một nửa số bước) cho GAN 17,0 và VAE 39,7. |
+| β = 1 có tốt nhất không? | Theo FID thì có trong các mức đã thử: β = 0,5 cho 40,2; β = 2 cho 41,7; β = 4 cho 51,5 và chỉ còn 14 chiều hoạt động. E10 quét rộng hơn (0,1 đến 4) và thấy FID có dạng chữ U theo β. |
 | Chọn siêu tham số theo tập nào? | Cấu hình chính đặt trước theo bài gốc. E9 chọn theo tập kiểm định (−ELBO, MSE, FID so với 5 000 ảnh kiểm định), tập test chỉ để báo cáo. |
-| Vì sao không tìm lưới toàn bộ? | 4 tham số × 3 mức × 3 seed đã là 243 lượt cho riêng VAE. Nhóm đổi từng tham số quanh cấu hình gốc (104 lượt cho cả E9). Cách này không thấy tương tác giữa các tham số; đó là hạn chế ghi rõ. |
+| Vì sao không tìm lưới toàn bộ? | 4 tham số × 3 mức × 3 seed đã là 243 lượt cho riêng VAE. Nhóm đổi từng tham số quanh cấu hình gốc (104 lượt cho cả E9). Cách này không thấy tương tác giữa các tham số; đó là hạn chế ghi rõ. Riêng cặp lr của G và D thì có lưới đủ 4 × 4 ở E15. |
 
 ## 4. Chiến lược khảo sát (E9)
 
@@ -83,36 +83,80 @@ Tài liệu này để trả lời câu hỏi kiểu "siêu tham số này là g
 - **Độ dài huấn luyện:** 60 epoch cho AE, VAE, GAN.
 - **β₁ của Adam cho GAN:** 0,9 (mặc định) và 0 (thường dùng ở GAN hiện đại).
 - **Phát hiện bất thường theo chiều ẩn:** z = 8 và z = 128 cho cả 10 chữ số.
-- **Số ảnh khi đo FID:** 1 000, 2 000, 5 000, 10 000, 20 000 trên cùng checkpoint.
+- **Số ảnh khi đo FID:** kế hoạch ban đầu đo 1 000 đến 20 000 ảnh bằng lệnh `fidn`. Thực tế phép đo này được làm trong E12 (đợt hai) trên 15 checkpoint, với 1 000, 2 000, 5 000 và 10 000 ảnh; kết quả ở mục 6.
 - **Chọn và báo cáo:** bảng `results/tong_hop/` có cột "(chọn)" là chỉ số trên tập kiểm định; cấu hình nào tốt hơn gốc quá một độ lệch chuẩn mới được nói là tốt hơn.
-- **Hướng sau E9 (chưa làm):** tìm ngẫu nhiên trong vùng tốt nhất; R1 (biến thể `r1_gp` đã có trong mã); EMA trọng số của G.
+- **Sau E9:** R1 đã được thử ở E11 (cứu được cấu hình bỏ mẹo DCGAN khỏi sụp). TTUR, β₁ = 0 và 0,9, độ rộng của D và chuẩn hóa phổ đã được thử ở E17. Lưới lr của G × lr của D là E15. Chưa làm: tìm ngẫu nhiên trong vùng tốt nhất và EMA trọng số của G.
 
-## 5. Phân công chạy E9 (mỗi người trên tài khoản Kaggle của mình)
+## 5. Phân công E9: kế hoạch và thực tế
 
-| Người | Phần | Số lượt | Thời gian GPU ước tính |
-|---|---|---|---|
-| Trần Hoàng Long | VAE: tốc độ học, batch, β, AdamW, SGD (3 mức lr), RMSprop; AE: tốc độ học | 42 huấn luyện + đo | khoảng 1 giờ 50 phút, chia 2 kernel |
-| Đào Duy Tân | GAN: tốc độ học, β₁, TTUR, batch, RMSprop, z = 100 | 27 huấn luyện + 27 đo | khoảng 2 giờ 10 phút, chia 2 kernel |
-| Trương Tuấn Nghĩa | 60 epoch và lịch cosine cho AE, VAE, GAN; gộp nhật ký, sinh bảng | 15 huấn luyện + 15 đo | khoảng 1 giờ 20 phút |
-| Nguyễn Thu Tươi | Bất thường với z = 8 và 128; FID theo số ảnh sinh | 20 huấn luyện + 3 huấn luyện lại + 15 lần đo | khoảng 1 giờ |
+**Kế hoạch ban đầu (28/11/2026)** chia E9 theo người, mỗi người chạy trên tài khoản Kaggle của mình bằng `--nguoi <Tên>`:
 
-Ước tính dựa trên thời gian đo thật: AE, VAE khoảng 100 giây mỗi lượt; GAN khoảng 224 giây; một lần đo khoảng 57 giây (GPU T4). Batch 64 chạy lâu hơn, bản 60 epoch lâu gấp đôi.
+| Người | Phần | Số lượt dự kiến |
+|---|---|---|
+| Trần Hoàng Long | VAE: tốc độ học, batch, β, AdamW, SGD (3 mức lr), RMSprop; AE: tốc độ học | 42 |
+| Đào Duy Tân | GAN: tốc độ học, β₁, TTUR, batch, RMSprop, z = 100 | 27 |
+| Trương Tuấn Nghĩa | 60 epoch và lịch cosine cho AE, VAE, GAN | 15 |
+| Nguyễn Thu Tươi | Phát hiện bất thường với z = 8 và z = 128 (10 chữ số mỗi z) | 20 |
 
-**Lệnh** (thay `<tk>` bằng tên tài khoản Kaggle của mình, `<tk>/btl-eval-weights` là dataset trọng số Inception đã chia sẻ):
+**Thực tế (17/12/2026):** cả 104 lượt E9 do Nghĩa chạy trên các tài khoản Kaggle của Nghĩa, cùng đợt với E16 đến E18. Nhật ký cho thấy các kernel `btl-d3-e9a`, `btl-d3-e9b`, `btl-d3-e9c` và `btl-d3-e16`. Phân công theo người ở bảng trên được giữ cho phần đọc kết quả, giải thích và trả lời câu hỏi khi bảo vệ, khớp với Phụ lục B của báo cáo. Phần huấn luyện lại 3 checkpoint và đo FID theo số ảnh không chạy riêng trong E9, vì E12 đã đo FID theo số ảnh trên 15 checkpoint.
+
+Lệnh chạy lại một phần (thay `<W>` bằng đường dẫn trọng số Inception):
 ```bash
-W=/kaggle/input/btl-eval-weights/inception_v3_google-0cc3c7bd.pth
-# Long, kernel 1 (seed 0, 1) và kernel 2 (seed 2): đổi --seeds và --slug
-python3 -m tools.make_kaggle_kernel --account <tk> --slug btl-e9-long-a --out kernels/btl-e9-long-a --dataset-source <tk>/btl-eval-weights \
-  --cmd "train --experiment E9 --nguoi Long --seeds 0,1 --kernel <tk>/btl-e9-long-a" \
-  --cmd "eval --experiment E9 --nguoi Long --seeds 0,1 --kernel <tk>/btl-e9-long-a --inception-weights $W"
-# Tân: giống trên với --nguoi Tân;  Nghĩa: --nguoi Nghĩa (một kernel)
-# Tươi: bất thường theo chiều ẩn, rồi huấn luyện lại 3 checkpoint và đo FID theo số ảnh
-python3 -m tools.make_kaggle_kernel --account <tk> --slug btl-e9-tuoi --out kernels/btl-e9-tuoi --dataset-source <tk>/btl-eval-weights \
-  --cmd "train --experiment E9 --nguoi Tươi --kernel <tk>/btl-e9-tuoi" \
-  --cmd "train --ids E1-AE-z32-s0,E1-VAE-z32-s0,E4-DCGAN-z32-baseline-s0 --force --kernel <tk>/btl-e9-tuoi" \
-  --cmd "fidn --ids E1-AE-z32-s0,E1-VAE-z32-s0,E4-DCGAN-z32-baseline-s0 --kernel <tk>/btl-e9-tuoi --inception-weights $W"
-kaggle kernels push -p kernels/<slug>
+python -m src.runner train --experiment E9 --nguoi Long --inception-weights <W>
+python -m src.runner eval --experiment E9 --nguoi Long --inception-weights <W>
 ```
-Lượt huấn luyện lại của chị Tươi trùng cấu hình với E1, E4 nên phải cho đúng số cũ; `merge_logs` ghi chúng là "chạy lại xác nhận", tức thêm một bằng chứng tái lập trên tài khoản khác.
 
-Xong thì mỗi người tải `nhat_ky_thi_nghiem.csv` của kernel về `logs/<ten>.csv` và mở PR. Em Nghĩa chạy `python -m tools.merge_logs logs/*.csv --write` rồi `python -m tools.make_tables`, bảng E9 xuất hiện trong `results/tong_hop/`.
+## 6. Kết quả E9 và ý nghĩa
+
+Số đọc từ `results/dot3/bang_dot3.md`, sinh bằng `python3 tools/ve_hinh_dot3.py` từ nhật ký. Mỗi biến thể có 3 seed; trong ngoặc vuông là khoảng tin cậy bootstrap 95%. Cấu hình được chọn theo tập kiểm định (cột "val"), còn tập test chỉ để báo cáo.
+
+### VAE (z = 32), cấu hình gốc FID 38,2 [37,3; 39,2]
+| Biến thể | −ELBO val | FID test | Chiều hoạt động | Nhận xét |
+|---|---|---|---|---|
+| 60 epoch | 96,8 | 34,7 | 29,7 | Tốt nhất trên tập kiểm định; tốn gấp đôi thời gian |
+| batch 64 | 97,9 | 36,8 | 31,0 | Gấp đôi số bước mỗi epoch; khoảng tin cậy chồng với gốc |
+| lr 3·10⁻³ | 98,6 | 37,2 | 28,0 | Ngang gốc |
+| AdamW, RMSprop | 98,6 | 38,4; 38,0 | 31,7; 30,0 | Ngang Adam |
+| batch 256 | 99,2 | 39,7 | 32,0 | Kém hơn nhẹ |
+| lịch cosine | 99,0 | 40,7 | 32,0 | Kém hơn nhẹ |
+| β = 0,5; 2; 4 | 103,4; 101,1; 112,2 | 40,2; 41,7; 51,5 | 32,0; 23,7; 14,0 | β lớn làm KL nhỏ đi, mất chiều hoạt động, ảnh kém |
+| lr 3·10⁻⁴ | 100,6 | 43,0 | 32,0 | Học chậm trong 30 epoch |
+| SGD lr 10⁻³; 10⁻⁴ | 102,8; 106,6 | 47,6; 66,2 | 32,0 | Kém rõ |
+| SGD lr 10⁻² | — | — | — | 0/3 lượt: phân kỳ ngay epoch đầu |
+
+### GAN (z = 32), cấu hình gốc FID 12,2 [11,3; 13,0]
+| Biến thể | FID val | FID test | Nhận xét |
+|---|---|---|---|
+| 60 epoch | 9,7 | 8,6 | Tốt nhất; tốn gấp đôi thời gian |
+| batch 64 | 11,7 | 10,5 | Tốt hơn gốc ở cùng số epoch, nhờ gấp đôi số bước |
+| lr 4·10⁻⁴ | 12,5 | 11,3 | Khoảng tin cậy chồng với gốc |
+| RMSprop; β₁ = 0 | 13,7; 13,9 | 12,5; 12,7 | Ngang gốc |
+| lịch cosine | 15,1 | 13,8 | Kém hơn nhẹ |
+| z = 100 | 15,4 | 14,0 | Kém hơn nhẹ |
+| TTUR (G 10⁻⁴, D 4·10⁻⁴) | 17,0 | 15,8 | Kém hơn; E17 lặp lại cho cùng số |
+| lr 10⁻⁴ | 17,5 | 16,0 | Học chậm |
+| batch 256 | 18,1 | 17,0 | Một nửa số bước |
+| β₁ = 0,9 | 22,9 | 21,3 | Kém nhất, đúng như bài DCGAN cảnh báo |
+
+### AE (z = 32), cấu hình gốc MSE test 0,00317
+Chạy 60 epoch giảm MSE xuống 0,00306 (khoảng 3,5%), khớp nhận xét ở mục 2 rằng AE chưa hội tụ hẳn sau 30 epoch. Đổi lr lên 3·10⁻³ hay xuống 3·10⁻⁴ đều làm MSE tăng (0,00337 và 0,00341).
+
+### Phát hiện bất thường theo chiều ẩn (AE, 1 seed)
+AUROC trung bình giảm khi z tăng: 0,872 (z = 8), 0,704 (z = 32, E7), 0,599 (z = 128). Chữ số 1 luôn thấp nhất (0,326; 0,109; 0,080). AE càng nhiều chiều thì càng tái tạo tốt cả chữ số chưa thấy, nên sai số tái tạo càng kém phân biệt. Chữ số 1 nét đơn giản, dễ tái tạo, nên luôn bị coi là "bình thường".
+
+### FID theo số ảnh sinh (đo ở E12, 5 seed, epoch 30)
+| Số ảnh | AE | VAE | GAN |
+|---|---|---|---|
+| 1 000 | 78,3 | 44,9 | 19,0 |
+| 2 000 | 74,3 | 41,5 | 15,2 |
+| 5 000 | 71,6 | 39,3 | 13,0 |
+| 10 000 | 70,6 | 38,5 | 12,5 |
+
+FID bị lệch lên khi dùng ít ảnh (Chong và Forsyth 2020), nhưng thứ tự ba họ giữ nguyên ở mọi mức. Từ 5 000 lên 10 000 ảnh, FID chỉ còn đổi khoảng 1 đơn vị, nên dùng 10 000 ảnh cho mọi mô hình là đủ cho so sánh trong bài.
+
+### Ý nghĩa
+1. **Chọn lại siêu tham số không đổi thứ tự ba họ.** Cấu hình tốt nhất trên tập kiểm định cho FID test GAN 8,6, VAE 34,7, AE 70,2. Kết luận chính của báo cáo vì vậy không phải hệ quả của việc chỉnh một họ kỹ hơn họ khác.
+2. **Phần lớn cải thiện đến từ số bước cập nhật.** 60 epoch giúp rõ ở cả ba họ. Batch 64 (gấp đôi số bước mỗi epoch) giúp rõ ở GAN; với VAE chỉ nhỉnh hơn, khoảng tin cậy còn chồng với gốc. Ngược lại, batch 256 (một nửa số bước) và lr nhỏ làm kết quả kém đi. Đây là nhận xét từ số đo, chưa có thí nghiệm riêng tách số bước khỏi cỡ batch.
+3. **Cấu hình theo bài gốc là điểm đặt an toàn.** Adam với β₁ = 0,5 và lr 2·10⁻⁴ cho GAN, Adam mặc định cho VAE, đều nằm trong nhóm tốt; các thay đổi "phổ biến" như TTUR, lịch cosine hay z = 100 không giúp trên MNIST.
+4. **Hàm tái tạo quan trọng hơn mọi siêu tham số ở bảng trên.** Thay đổi tốt nhất của E9 cho VAE chỉ giảm FID từ 38,2 xuống 34,7, trong khi E18 đổi BCE sang L1 cho 22,4.
+5. **Hạn chế.** Mỗi lần chỉ đổi một tham số nên không thấy tương tác giữa các tham số. Phần bất thường chỉ có 1 seed.

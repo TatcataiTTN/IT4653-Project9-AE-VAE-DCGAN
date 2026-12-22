@@ -26,7 +26,7 @@ Chạy kiểm thử trước khi đọc (khoảng 1 phút, CPU, dữ liệu gi�
 | Bốn biến thể E4 khác baseline đúng một điểm nào? | `VARIANTS`, `variant_config`; test `test_gan_variant_settings` |
 | Khởi tạo trọng số theo bài báo nào? | `init_weights` (Radford et al. 2016) |
 | Loss ghi theo bước ở đâu; vì sao ghi cả lần hỏng? | `losses.csv`; `status = "diverged"` |
-| R1 là gì (biến thể đề xuất `r1_gp`)? | Dòng `r1_gamma` trong vòng D; Mescheder et al. 2018 (thư mục tài liệu B12) |
+| R1 là gì? E11 dùng biến thể nào? | Dòng `r1_gamma` trong vòng D; Mescheder et al. 2018. E11 dùng `r1_10` (γ = 10, đọc qua `hparams.parse_variant`); biến thể `r1_gp` (γ = 1) có trong mã nhưng không chạy |
 | Vì sao mỗi bước D gọi D ba lần (thật, giả đã detach, giả cho G)? | Bước D cần gradient chỉ vào D nên dùng `fake.detach()`; bước G cần gradient đi qua D vào G |
 | CGAN (E8) khác DCGAN ở đâu; vì sao ảnh giả dùng chung nhãn với batch ảnh thật? | Docstring đầu `gan/train.py`, `gan/models.py` (n_classes): D phải học khớp cặp (ảnh, nhãn), không chỉ thật hay giả |
 
@@ -55,7 +55,27 @@ Chạy kiểm thử trước khi đọc (khoảng 1 phút, CPU, dữ liệu gi�
 | `cond_acc` (E8) đo gì, có bị chặn bởi độ chính xác bộ phân loại không? | `metrics.py::label_stats`: tỉ lệ ảnh sinh theo nhãn y mà bộ phân loại gán đúng y. Không bị chặn cứng: ảnh sinh có thể điển hình hơn ảnh test, nên CGAN đạt 0,9925 dù bộ phân loại chỉ đúng 0,9888 trên test. Chỉ số cho biết bộ phân loại đồng ý với nhãn, không bảo đảm ảnh đúng |
 | Vì sao CelebA chỉ có FID, không có FD-clf hay histogram nhãn? | CelebA không có nhãn lớp để huấn luyện bộ phân loại (`runner.cmd_eval`) |
 
-## Điều mã này CHƯA làm hoặc nhóm phải tự quyết
-- **Biến thể `r1_gp`, cột `active_units`, chỉ số FD-MNIST** là đề xuất chưa được nhóm duyệt (`03_…/Tong-quan-tai-lieu.md` mục 5). Mã sẵn sàng, nhưng `ke_hoach_lan_chay.csv` chưa có dòng `r1_gp`.
-- **Ngưỡng coi là "GAN hỏng"** (ví dụ số lớp hiện diện dưới 8/10) chưa được chốt; mã chỉ ghi số đo, không tự phán.
-- **Kiến trúc là đề xuất** (KE_HOACH 3.2): nhóm có thể đổi, miễn giải thích được từng lớp.
+## Mã thêm cho đợt hai và đợt ba (E10 đến E18, E9)
+Mã này do Nghĩa viết cùng trợ lý AI (16/12 đến 17/12/2026). Mỗi người đọc phần thuộc mô hình của mình, vì đây là phần sẽ được hỏi khi trình bày E16, E17, E18.
+
+| Người | Hỏi | Chỉ vào đâu |
+|---|---|---|
+| Anh Long | β, tăng dần KL và free bits được cài thế nào; vì sao `kl` ghi vào nhật ký vẫn là KL thật khi có free bits? (E10) | `ae_vae/train.py::vae_loss` (docstring), tham số `beta`, `free_bits` |
+| Anh Long | Nội suy cầu cài thế nào; vì sao đưa mã về tọa độ chuẩn hóa u = L⁻¹(z − m) trước khi nội suy; AE lấy m, L từ đâu? (E16) | `ae_vae/latent.py::interp_u`, `_prior`, `interp_experiment`; `choose_pairs_balanced` (50 cặp cùng số, 50 cặp khác số) |
+| Anh Long | Lệnh nào chạy E16, dùng checkpoint nào? | `runner.py` lệnh `e16` (checkpoint E12 và β-VAE β = 4 của E10) |
+| Anh Tân | Loss bão hòa và không bão hòa khác nhau ở đâu trong mã; D nhiều bước cài thế nào? (E11) | `gan/train.py::train_gan`, tham số `g_loss`, `d_steps` (docstring liệt kê từng tham số và thí nghiệm dùng nó) |
+| Anh Tân | Phạt R1 tính ở đâu, γ bao nhiêu? (E11) | Dòng `r1_gamma` trong vòng cập nhật D; biến thể `r1_10` (γ = 10) của kế hoạch E11 |
+| Anh Tân | Độ rộng D và chuẩn hóa phổ cài thế nào? (E17) | `gan/models.py`: tham số `width` của Discriminator, hàm `add_spectral_norm` |
+| Anh Tân | Biến thể như `lrg_1e-4+lrd_4e-4` hay `b1_0.9` được đọc thành cấu hình thế nào? (E9, E15, E17) | `src/hparams.py::parse_variant`, `make_optimizer`, `set_epoch_lr` (lịch cosine) |
+| Chị Tươi | Bốn hàm tái tạo BCE, MSE, L1, Gauss σ học được viết thế nào; ứng với phân phối nào của p(x \| z)? (E18) | `ae_vae/train.py::recon_loss` (docstring) |
+| Chị Tươi | Độ nét (phương sai Laplacian) tính thế nào? (E18, E10) | `src/eval/sharpness.py::sharpness` |
+| Chị Tươi | Precision, recall, density, coverage tính thế nào, k bằng bao nhiêu? (E12) | `src/eval/prdc.py::prdc` (k = 5, theo Kynkäänniemi 2019 và Naeem 2020) |
+| Chị Tươi | "FD nhẹ" và phân bố nhãn trong lúc huấn luyện được đo thế nào? (E11, E13) | `src/eval/monitor.py::Monitor` |
+| Em Nghĩa | Đồng hồ giây GPU chỉ tính phần nào, vì sao phải đồng bộ CUDA? (E14) | `src/budget.py::BudgetClock` |
+| Em Nghĩa | Khoảng tin cậy bootstrap, kiểm định Welch, kiểm định hoán vị chính xác (E12) | `src/stats.py`: `mean_ci`, `welch`, `permutation_p` (liệt kê đủ cách chia khi số cách chia ≤ 50 000) |
+| Em Nghĩa | Cờ "GAN hỏng" theo ngưỡng đặt trước được tính ở đâu? | `tools/ve_hinh_dot2.py::gan_flags` |
+
+## Điều mã này chưa làm
+- Tìm ngẫu nhiên siêu tham số và EMA trọng số của G chưa có trong mã (xem `docs/sieu-tham-so.md`, mục 4).
+- Precision và recall mới tính trên đặc trưng Inception, chưa tính trên đặc trưng của bộ phân loại MNIST.
+- Kiến trúc là lựa chọn của nhóm, đặt trước khi chạy; ai trình bày phần nào phải giải thích được từng lớp của phần đó.

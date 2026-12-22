@@ -77,7 +77,7 @@ def e17():
         d = D["E17"][v]
         b.scatter(d["std"], d["fid"], s=60, color=col)
         x, y = max(d["std"]), max(d["fid"])                      # nhãn ghi ngay cạnh cụm điểm, không dùng khung chú giải
-        b.annotate(N17[v], (x, y), textcoords="offset points", xytext=(6, -30) if v == "sn_1" else (8, 2), fontsize=15, color=col, fontweight="bold")
+        b.annotate(N17[v], (x, y), textcoords="offset points", xytext={"sn_1": (-4, -34), "baseline": (10, -16)}.get(v, (8, 2)), fontsize=15, color=col, fontweight="bold")
     b.set_xlabel("dao động loss D cuối"); b.set_ylabel("FID")
     b.set_xlim(0, 0.62); b.set_ylim(10, 25)
     b.xaxis.set_major_formatter(C.vn_axis)

@@ -305,7 +305,7 @@ def h6():
 # --------------------------------------------------------------------------------------------- H7 (luồng chạy)
 def h7():
     p = Page("H7", "Sơ đồ 7. Luồng chạy: từ kế hoạch tới bảng trong báo cáo",
-             "Mỗi lượt chạy là một dòng trong kế hoạch; mọi số trong báo cáo và slide đọc lại từ nhật ký, không gõ tay.", w=1169).a4(True)
+             "Mỗi lượt chạy là một dòng trong kế hoạch; mọi số trong báo cáo và slide được đọc lại từ nhật ký.", w=1169).a4(True)
     cols = [(40, "1. Huấn luyện (GPU Kaggle)", "yellow"), (420, "2. Đo", "green"), (800, "3. Tổng hợp", "purple")]
     for x0, t, role in cols:
         p.bar(x0, 100, 330, 34, t, 16, PAL[role][3])
