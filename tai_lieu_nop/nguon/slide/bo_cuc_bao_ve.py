@@ -123,6 +123,20 @@ PHU_LUC = [
     ("B. Siêu tham số và mã nguồn", "Phụ lục: một lệnh chạy đi tới bảng trong báo cáo thế nào", "PL: luồng chạy từ kế hoạch tới báo cáo"),
     ("B. Siêu tham số và mã nguồn", "Phụ lục: sơ đồ lớp UML của mã mô hình", "PL: sơ đồ lớp các module"),
 ]
+# Bộ chính 12 slide (đề bài: slide bảo vệ 8–12 slide). Bìa + 11 slide nội dung theo thứ tự nói; bộ đầy đủ là slide dự phòng.
+GON = [
+    ("1.2 Đóng góp và phân công", "1. Đóng góp và phân công"),
+    ("2.1 Hàm mất mát của ba họ", "2. Hàm mất mát của AE, VAE, GAN"),
+    ("3.1 Chiều ẩn (E1): sai số tái tạo", "3. Chiều ẩn và tái tạo (E1)"),
+    ("3.1 Nội suy giữa hai ảnh (E2)", "4. Nội suy AE và VAE (E2)"),
+    ("3.1 FID của ba họ (E3) và biến thể GAN (E4)", "5. FID của ba họ (E3) và biến thể GAN (E4)"),
+    ("3.1 So sánh ba họ (E3): ảnh sinh", "6. Ảnh sinh của ba họ ở cùng epoch (E3)"),
+    ("3.3 Ba sự cố của GAN (E11): mode collapse và R1", "7. GAN hỏng khi nào (E11)"),
+    ("3.4 Nội suy tuyến tính và nội suy cầu (E16)", "8. Nội suy cầu (E16)"),
+    ("3.4 Cân bằng G và D (E17)", "9. Cân bằng G và D (E17)"),
+    ("3.4 Ảnh VAE mờ vì đâu (E18): độ nét và FID", "10. Ảnh VAE mờ vì đâu (E18)"),
+    ("@ket_luan_gon", "11. Kết luận: năm câu hỏi và câu trả lời"),
+]
 TAI_LIEU = re.compile(r"^Tài liệu tham khảo \(\d+/\d+\)$")
 
 
@@ -156,7 +170,7 @@ LEAD = {
     "@toi_uu": "AE, VAE dùng Adam mặc định; GAN dùng tốc độ học (lr) 2 · 10⁻⁴, β₁ = 0,5 theo DCGAN",
     "@nhat_ky": "Mỗi lượt huấn luyện hoặc đo ghi một dòng; GAN tốn gấp đôi thời gian AE, VAE",
     "@danh_muc": "E1 đến E8 theo đề bài; E10 đến E15 kiểm chứng; E16 đến E18 và E9 đo thêm",
-    "@phan_cong": "Bốn người, mỗi người trình bày phần mình làm",
+    "@phan_cong": "Bốn người, mỗi người một phần đề bài và một thí nghiệm bổ sung",
     "@ae_vae": "AE chỉ học tái tạo; VAE thêm số hạng KL để lấy mẫu được từ 𝒩(0, I)",
     "@gan": "G và D học ngược chiều nhau; DCGAN thêm các lựa chọn giữ huấn luyện ổn định",
     "@ke_hoach": None,          # dùng tiêu đề cũ của slide các lượt chạy
@@ -260,7 +274,7 @@ def _nhat_ky(old, so):
     code = '<pre class="code" style="font-size:calc(20px*var(--s,1))">' + "\n".join(lines) + "</pre>"
     del code
     return (_kpis([(str(len(rows)), "dòng nhật ký, 26 cột"), (f"{so['runs']}", "lượt theo kế hoạch, đều chạy xong"),
-                   (str(len(rows) - ok), "lượt hỏng: E9 dùng SGD lr 10⁻²"), (f"{vn(hrs)} giờ", "GPU Tesla T4, tổng thời gian ghi")], 4)
+                   (str(len(rows) - ok), "lượt hỏng: E9 dùng SGD lr 10⁻²"), (f"{vn(hrs)} giờ", "GPU T4, mọi dòng nhật ký (huấn luyện, đo, chạy lại)")], 4)
             + cols(img("thoi_gian.png", 600),
                    callout("info", "Một dòng nhật ký ghi gì", "Cấu hình, seed, commit git, thiết bị, thời gian huấn luyện, sai số tái tạo, KL, FID, AUROC.")
                    + callout("warn", "Lượt hỏng vẫn được ghi", "Ba lượt SGD phân kỳ ngay epoch đầu; nhóm giữ chúng như một kết quả của khảo sát."), "600px 1fr")
@@ -332,13 +346,14 @@ def _vi_sao(old, so):
 
 
 def _phan_cong(old, so):
-    rows = [["Trương Tuấn Nghĩa", "Hạ tầng, Fashion-MNIST, E10 đến E15; mã và chạy E16 đến E18, E9", "Chương 1; 3.3; 3.4 (mở đầu, E9); chương 4", "không"],
-            ["Đào Duy Tân", "DCGAN, E4; E17 (giải thích)", "Chương 2 tới tối ưu; E17", "Long, Tươi"],
-            ["Trần Hoàng Long", "AE, VAE, E1, E2; E16 (giải thích)", "CVAE, CGAN, mã, nhật ký, E1, E2; E16", "Tươi, Nghĩa"],
-            ["Nguyễn Thu Tươi", "Đo chất lượng, E6 đến E8; E18 (giải thích)", "E3, E4, mở rộng, phân tích; E18", "Tân, Nghĩa"]]
-    return (tbl(["Thành viên", "Làm", "Trình bày", "Người làm kiểm tra chéo"], rows, "dense")
+    """Khớp Bảng B.1 của báo cáo: phần phụ trách, thí nghiệm bổ sung, kiểm tra chéo, tỉ lệ đóng góp."""
+    rows = [["Trần Hoàng Long", "AE, VAE: chiều ẩn (E1), nội suy (E2)", "E16 nội suy cầu", "Nguyễn Thu Tươi", "25%"],
+            ["Đào Duy Tân", "DCGAN, bốn biến thể, mode collapse (E4)", "E17 cân bằng G và D", "Trần Hoàng Long", "25%"],
+            ["Nguyễn Thu Tươi", "Đo chất lượng (FID), mở rộng E6 đến E8", "E18 độ mờ của VAE", "Trương Tuấn Nghĩa", "25%"],
+            ["Trương Tuấn Nghĩa", "Bộ chạy, nhật ký, Fashion-MNIST (E5); mã và lượt chạy E9 đến E18", "E10 đến E15", "Đào Duy Tân", "25%"]]
+    return (tbl(["Thành viên", "Phụ trách", "Thí nghiệm bổ sung", "Kiểm tra chéo bài của", "Tỉ lệ"], rows, "dense")
             + callout("info", "Đóng góp chung", "Bộ mã PyTorch cho năm mô hình, chạy lại bằng một lệnh; mọi số đọc từ nhật ký.")
-            + src("Claude Code hỗ trợ viết mã, đã khai trong README và báo cáo."))
+            + src("Claude Code hỗ trợ viết mã và soạn nháp, đã khai trong README và Phụ lục B của báo cáo."))
 
 
 def _han_che(old, so):
@@ -358,10 +373,10 @@ def _danh_muc(old, so):
              [("E1", "chiều ẩn"), ("E2", "bản đồ ẩn, nội suy"), ("E3", "so ba họ bằng FID"), ("E4", "baseline và ba biến thể GAN")]),
             ("Mở rộng", ["E5", "E6", "E7", "E8"],
              [("E5", "Fashion-MNIST"), ("E6", "CelebA 64 × 64"), ("E7", "phát hiện chữ số lạ"), ("E8", "sinh theo nhãn")]),
-            ("Kiểm chứng, mục 3.3", [f"E{i}" for i in range(10, 16)],
+            ("Kiểm chứng, mục 3.3, Phụ lục F", [f"E{i}" for i in range(10, 16)],
              [("E10", "trọng số KL β"), ("E11", "ba sự cố của GAN"), ("E12", "năm seed"), ("E13", "sụp đổ theo thời gian"),
               ("E14", "cùng giây GPU"), ("E15", "lưới tốc độ học")]),
-            ("Đo trực tiếp, mục 3.4", ["E16", "E17", "E18", "E9"],
+            ("Đo trực tiếp, mục 3.3, Phụ lục F", ["E16", "E17", "E18", "E9"],
              [("E16", "nội suy cầu"), ("E17", "cân bằng G và D"), ("E18", "hàm tái tạo, độ mờ"), ("E9", "khảo sát siêu tham số")])]
     ma = '<span style="color:#ce1628;font-weight:700">{}</span> {}'
     box = "".join(f'<div class="kpi" style="text-align:left"><b style="font-size:calc(24px*var(--s,1))">{t} · {cnt(ids)} lượt</b>'
@@ -406,7 +421,7 @@ def _tong_quan(so, n_of):
              f"Độ mờ do hàm tái tạo (L1: FID {D3S.n('e18.vae.l1.fid.m')}); nội suy cầu giúp VAE"]]
     return (tbl(["Câu hỏi của báo cáo", "Thí nghiệm", "Câu trả lời"], rows, "dense")
             + src(f"Cách làm: chung decoder, cùng dữ liệu, 30 epoch, ba seed; {so['runs']} lượt theo kế hoạch qua ba đợt và "
-                  f"{D3S.n('e9.n')} lượt khảo sát E9; {so['ok']}/{so['goals']} mục tiêu đạt."))
+                  f"{D3S.n('e9.n')} lượt khảo sát E9 (tổng {so['runs'] + int(D3S.n('e9.n'))}); {so['ok']}/{so['goals']} mục tiêu đạt."))
 
 
 def _muc_luc(chap_ranges, pl_start, ref_start):
@@ -443,7 +458,7 @@ def _bo_duong_dan(h):
 
 
 # ------------------------------------------------------------------ dựng lại
-def sap_xep(d, so, out_json):
+def sap_xep(d, so, out_json, gon=False):
     """d: Deck đã có đủ slide theo thứ tự cũ. Sắp lại theo dàn ý báo cáo; so: số cho slide tổng quan (chuỗi đã định dạng)."""
     old = {}
     cover = end = None
@@ -563,6 +578,27 @@ def sap_xep(d, so, out_json):
             lead = t_old.replace("Phụ lục: ", "")
             items.append(("slide", "Phụ lục " + g.split(".")[0], _retitle(h0, t_new, lead[0].upper() + lead[1:])))
             plan.append({"so": i, "loai": "phụ lục", "nhom": g, "tieu_de": t_new, "dan": lead, "tieu_de_cu": t_old, "nguoi": "khi được hỏi"})
+    if gon:                                     # bộ chính 12 slide: bìa + GON, bỏ liên kết tới slide không còn trong bộ
+        by = {p_.get("tieu_de"): k_ for k_, p_ in enumerate(plan)}
+        by["@ket_luan_gon"] = next(k_ for k_, p_ in enumerate(plan) if p_["loai"] == "tổng quan")
+        unlink = lambda h: re.sub(r'<a class="go" data-go="\d+">(.*?)</a>', r"\1", h, flags=re.S)      # noqa: E731
+        new_items, new_plan = [items[0]], [dict(plan[0])]
+        for t_full, t_new in GON:
+            k_ = by[t_full]
+            kind, sec, h = items[k_]
+            h = re.sub(r"<h2>.*?</h2>", lambda _: f"<h2>{t_new}</h2>", unlink(h), count=1, flags=re.S)
+            new_items.append((kind, "Kết luận" if t_full.startswith("@") else sec, h))
+            pp = dict(plan[k_]); pp["tieu_de"] = t_new
+            if t_full.startswith("@"):
+                pp["loai"], pp["nguoi"] = "kết luận", NG
+            new_plan.append(pp)
+        for i_, pp in enumerate(new_plan, 1):
+            pp["so"] = i_
+        items, plan = new_items, new_plan
+        d.items = [(k, sec, h) for k, sec, h in items]
+        os.makedirs(os.path.dirname(out_json), exist_ok=True)
+        json.dump({"slide": plan}, open(out_json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        return plan
     d.items = [(k, sec, _bo_duong_dan(h)) for k, sec, h in items]
     os.makedirs(os.path.dirname(out_json), exist_ok=True)
     json.dump({"slide": plan, "chuong": {k: list(v) for k, v in chap_ranges.items()}, "phu_luc": num["plindex"], "tai_lieu": num["ref"]},

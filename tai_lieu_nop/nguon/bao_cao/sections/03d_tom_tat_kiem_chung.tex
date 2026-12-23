@@ -1,0 +1,36 @@
+% Mục 3.3: tóm tắt mười thí nghiệm kiểm chứng (E9–E18). Toàn văn, bảng và hình ở Phụ lục F (99_phu_luc_kiem_chung.tex).
+% Mọi số là macro \num{...} sinh từ nhật ký; không gõ tay.
+\section{Kiểm chứng và đo bổ sung (E9 đến E18)}
+\label{muc:kiem-chung}
+
+Mục~\ref{muc:phan-tich} còn bốn điểm dựa trên suy luận: KL giới hạn thông tin của VAE, độ tin cậy của so sánh khi chỉ có ba seed, việc so ở cùng số epoch thay vì cùng chi phí, và GAN hỏng khi nào (không lượt nào của E4 hỏng). Nhóm làm thêm mười thí nghiệm để kiểm các điểm này, với \num{d2.done} lượt ở đợt hai (E10 đến E15) và \num{d3.done} lượt ở đợt ba (E16 đến E18 và khảo sát siêu tham số E9). Thiết kế, số seed và ngưỡng ``hỏng'' được chốt trước khi chạy. Bảng~\ref{tab:kiem-chung} tóm tắt kết quả; phương pháp, bảng đầy đủ và hình ở Phụ lục~F.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.9cm}p{3.3cm}p{6.6cm}p{3.6cm}@{}}
+\toprule
+\textbf{TN} & \textbf{Câu hỏi} & \textbf{Kết quả chính (trung bình các seed)} & \textbf{Kết luận} \\
+\midrule
+E10 & KL có giới hạn thông tin mã của VAE không? & Sáu giá trị $\beta$; ở $\beta = 1$, VAE dùng \num{d2.e10.z32.beta1.au.m} chiều khi $z = 32$ và \num{d2.e10.z128.beta1.au.m} chiều khi $z = 128$ & Số chiều dùng đi theo $\beta$, không theo $z$ \\
+E11 & GAN hỏng khi nào? & Loss bão hòa: chuẩn gradient của $G$ là \num{d2.e11.sat.gn}, so với \num{d2.e11.base.gn}; bỏ mẹo DCGAN: còn \num{d2.e11.nobn.cls} lớp, FID \num{d2.e11.nobn.fid.m}; thêm R1: FID \num{d2.e11.rone.fid.m} & Hai kiểu hỏng rõ nguyên nhân; R1 ngăn sụp \\
+E12 & Thứ hạng có vững với năm seed? & FID GAN \num{d2.e12.DCGAN.ep30.fid.m}, VAE \num{d2.e12.VAE.ep30.fid.m}, AE \num{d2.e12.AE.ep30.fid.m}; kiểm định hoán vị $p = $ \num{d2.e12.pp.gv} ở cả ba cặp; recall GAN \num{d2.e12.DCGAN.ep30.recall.m}, precision VAE \num{d2.e12.VAE.ep30.precision.m} & Vững từ epoch 5; GAN thắng nhờ độ phủ \\
+E13 & Sụp diễn ra thế nào theo thời gian? & Bỏ mẹo DCGAN: sụp \num{d2.e13.nobn.frac}\% thời gian sau epoch đầu, không seed nào hồi phục; baseline không sụp & Sụp xảy ra sớm và không tự hết \\
+E14 & Thứ hạng ở cùng 200 giây GPU? & FID GAN \num{d2.e14.DCGAN.200.m}, VAE \num{d2.e14.VAE.200.m}, AE \num{d2.e14.AE.200.m} & Thứ hạng không do số epoch \\
+E15 & Lưới $4 \times 4$ tốc độ học của $G$ và $D$ & \num{d2.e15.bad}/\num{d2.e15.n} lượt hỏng; mặc định \num{d2.e15.def}, ô tốt nhất \num{d2.e15.best} (chọn sau khi xem lưới) & Lr của $G$ quan trọng hơn của $D$ \\
+E16 & Nội suy cầu có giúp không? & Giữa đường tuyến tính, chuẩn mã VAE hụt \num{d3.e16.vae.lerp.dippct}\% (cầu: \num{d3.e16.vae.slerp.dippct}\%); độ tin cậy thấp nhất của VAE tăng \num{d3.e16.d.sl.vae}, AE \num{d3.e16.d.sl.ae} & Giúp VAE, không giúp AE \\
+E17 & Cân bằng $G$ và $D$ (độ rộng $D$, TTUR, $\beta_1$, chuẩn hóa phổ) & Không biến thể nào tốt hơn baseline (\num{d3.e17.base.fid.m}); chuẩn hóa phổ làm dao động loss $D$ giảm \num{d3.e17.sn.ratio} lần nhưng FID \num{d3.e17.sn.fid.m} & Loss phẳng không có nghĩa ảnh tốt \\
+E18 & Ảnh VAE mờ vì đâu? & VAE: L1 cho FID \num{d3.e18.vae.l1.fid.m}, BCE \num{d3.e18.vae.bce.fid.m}; AE: từ \num{d3.e18.ae.l1.fid.m} đến \num{d3.e18.ae.gauss.fid.m} theo hàm tái tạo & Độ mờ do hàm tái tạo; lỗi của AE ở bước lấy mẫu \\
+E9 & Chọn lại siêu tham số trên tập kiểm định & \num{d3.e9.n} lượt; tốt nhất là 60 epoch: GAN \num{d3.e9.gan.ep60.fid.m}, VAE \num{d3.e9.vae.ep60.fid.m}, AE \num{d3.e9.ae.ep60.fid.m} & Thứ hạng không đổi \\
+\bottomrule
+\end{tabular}
+\caption[Tóm tắt mười thí nghiệm kiểm chứng]{Tóm tắt E9 đến E18. FID đo ở epoch 30 trên tập test (E9: 60 epoch, chọn trên tập kiểm định). TTUR: hai tốc độ học khác nhau cho $G$ và $D$; R1: phạt chuẩn gradient của $D$ trên ảnh thật \cite{mescheder18}. Bảng, hình và khoảng tin cậy ở Phụ lục~F.}
+\label{tab:kiem-chung}
+\end{table}
+
+\paragraph{Độ vững của thứ hạng.} Thứ tự GAN $<$ VAE $<$ AE giữ nguyên khi tăng lên năm seed (E12: mọi seed của mô hình tốt hơn đều tốt hơn mọi seed của mô hình kém hơn), khi cho mỗi mô hình cùng 200 giây GPU (E14) và khi chọn lại siêu tham số trên tập kiểm định (E9). Thứ tự chỉ đúng từ epoch 5; ở epoch 1, GAN kém nhất. Precision và recall \cite{kynkaanniemi19} cho thêm một điều mà FID che mất: VAE có precision cao nhất, còn GAN dẫn đầu vì phủ được nhiều vùng của dữ liệu thật hơn.
+
+\paragraph{GAN hỏng khi nào.} Với loss bão hòa, gradient của $G$ nhỏ đi khoảng \num{d2.e11.gn.orders.sat} bậc độ lớn và kết cục phụ thuộc seed (FID \num{d2.e11.sat.fids} cho ba seed). Bỏ cùng lúc BatchNorm và các giá trị Adam của DCGAN làm $D$ thắng tuyệt đối ngay từ vài trăm bước đầu và bộ sinh sụp còn một kiểu ảnh (Hình~\ref{fig:e11luoi}); phạt R1 cứu được cả ba seed nhưng FID vẫn kém baseline. Khi giữ đủ các lựa chọn của DCGAN, đổi tốc độ học (E15) hay các cách cân bằng $G$ và $D$ (E17) đều không làm GAN hỏng, và cũng không cách nào vượt cấu hình gốc rõ ràng.
+
+\paragraph{Độ mờ và nội suy của VAE.} Số chiều VAE thực sự dùng do $\beta$ quyết định (E10), khớp với giải thích ``KL giới hạn thông tin''. Ảnh VAE mờ một phần do chọn hàm tái tạo: L1 cho trung vị có điều kiện thay cho trung bình, nên ảnh nét hơn và FID giảm \num{d3.e18.l1.gain} điểm (E18). Với AE, FID gần như không đổi theo hàm tái tạo, nên lỗi chính của AE nằm ở bước lấy mẫu. Khi nội suy tuyến tính, chuẩn của mã VAE ở giữa đường hụt \num{d3.e16.vae.lerp.dippct}\%, gần mức $1 - 1/\sqrt{2} \approx 29\%$ mà lập luận ở mục~\ref{muc:phan-tich} dự đoán; nội suy cầu giữ chuẩn và giúp VAE (E16). Trên 100 cặp ảnh, VAE nhỉnh hơn AE một chút ở độ tin cậy thấp nhất nhưng bước đi kém đều hơn, nên vẫn không thể nói chung rằng VAE nội suy mượt hơn AE.

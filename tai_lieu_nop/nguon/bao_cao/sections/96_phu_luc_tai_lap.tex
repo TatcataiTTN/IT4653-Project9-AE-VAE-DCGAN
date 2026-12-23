@@ -6,7 +6,7 @@
 
 \paragraph{Kho mã.} \repourl\ (README ở gốc kho mô tả bố cục; \texttt{src/} chứa mã, \texttt{tools/} chứa công cụ gộp nhật ký và sinh bảng, \texttt{tests/} chứa kiểm thử, \texttt{results/} chứa kết quả từng lượt và bảng tổng hợp \texttt{results/tong\_hop/}, \texttt{tai\_lieu\_nop/} chứa bản PDF của báo cáo và slide). Mã chạy các lượt trong nhật ký mang commit \num{commit}.
 
-\paragraph{Môi trường.} Các lượt chạy thực hiện trên Kaggle với GPU \num{gpu}, PyTorch \num{torch}, không có internet; dữ liệu và trọng số gắn vào kernel dưới dạng dataset. Python và phiên bản các thư viện khác là của image Kaggle GPU tại thời điểm chạy, nhật ký không ghi. Kiểm thử \texttt{pytest} (60 ca) chạy trên CPU với dữ liệu giả. Báo cáo biên dịch bằng XeLaTeX.
+\paragraph{Môi trường.} Các lượt chạy thực hiện trên Kaggle với GPU \num{gpu}, PyTorch \num{torch}, không có internet; dữ liệu và trọng số gắn vào kernel dưới dạng dataset. Python và phiên bản các thư viện khác là của image Kaggle GPU tại thời điểm chạy, nhật ký không ghi. Kiểm thử \texttt{pytest} (78 ca) chạy trên CPU với dữ liệu giả. Báo cáo biên dịch bằng XeLaTeX.
 
 \paragraph{Lệnh chạy.} Từ gốc kho mã:
 \begin{enumerate}[leftmargin=1.2cm,itemsep=1pt]
@@ -16,9 +16,9 @@
 \end{enumerate}
 Hạt giống cố định trong mã (\texttt{set\_seed}, chế độ tất định), nên cùng mã và cùng seed trên cùng loại GPU cho cùng con số. Mọi bảng, hình và số trong báo cáo do script sinh ra từ nhật ký, không gõ tay.
 
-\paragraph{Kiểm tra tái lập.} Ba phép kiểm cho thấy kết quả chạy lại cho cùng số. (1) \num{d2.e12.repro.n} lượt của E12 trùng cấu hình với E1 và E4, chạy bằng mã mới của E10 đến E15, cho FID lệch nhiều nhất \num{d2.e12.repro.max} so với lượt cũ. (2) E16 cần lại 15 mô hình của E10 và E12, nên nhóm huấn luyện lại chúng trên một notebook Kaggle khác; mọi số đo của \num{d3.rep.n} mô hình này trùng với nhật ký chính (sai lệch lớn nhất \num{d3.rep.max}). (3) Ba cấu hình GAN có mặt ở cả E9 và E17, chạy trên hai notebook khác nhau, cho FID lệch nhau nhiều nhất \num{d3.rep.overlap}.
+\paragraph{Kiểm tra tái lập.} Bốn phép kiểm cho thấy kết quả chạy lại cho cùng số. (1) \num{d2.e12.repro.n} lượt của E12 trùng cấu hình với E1 và E4, chạy bằng mã mới của E10 đến E15, cho FID lệch nhiều nhất \num{d2.e12.repro.max} so với lượt cũ. (2) E16 cần lại 15 mô hình của E10 và E12, nên nhóm huấn luyện lại chúng trên một notebook Kaggle khác; mọi số đo của \num{d3.rep.n} mô hình này trùng với nhật ký chính (sai lệch lớn nhất \num{d3.rep.max}). (3) Ba cấu hình GAN có mặt ở cả E9 và E17, chạy trên hai notebook khác nhau, cho FID lệch nhau nhiều nhất \num{d3.rep.overlap}. (4) Tính chung, \num{rep.dup.n} \texttt{run\_id} có từ hai dòng trở lên trong nhật ký (chạy lại hoặc đo lại trên notebook khác), và mọi chỉ số của cùng một \texttt{run\_id} lệch nhau nhiều nhất $\num{rep.dup.max}$.
 
-\paragraph{Thời gian chạy.} \ifhasEone Một lượt AE hoặc VAE 30 epoch mất trung bình \num{time.AE} giây (AE) và \num{time.VAE} giây (VAE) trên GPU nói trên; \fi Một lượt DCGAN mất trung bình \num{time.DCGAN} giây. Tổng thời gian GPU của các lượt huấn luyện trong nhật ký là \num{hours} giờ.
+\paragraph{Thời gian chạy.} \ifhasEone Một lượt AE hoặc VAE 30 epoch mất trung bình \num{time.AE} giây (AE) và \num{time.VAE} giây (VAE) trên GPU nói trên; \fi Một lượt DCGAN mất trung bình \num{time.DCGAN} giây. Tổng thời gian GPU của các lượt huấn luyện (mỗi \texttt{run\_id} tính một lần) là \num{hours} giờ; tính mọi dòng nhật ký, kể cả lượt đo và chạy lại, là \num{hours.all} giờ.
 
 \begin{table}[!htbp]
 \centering
@@ -59,9 +59,9 @@ Nguyễn Thu Tươi & 20261230M & FID, bộ phân loại, CelebA, bất thườn
 \label{tab:phan-cong-day-du}
 \end{table}
 
-\paragraph{Công việc của từng thành viên.} Trần Hoàng Long phụ trách autoencoder và VAE: khảo sát chiều ẩn (E1) và nội suy, bản đồ không gian ẩn (E2). Đào Duy Tân phụ trách DCGAN: bốn biến thể huấn luyện và theo dõi mode collapse (E4). Nguyễn Thu Tươi phụ trách đo chất lượng ảnh (FID, bộ phân loại, FD-MNIST) và phần mở rộng: CelebA (E6), phát hiện bất thường (E7), sinh ảnh theo nhãn (E8). Trương Tuấn Nghĩa phụ trách hạ tầng chung (bộ chạy theo kế hoạch, nhật ký, đóng gói kernel Kaggle, gộp nhật ký, sinh bảng và hình), thí nghiệm Fashion-MNIST (E5), kho mã và biên tập báo cáo, slide; ở đợt thứ hai, Nghĩa thiết kế, viết mã, chạy trên Kaggle và phân tích sáu thí nghiệm E10 đến E15 (\num{d2.done} lượt huấn luyện, \num{d2.evals} lần đo). Ở đợt thứ ba, E16 (nội suy cầu), E17 (cân bằng $G$ và $D$) và E18 (độ mờ của VAE) được giao lần lượt cho Long, Tân và Tươi; mỗi người đọc kết quả, kiểm tra lời giải thích ở mục~\ref{muc:dot3} và trình bày phần của mình. Khảo sát E9 chia theo mô hình như cột ghi chú của kế hoạch (Long: VAE và AE; Tân: GAN; Nghĩa: 60 epoch và lịch cosine; Tươi: bất thường theo chiều ẩn). Toàn bộ mã của E16 đến E18 và \num{d3.done} lượt của đợt ba cùng E9 do Nghĩa viết và chạy trên các tài khoản Kaggle của Nghĩa; tên kernel của từng lượt ghi trong cột cấu hình của nhật ký. Mỗi người kiểm tra chéo phần của một người khác theo cột thứ tư của Bảng~\ref{tab:phan-cong-day-du}.
+\paragraph{Công việc của từng thành viên.} Trần Hoàng Long phụ trách autoencoder và VAE: khảo sát chiều ẩn (E1) và nội suy, bản đồ không gian ẩn (E2). Đào Duy Tân phụ trách DCGAN: bốn biến thể huấn luyện và theo dõi mode collapse (E4). Nguyễn Thu Tươi phụ trách đo chất lượng ảnh (FID, bộ phân loại, FD-MNIST) và phần mở rộng: CelebA (E6), phát hiện bất thường (E7), sinh ảnh theo nhãn (E8). Trương Tuấn Nghĩa phụ trách hạ tầng chung (bộ chạy theo kế hoạch, nhật ký, đóng gói kernel Kaggle, gộp nhật ký, sinh bảng và hình), thí nghiệm Fashion-MNIST (E5), kho mã và biên tập báo cáo, slide; ở đợt thứ hai, Nghĩa thiết kế, viết mã, chạy trên Kaggle và phân tích sáu thí nghiệm E10 đến E15 (\num{d2.done} lượt huấn luyện, \num{d2.evals} lần đo). Ở đợt thứ ba, E16 (nội suy cầu), E17 (cân bằng $G$ và $D$) và E18 (độ mờ của VAE) được giao lần lượt cho Long, Tân và Tươi; mỗi người đọc kết quả, kiểm tra lời giải thích ở mục~\ref{muc:dot3} và trình bày phần của mình. Khảo sát E9 chia theo mô hình như cột ghi chú của kế hoạch (Long: VAE và AE; Tân: GAN; Nghĩa: 60 epoch và lịch cosine; Tươi: bất thường theo chiều ẩn). Toàn bộ mã của E16 đến E18 và \num{d3.done} lượt của đợt ba cùng E9 do Nghĩa viết và chạy. Các lượt dùng ba tài khoản Kaggle mà Nghĩa dùng để chạy (\texttt{nghiatruongtuan}, \texttt{trngtunngha}, \texttt{truongvankhanh}), vì mỗi tài khoản chỉ chạy được hai phiên GPU cùng lúc; tên tài khoản và kernel của từng lượt ghi trong cột cấu hình của nhật ký. Mỗi người kiểm tra chéo phần của một người khác theo cột thứ tư của Bảng~\ref{tab:phan-cong-day-du}.
 
-\paragraph{Khai báo sử dụng công cụ AI.} Nhóm dùng Claude Code (Anthropic) cho các việc sau. (1) Lập kế hoạch thí nghiệm và kế hoạch công việc. (2) Viết và kiểm thử mã trong \texttt{src/}, \texttt{tools/} và \texttt{tests/}: mô hình AE, VAE, DCGAN, CVAE, CGAN; đo FID, FD-MNIST, mode collapse và AUROC; bộ chạy theo kế hoạch; công cụ đóng gói kernel Kaggle, gộp nhật ký và sinh bảng, hình. (3) Chạy các lượt trên Kaggle và kiểm tra kết quả. (4) Soạn khung báo cáo và slide từ bộ mẫu của nhóm và điền số từ nhật ký. Nhóm chịu trách nhiệm về mã và nội dung nộp, đọc và giải thích được từng phần của mình; chi tiết ngày và người dùng nằm ở mục Khai báo AI trong README của kho mã.
+\paragraph{Khai báo sử dụng công cụ AI.} Nhóm dùng Claude Code (Anthropic) cho các việc sau. (1) Lập kế hoạch thí nghiệm và kế hoạch công việc. (2) Viết và kiểm thử mã trong \texttt{src/}, \texttt{tools/} và \texttt{tests/}: mô hình AE, VAE, DCGAN, CVAE, CGAN; đo FID, FD-MNIST, mode collapse và AUROC; bộ chạy theo kế hoạch; công cụ đóng gói kernel Kaggle, gộp nhật ký và sinh bảng, hình. (3) Chạy các lượt trên Kaggle và kiểm tra kết quả. (4) Soạn khung báo cáo và slide từ bộ mẫu của nhóm và điền số từ nhật ký. (5) Viết bản nháp mục kiểm chứng (Phụ lục~F, mục~\ref{muc:kiem-chung}), các bộ slide tự học, sơ đồ draw.io; rà soát tính dễ hiểu và giọng văn của báo cáo và slide. Nhóm đọc, sửa và chịu trách nhiệm về mã và nội dung nộp, đọc và giải thích được từng phần của mình; chi tiết ngày và người dùng nằm ở mục Khai báo AI trong README của kho mã.
 
 \bigskip
 \noindent{\large\bfseries Phụ lục C. Siêu tham số và lý do chọn}\addcontentsline{toc}{chapter}{Phụ lục C. Siêu tham số và lý do chọn}
@@ -97,6 +97,27 @@ Seed & 0, 1, 2 & Kết quả GAN dao động theo seed \cite{lucic18} \\
 \label{pl:so-do}
 
 Bảy sơ đồ dưới đây vẽ bằng draw.io. Kích thước tensor và số tham số trong hình không gõ tay: \texttt{docs/so-do/src/model\_info.py} chạy thử chính các lớp trong \texttt{src/} rồi \texttt{gen\_pages.py} sinh tệp \texttt{.drawio}, nên hình luôn khớp với mã. Tệp nguồn sửa được bằng draw.io ở thư mục \href{https://github.com/TatcataiTTN/IT4653-Project9-AE-VAE-DCGAN/tree/main/docs/so-do}{\texttt{docs/so-do}} của kho mã.
+
+Thuật toán~\ref{alg:vae} và~\ref{alg:gan} ghi một bước huấn luyện VAE và GAN như cách mã cài đặt (\texttt{src/ae\_vae/train.py}, \texttt{src/gan/train.py}).
+
+\begin{algorithm}[!htbp]
+\caption{Một bước huấn luyện VAE (theo \cite{kingma14})}\label{alg:vae}
+\KwIn{mini-batch $\{x^{(i)}\}_{i=1}^{B}$; encoder $f_\phi$, decoder $g_\theta$}
+$(\mu^{(i)}, \log\sigma^{2(i)}) \leftarrow f_\phi(x^{(i)})$ với mọi $i$\;
+lấy $\varepsilon^{(i)} \sim \mathcal{N}(0, I)$ và đặt $z^{(i)} \leftarrow \mu^{(i)} + \sigma^{(i)} \odot \varepsilon^{(i)}$\;
+$\hat{x}^{(i)} \leftarrow \operatorname{sigmoid}\big(g_\theta(z^{(i)})\big)$\;
+$\mathcal{L} \leftarrow \frac{1}{B}\sum_{i}\big[\operatorname{BCE}(x^{(i)}, \hat{x}^{(i)}) + \operatorname{KL}(\mu^{(i)}, \sigma^{(i)})\big]$\;
+cập nhật $\phi, \theta$ bằng Adam theo $\nabla_{\phi,\theta}\mathcal{L}$ \cite{kingma15}\;
+\end{algorithm}
+\begin{algorithm}[!htbp]
+\caption{Một bước huấn luyện GAN (gõ lại theo \cite{goodfellow14}, Algorithm 1, với một bước $D$ và hàm mất mát không bão hòa)}\label{alg:gan}
+\KwIn{mini-batch ảnh thật $\{x^{(i)}\}_{i=1}^{B}$; nhiễu $z^{(i)} \sim \mathcal{N}(0, I)$; nhãn thật $c$ ($1$, hoặc $0{,}9$ khi làm mượt)}
+$\tilde{x}^{(i)} \leftarrow G(z^{(i)})$\;
+$\mathcal{L}_D \leftarrow \frac{1}{B}\sum_i\big[\operatorname{BCE}(D(x^{(i)}), c) + \operatorname{BCE}(D(\tilde{x}^{(i)}), 0)\big]$, giữ $G$ cố định\;
+cập nhật $D$ bằng Adam theo $\nabla_D \mathcal{L}_D$\;
+$\mathcal{L}_G \leftarrow \frac{1}{B}\sum_i \operatorname{BCE}(D(\tilde{x}^{(i)}), 1)$\tcp*{không bão hòa}
+cập nhật $G$ bằng Adam theo $\nabla_G \mathcal{L}_G$\;
+\end{algorithm}
 
 \begin{figure}[H]
 \centering

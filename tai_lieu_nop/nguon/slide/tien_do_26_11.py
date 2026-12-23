@@ -207,6 +207,23 @@ def diagram():
     return svg(1160, 392, c)
 
 
+def dup_text(rows):
+    """Đếm run_id có từ hai dòng trở lên trong nhật ký (chạy lại, đo lại) và sai lệch lớn nhất giữa các lần."""
+    g = {}
+    for r in rows:
+        g.setdefault(r["run_id"], []).append(r)
+    g = {k: v for k, v in g.items() if len(v) > 1}
+    mx = 0.0
+    for v in g.values():
+        for c in ("fid", "recon_mse", "kl", "auroc", "loss_d_last", "loss_g_last"):
+            xs = [float(x[c]) for x in v if x.get(c) not in (None, "")]
+            if len(xs) > 1:
+                mx = max(mx, max(xs) - min(xs))
+    e = int(f"{mx:.0e}".split("e")[1]) if mx else 0
+    sup = str(e).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
+    return f"{len(g)} lượt chạy lại hoặc đo lại trên notebook khác cho cùng số: sai lệch lớn nhất {round(mx / 10 ** e)}·10{sup} (GPU T4, PyTorch 2.11)."
+
+
 # ------------------------------------------------------------------ đọc số tái lập từ biên bản của kho mã
 def reproducibility_numbers():
     p = os.path.join(REPO, "docs", "bien-ban-hop.md")
@@ -227,6 +244,7 @@ def main(argv=None):
     ap.add_argument("--results", default=os.path.join(REPO, "results"))
     ap.add_argument("--out", default=os.path.join(HERE, "out", "deck.html"))
     ap.add_argument("--bao-ve", dest="bao_ve", action="store_true", help="dựng slide bảo vệ cuối kỳ (bỏ slide tiến độ, thêm slide kết luận)")
+    ap.add_argument("--gon", action="store_true", help="cùng --bao-ve: bộ chính 12 slide (đề bài 8–12 slide); bộ đầy đủ làm slide dự phòng")
     a = ap.parse_args(argv)
     os.makedirs(os.path.join(os.path.dirname(a.out), "img"), exist_ok=True)
     imgdir = os.path.join(os.path.dirname(a.out), "img")
@@ -251,7 +269,7 @@ def main(argv=None):
     rec = lambda m, z: mean(pick(recs, experiment="E1", model=m, latent_dim=z), "recon_mse")      # noqa: E731
     Z = sorted({r["latent_dim"] for r in recs if r["experiment"] == "E1"})
 
-    d = Deck("Mô hình sinh ảnh: AE, VAE và DCGAN", authors=AUTHORS, course=("Học sâu và ứng dụng (IT4653), bảo vệ bài tập lớn" if a.bao_ve else COURSE), minutes=(20 if a.bao_ve else 10))
+    d = Deck("Mô hình sinh ảnh: AE, VAE và DCGAN", authors=AUTHORS, course=("Học sâu và ứng dụng (IT4653), bảo vệ bài tập lớn" if a.bao_ve else COURSE), minutes=(15 if a.gon else 20 if a.bao_ve else 10))
 
     # 1. bìa
     if a.bao_ve:
@@ -344,7 +362,7 @@ def main(argv=None):
             t5b = "Nội suy của VAE mượt hơn AE"
         else:
             t5b = "Nội suy trong không gian ẩn của AE và VAE"
-        info5b = (f"Độ tin cậy thấp nhất giữa đường: AE {FMT(ma)}, VAE {FMT(mv)}. E16 (mục 3.4) đo lại với 100 cặp.")
+        info5b = (f"Độ tin cậy thấp nhất giữa đường: AE {FMT(ma)}, VAE {FMT(mv)}. E16 đo lại với 100 cặp ảnh.")
         d.slide(t5b, img("interp.png", 1040) + callout("info", f"Bộ phân loại đo dọc đường, {len(ca)} seed", info5b)
                 + src(f"Độ tin cậy: xác suất lớp lớn nhất mà bộ phân loại MNIST gán cho ảnh giải mã. Trung bình dọc đường: AE {FMT(ca)}, VAE {FMT(cv)}. "
                       "Hai trong tám cặp ảnh test, z = 32, seed 0; mỗi hàng 10 bước nội suy."), "Kết quả")
@@ -438,7 +456,7 @@ def main(argv=None):
         rows9 = [["E1-AE-z2-s0", "recon_mse", VN(rn["ae"])], ["E1-VAE-z32-s0", "recon_mse", VN(rn["vae"])], ["E4-DCGAN-z32-baseline-s0", "loss_d_last", VN(rn["gan"])]]
         d.slide("Cùng mã, cùng seed cho đúng cùng số",
                 tbl(["Lượt chạy", "Chỉ số", "Hai lần chạy cho cùng"], rows9, "dense")
-                + callout("good", "Đã kiểm", f"{rn['n']} trên {rn['n']} lượt chạy lại ở tài khoản khác trùng số (GPU T4, PyTorch 2.11).")
+                + callout("good", "Đã kiểm", dup_text(rows))
                 + src("Nguồn: docs/bien-ban-hop.md (CP-003, CP-005) của kho mã."), "Tái lập", smax=1.6)
 
     # 10. việc còn lại (tiến độ) hoặc kết luận (bảo vệ)
@@ -498,7 +516,7 @@ def main(argv=None):
                      "f6g": one("E6", "DCGAN", "fid", 1), "f6v": one("E6", "VAE", "fid", 1),
                      "au": f1(statistics.fmean(au7.values()), 3) if au7 else "chưa có", "au1": f1(au7.get(1), 3),
                      "cg": one("E8", "CGAN", "cond_acc", 4), "cv": one("E8", "CVAE", "cond_acc", 4)}
-        BC.sap_xep(d, so, os.path.join(os.path.dirname(a.out), "bo_cuc.json"))
+        BC.sap_xep(d, so, os.path.join(os.path.dirname(a.out), "bo_cuc.json"), gon=a.gon)
     d.build(a.out)
     print(f"tiến độ: {pct:.1f}% ({', '.join(f'{k}: {g[1]:.1f}/{g[0]:g}' for k, g in prog.items())})")
     print(f"lượt bắt buộc: {required_done}/{required_total}, hỏng: {len(bad_required)}")

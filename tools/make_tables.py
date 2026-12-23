@@ -93,7 +93,10 @@ def fmt(ms, sig: int = 3) -> str:
     m, s = ms["mean"], ms["std"]
     dec = sig - 1 if m == 0 else max(0, min(8, sig - 1 - math.floor(math.log10(abs(m)))))
     out = f"{m:.{dec}f}"
-    return out + (f" ± {s:.{dec}f}" if s is not None else " (n=1)")
+    if s is None:
+        return out + " (n=1)"
+    sdec = dec if s == 0 or round(s, dec) != 0 else min(10, -math.floor(math.log10(s)))   # SD quá nhỏ: hiện một chữ số có nghĩa, không hiện ± 0
+    return out + f" ± {s:.{sdec}f}"
 
 
 def _order(value, order):

@@ -41,7 +41,7 @@ LEAD = {
     "@d2_tong": "Kiểm lại bốn giải thích của mục 3.2, thêm lưới tốc độ học",
     "@d2_e10": "Tăng trọng số KL β thì VAE dùng ít chiều hơn, dù z = 32 hay 128; FID tốt nhất ở β = 1",
     "@d2_e11a": "Loss bão hòa làm gradient của G tắt dần và kết cục phụ thuộc seed",
-    "@d2_e11b": "Bỏ BatchNorm, lr nhỏ và β₁ = 0,5 thì GAN sụp còn một kiểu ảnh; phạt R1 cứu lại được",
+    "@d2_e11b": "Bỏ BatchNorm, dùng lr 10⁻³ và β₁ = 0,9 thì GAN sụp còn một kiểu ảnh; phạt R1 cứu lại được",
     "@d2_e12": "Thứ tự GAN, VAE, AE vững với năm seed; GAN thắng nhờ độ phủ",
     "@d2_e13": "Có lượt sụp mãi, có lượt tự hồi phục; sinh đủ 10 chữ số chưa chắc ảnh đã đẹp",
     "@d2_e14": "Cùng 200 giây GPU, GAN vẫn tốt nhất dù chạy ít epoch hơn nhiều",
@@ -76,7 +76,7 @@ def d2_e11a(old, so, go):
     return (cols(img("d2_e11_grad.png", 620),
                  callout("warn", "Gradient biến mất", f"Trung vị chuẩn gradient của G: baseline {n('e11.base.gn')}; loss bão hòa {n('e11.sat.gn')}; thêm lr D 10⁻³ còn {n('e11.satlrd.gn')}.")
                  + callout("warn", "Bất ổn định", f"Chỉ đổi sang loss bão hòa: FID ba seed là {n('e11.sat.fids')}; một seed học được, hai seed hỏng."), "620px 1fr")
-            + src(f"Loss bão hòa: min log(1 − D(G(z))), đạo hàm → 0 khi D chắc chắn ảnh là giả. 3 seed. Nguồn: Goodfellow 2014 {cite('goodfellow14')}; Arjovsky 2017 {cite('arjovsky17')}."))
+            + src(f"Loss bão hòa: min log(1 − D(G(z))); với D = σ(a), đạo hàm theo logit a là −σ(a) → 0 khi D chắc chắn ảnh là giả. 3 seed. Nguồn: Goodfellow 2014 {cite('goodfellow14')}; Arjovsky 2017 {cite('arjovsky17')}."))
 
 
 def d2_e11b(old, so, go):

@@ -78,3 +78,20 @@ Phụ lục E gồm đường học theo epoch, ảnh do mô hình sinh ra ở t
 \hinhEp{E13_heatmap_mon_100}{Hình E.24. E13, baseline: tỉ lệ ảnh theo chữ số qua các bước (seed 0, 1\,000 ảnh mỗi lần đo).}{0.9}
 \hinhEp{E13_heatmap_mon_100_bn_0_lr_1e-3_b1_0.9}{Hình E.25. E13, bỏ mẹo DCGAN: toàn bộ ảnh rơi vào một nhãn, nhãn đổi theo thời gian (seed 0).}{0.9}
 \hinhEp{E13_heatmap_mon_100_z_2}{Hình E.26. E13, $z = 2$: tỉ lệ ảnh theo chữ số qua các bước (seed 0).}{0.9}
+
+\medskip\noindent\textbf{E.11. FID và phân bố nhãn của E3, E4.} Hình~\ref{fig:fid} vẽ FID của từng seed cho ba họ và bốn biến thể GAN; Hình~\ref{fig:nhan} là phân bố nhãn của ảnh sinh theo biến thể (mục~\ref{muc:ket-qua}).
+\setcounter{figure}{26}\renewcommand{\thefigure}{E.\arabic{figure}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{hinh_fid.pdf}
+\caption[FID của ba họ và bốn biến thể GAN]{FID của ba họ ở $z = 32$ (trái) và của bốn biến thể GAN (phải); chấm đen là từng seed.}
+\label{fig:fid}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{hinh_nhan.pdf}
+\caption[Phân bố nhãn của ảnh sinh]{Phân bố nhãn của ảnh sinh theo biến thể, gộp ba seed (đường đứt: $10\%$ nếu đều).}
+\label{fig:nhan}
+\end{figure}
+\FloatBarrier

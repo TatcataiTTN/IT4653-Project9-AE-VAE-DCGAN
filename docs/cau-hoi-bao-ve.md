@@ -20,7 +20,7 @@
 | Câu hỏi | Trả lời ngắn |
 |---|---|
 | Hàm mục tiêu của GAN là gì? | min_G max_D E[log D(x)] + E[log(1 − D(G(z)))]. Với G cố định, D tối ưu là p_data / (p_data + p_g), và trò chơi đạt tối ưu khi p_g = p_data. |
-| Vì sao G dùng loss không bão hòa? | Lúc đầu D(G(z)) gần 0 nên log(1 − D(G(z))) có gradient rất nhỏ; cực tiểu −log D(G(z)) cho gradient lớn hơn. |
+| Vì sao G dùng loss không bão hòa? | Viết D = σ(a) với a là logit của D. Đạo hàm của log(1 − σ(a)) theo a là −σ(a), tiến về 0 khi D(G(z)) gần 0 (lúc đầu, khi D chắc chắn ảnh là giả). Lưu ý: tính theo đầu ra D thì đạo hàm là −1/(1 − D), không về 0; gradient chỉ triệt tiêu khi tính theo logit, và mã dùng BCE với logit. Loss không bão hòa −log σ(a) có đạo hàm σ(a) − 1 → −1, nên giữ gradient. Đo được ở E11: trung vị chuẩn gradient của G là 9,8·10⁻⁵ với loss bão hòa, so với 9,14. |
 | Generator có kiến trúc gì? | Chính decoder của AE và VAE (Linear, hai ConvTranspose stride 2) cộng tanh, để ba họ chỉ khác hàm mục tiêu. G có 339 521 tham số, D có 138 817. |
 | Bốn biến thể cho kết quả gì? | FID: baseline 12,2 ± 0,8; bỏ BatchNorm 25,7 ± 2,1 (gấp 2,1 lần); lr của D = 10⁻³ được 13,1 ± 0,9; nhãn thật 0,9 được 12,5 ± 1,2. Hai biến thể sau nằm trong nhiễu so với baseline. |
 | Có lượt nào hỏng hay mode collapse không? | Ở E4 thì không: cả 12 lượt hoàn thành, đủ 10 lớp ở mọi cấu hình. Vì vậy nhóm làm E11 để cố ý tạo ra các sự cố (xem bảng đợt hai). |
@@ -103,7 +103,7 @@ Phân công đọc và trình bày theo Phụ lục B của báo cáo: anh Long 
 |---|---|
 | E18 thử gì? | Bốn hàm tái tạo cho AE và VAE (z = 32, 3 seed): BCE (Bernoulli), MSE (Gauss σ² = ½), L1 (Laplace), Gauss với σ học được (Rybkin 2021). Đo FID, precision, recall, độ nét (phương sai Laplacian), KL, số chiều hoạt động. |
 | Kết quả chính của E18? | Với VAE: L1 cho FID 22,4 so với 38,2 của BCE, recall 0,904. MSE kém hơn (47,5): KL chỉ 12,8, còn 17,7 chiều hoạt động, ảnh mờ nhất (độ nét 0,0438), recall 0,501. Gauss σ học được làm KL lên 100,9 và FID 66,3. Với AE, đổi hàm tái tạo gần như không đổi FID (67,8 đến 71,6). |
-| Vậy vì sao ảnh VAE mờ? | Một phần do chọn hàm tái tạo: hàm tái tạo quyết định tỉ lệ giữa sai số tái tạo và KL. MSE làm KL lấn át nên mã mang ít thông tin, decoder trả về ảnh trung bình. L1 phạt sai số nhỏ mạnh hơn MSE nên giữ nét hơn. Đây là giải thích khớp số đo, chưa tách riêng từng cơ chế. |
+| Vậy vì sao ảnh VAE mờ? | Một phần do chọn hàm tái tạo: hàm tái tạo quyết định tỉ lệ giữa sai số tái tạo và KL. MSE làm KL lấn át nên mã mang ít thông tin, decoder trả về ảnh trung bình. MSE và BCE cho decoder trả về trung bình có điều kiện của pixel; L1 cho trung vị. Pixel MNIST gần như chỉ 0 hoặc 1, nên khi mã chưa xác định hết nét chữ, trung vị gần 0 hoặc 1 hơn trung bình, ảnh nét hơn. Đây là giải thích khớp số đo (báo cáo mục 3.3 và Phụ lục F), chưa tách riêng từng cơ chế. |
 | Độ nét đo thế nào? | Phương sai của ảnh sau bộ lọc Laplacian: ảnh càng nhiều cạnh sắc thì càng cao. Mốc: ảnh thật 0,1578, DCGAN 0,1572, VAE BCE 0,0670, VAE L1 0,1186. |
 | Precision và recall (E12) nói gì mà FID không nói? | FID gộp hai thứ: từng ảnh giống ảnh thật (precision) và độ phủ dữ liệu (recall). VAE có precision cao nhất (0,804), GAN có recall cao nhất (0,913). Ưu thế của GAN nằm ở độ phủ; nhận xét này mới đo trên đặc trưng Inception. |
 | Năm seed có đổi thứ tự không? (E12) | Không. FID 12,5 ± 0,8 (GAN), 38,5 ± 0,8 (VAE), 70,6 ± 1,7 (AE). Kiểm định hoán vị chính xác (liệt kê đủ 252 cách chia 10 seed thành hai nhóm 5) cho p = 0,0079 ở cả ba cặp, bằng mức nhỏ nhất có thể. Ở epoch 1 thì GAN kém nhất (139,7). |
@@ -121,3 +121,18 @@ Phân công đọc và trình bày theo Phụ lục B của báo cáo: anh Long 
 | Kết luận của E9? | Chọn lại siêu tham số không đổi thứ tự ba họ. Cải thiện rõ nhất đến từ số bước cập nhật (60 epoch; batch 64 với GAN). Cấu hình theo bài gốc nằm trong nhóm tốt. Hàm tái tạo (E18) ảnh hưởng tới VAE nhiều hơn mọi siêu tham số của E9. |
 | Phát hiện bất thường thay đổi thế nào theo chiều ẩn? | AUROC trung bình 0,872 (z = 8), 0,704 (z = 32), 0,599 (z = 128). AE nhiều chiều tái tạo tốt cả chữ số chưa thấy nên kém phân biệt. Chữ số 1 luôn thấp nhất. |
 | Kiểm định hoán vị chính xác là gì? | Với 5 seed mỗi nhóm có C(10, 5) = 252 cách chia lại. Đếm tỉ lệ cách chia cho chênh lệch trung bình ít nhất bằng chênh lệch quan sát. Khi mọi seed nhóm này tốt hơn mọi seed nhóm kia, p = 2/252 = 0,0079 (hai phía), mức nhỏ nhất có thể. |
+
+## Câu hỏi khó do bản review 23/12/2026 gợi ý
+
+| Người dễ bị hỏi | Câu hỏi | Trả lời ngắn |
+|---|---|---|
+| Long | Free bits 0,5 nat × 128 chiều có ép KL ≥ 64 nat không? Sao đo được 60? | Không ép. Free bits bỏ phạt KL của chiều nào còn dưới 0,5 nat, chứ không đẩy KL lên. Ở z = 128, KL đo được 60,0 nat, hơn gấp đôi β = 1 (26,2), nên mã xa prior như khi β nhỏ và FID tăng lên 74,6. |
+| Long, Tươi | BCE trên pixel không nhị phân có phải log-likelihood không? | Không phải log-likelihood đã chuẩn hóa (continuous Bernoulli, Loaiza-Ganem và Cunningham 2019). Vì vậy E18 thử MSE, L1, Gauss σ học được; L1 cho FID 22,4. |
+| Long | M3 "đạt" khi chênh lệch nằm trong nhiễu là đạt thế nào? | Đạt theo định nghĩa đặt trước (VAE không thấp hơn AE), nhưng là "đạt trong nhiễu", không kết luận được VAE mượt hơn. E16 trên 100 cặp: VAE hơn AE 0,012 ở độ tin cậy thấp nhất, nhưng step_cv kém hơn. |
+| Long | Lý thuyết dự đoán chuẩn hụt bao nhiêu ở giữa đường tuyến tính? | Với z₁, z₂ ~ N(0, I_d) độc lập, ‖(z₁ + z₂)/2‖² ≈ d/2, nên chuẩn ≈ √(d/2) = √d/√2, hụt 1 − 1/√2 ≈ 29%. Đo được 27% (VAE) và 28% (AE). |
+| Tươi | Precision VAE (0,804) cao hơn GAN (0,670): có hợp lý không, hay do k = 5 và Inception? | Đo trên đặc trưng Inception, k = 5; density cũng cho VAE cao hơn (0,454 so với 0,363). Nhóm chưa kiểm trên đặc trưng của bộ phân loại MNIST, nên nhận xét chỉ đúng với bộ trích đặc trưng này. |
+| Tươi | CelebA so VAE z = 128 với GAN z = 100 có công bằng không? | Không cùng z và chỉ một seed, nên chỉ là minh họa: FID 118,8 (VAE) so với 92,5 (GAN), cùng thứ tự với MNIST. |
+| Tân | Ô tốt nhất E15 chọn bằng FID tập test: có rò rỉ không? | Có tính lạc quan, nhóm đã ghi rõ trong báo cáo. E9 thì chọn trên tập kiểm định và chỉ báo FID test sau khi chọn. |
+| Cả nhóm | Mỗi người 25%, nhưng git chỉ có một tác giả và mã đợt hai, ba do Nghĩa và Claude viết? | Kho mã đẩy qua một tài khoản. Mỗi người trả lời bằng mã của phần mình: Long đọc `vae_loss` và phép đổi biến trong `src/ae_vae/`; Tân đọc vòng lặp huấn luyện GAN trong `src/gan/train.py` (cập nhật D rồi G, BCE với logit, R1); Tươi đọc `src/eval/fid.py` (công thức Fréchet, `sqrtm`) và `src/eval/prdc.py`. Chỉ nói những gì đúng sự thật về việc mình đã làm. |
+| Nghĩa | Báo cáo bao nhiêu trang, slide bao nhiêu slide? | Thân bài 12 trang (chương 1 đến 4), phần chi tiết E9 đến E18 ở Phụ lục F; bộ slide chính 12 slide, bộ 66 slide là dự phòng cho hỏi đáp. |
+| Nghĩa | Tài khoản Kaggle `truongvankhanh` là ai? | Một trong ba tài khoản Kaggle Nghĩa dùng để chạy (mỗi tài khoản chỉ được hai phiên GPU cùng lúc); đã ghi ở Phụ lục B. Trả lời đúng sự thật về chủ tài khoản nếu thầy hỏi thêm. |

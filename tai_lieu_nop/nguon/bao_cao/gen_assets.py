@@ -424,7 +424,9 @@ def figures(recs, e2, results_dir):
         import matplotlib.image as mpimg
         fig, axes = plt.subplots(1, 3, figsize=(S.W_FULL, 2.45))
         for ax, (n, p) in zip(axes, paths):
-            ax.imshow(mpimg.imread(p))
+            im = mpimg.imread(p)
+            ax.imshow(im[24:])                      # bỏ dải tiêu đề nhỏ in sẵn trong ảnh lưới, ghi nhãn bằng tiêu đề đủ cỡ
+            ax.set_title(n, fontsize=9, pad=3)
             ax.axis("off")
         S.save(fig, "hinh_luoi")
         made.append("hinh_luoi")
@@ -459,6 +461,23 @@ def main(argv=None):
     clean()
     collect(recs, e2, M, plan_cov, rows)
     extra_macros(recs, a.results, M)
+    full = coverage(rows, read_plan(a.plan))                                     # cả E9: số lượt kế hoạch của mọi đợt
+    M.set("n.plan.all", str(sum(d["total"] for d in full.values())))
+    M.set("n.done.all", str(sum(d["done"] for d in full.values())))
+    M.set("hours.all", vnum(sum(float(r["train_time_s"]) for r in rows if r.get("train_time_s") not in (None, "")) / 3600, 3))
+    dup = {}
+    for r in rows:
+        dup.setdefault(r["run_id"], []).append(r)
+    dup = {k: v for k, v in dup.items() if len(v) > 1}
+    mx = 0.0
+    for v in dup.values():
+        for c in ("fid", "recon_mse", "kl", "auroc", "loss_d_last", "loss_g_last"):
+            xs = [float(x[c]) for x in v if x.get(c) not in (None, "")]
+            if len(xs) > 1:
+                mx = max(mx, max(xs) - min(xs))
+    M.set("rep.dup.n", str(len(dup)))
+    e = int(f"{mx:.0e}".split("e")[1]) if mx else 0
+    M.set("rep.dup.max", f"{round(mx / 10 ** e)} \\cdot 10^{{{e}}}" if mx else "0")
     M.write(os.path.join(GEN, "so_lieu.tex"))
     g = tables(recs, e2, plan_cov)
     made = figures(recs, e2, a.results)

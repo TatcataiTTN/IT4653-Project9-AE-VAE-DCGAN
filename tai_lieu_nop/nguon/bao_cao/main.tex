@@ -84,13 +84,19 @@
 \newcommand{\repourl}{\url{https://github.com/TatcataiTTN/IT4653-Project9-AE-VAE-DCGAN}}
 \sloppy
 % Mỗi chương một trang mới và chặn hình, bảng trôi sang chương sau.
+% Đầu chương gọn, không sang trang mới (đề bài giới hạn thân bài 8–12 trang; không đổi cỡ chữ, giãn dòng, lề).
+\usepackage{titlesec}
+\titleclass{\chapter}{straight}
+\titleformat{\chapter}{\Large\bfseries}{Chương \thechapter.}{0.5em}{}
+\titlespacing*{\chapter}{0pt}{14pt}{8pt}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
 \let\oldchapter\chapter
 \renewcommand{\chapter}{\FloatBarrier\oldchapter}
 
 \input{generated/so_lieu}
 \input{../hinh_ket_qua/out/so_lieu}   % số của Phụ lục E (\kq...), sinh bởi ../hinh_ket_qua/ve_hinh.py
-\input{generated/so_lieu_dot2}       % số của mục 3.3 (đợt 2, \num{d2....}), sinh bởi gen_dot2.py
-\input{generated/so_lieu_dot3}       % số của mục 3.4 (đợt 3 và E9, \num{d3....}), sinh bởi gen_dot3.py
+\input{generated/so_lieu_dot2}       % số của mục 3.3 và Phụ lục F (đợt 2, \num{d2....}), sinh bởi gen_dot2.py
+\input{generated/so_lieu_dot3}       % số của mục 3.3 và Phụ lục F (đợt 3 và E9, \num{d3....}), sinh bởi gen_dot3.py
 \begin{document}
 
 % ===== BÌA =====
@@ -139,15 +145,17 @@ Với DCGAN, trong ba thay đổi so với cấu hình gốc, chỉ bỏ BatchNo
 \setcounter{tocdepth}{1}
 {\setstretch{1.0}\tableofcontents\listoffigures\listoftables}
 
+\clearpage
 \input{sections/01_gioi_thieu}
 \input{sections/02_co_so_phuong_phap}
 \input{sections/03_thi_nghiem}
-\input{sections/03b_dot2}
-\input{sections/03c_dot3}
+\input{sections/03d_tom_tat_kiem_chung}
 \input{sections/04_ket_luan}
 
+\clearpage
 \input{sections/97_tai_lieu_tham_khao}
 \input{sections/96_phu_luc_tai_lap}
 \input{sections/98_phu_luc_ket_qua}
+\input{sections/99_phu_luc_kiem_chung}
 
 \end{document}

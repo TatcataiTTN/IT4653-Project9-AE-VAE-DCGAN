@@ -201,7 +201,7 @@ for i, g in enumerate(lrs):
         cells.append((mu, g, d))
         txt = f"{vn(mu)} ± {vn(s)}"
         if (g, d) == ("2e-4", "2e-4"):
-            txt = f"\\underline{{{txt}}}"
+            txt = f"\\textbf{{{txt}}}"
         row.append(txt)
     rows.append(f"{tex[g]} & " + " & ".join(row) + " \\\\")
 rows += ["\\bottomrule", "\\end{tabular}"]

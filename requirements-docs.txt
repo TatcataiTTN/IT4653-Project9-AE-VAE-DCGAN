@@ -1,0 +1,8 @@
+# Chỉ cần để dựng slide và bản PowerPoint (tai_lieu_nop/nguon/slide/); mã mô hình dùng requirements.txt.
+python-pptx
+lxml
+playwright
+img2pdf
+pillow
+matplotlib
+numpy
