@@ -20,21 +20,22 @@ Tài liệu mô tả hai hiện tượng trái chiều \cite{goodfellow16,salima
 
 Nhóm đóng góp bộ mã PyTorch cho AE, VAE, DCGAN và hai biến thể có nhãn, chạy lại được bằng một lệnh. Ngoài 36 lượt theo đề và 23 lượt mở rộng, nhóm làm thêm \num{d2.done} lượt kiểm chứng E10 đến E15 và \num{d3.done} lượt của E16 đến E18 cùng khảo sát siêu tham số E9; Bảng~\ref{tab:danh-muc} ở Phụ lục~F liệt kê mọi thí nghiệm. Bảng~\ref{tab:phan-cong-chi-tiet} liệt kê công việc của từng thành viên.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}p{12.4cm}@{}}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{tabular}{@{}L{1.75cm}L{2.35cm}L{3.15cm}L{2.35cm}L{3.0cm}L{2.4cm}@{}}
 \toprule
-\textbf{Thành viên} & \textbf{Công việc} \\
+\textbf{Thành viên} & \textbf{Phần đề bài} & \textbf{Thí nghiệm} & \textbf{Mã nguồn (giải thích)} & \textbf{Báo cáo, slide và việc khác} & \textbf{Trình bày, kiểm tra chéo} \\
 \midrule
-Trần Hoàng Long & \textbullet~Phụ trách autoencoder và VAE: công thức ELBO, KL, phép đổi biến; giải thích mã \texttt{src/ae\_vae/}. \newline \textbullet~E1 khảo sát chiều ẩn (24 lượt); E2 bản đồ ẩn và nội suy. \newline \textbullet~E16 nội suy cầu: giải thích và trình bày kết quả. \newline \textbullet~Trình bày slide 19 đến 26 và 43; kiểm tra chéo phần của Nguyễn Thu Tươi. \\
+Trần Hoàng Long & Autoencoder và VAE: hàm mất mát BCE, ELBO, KL dạng đóng, phép đổi biến (reparameterization) & E1 khảo sát chiều ẩn $z \in \{2, 8, 32, 128\}$ (24 lượt); E2 bản đồ ẩn $z = 2$ và nội suy tuyến tính AE cạnh VAE (8 cặp ảnh); E16 nội suy cầu: giải thích và trình bày kết quả & \texttt{src/ae\_vae/} (\texttt{models.py}, \texttt{train.py}: \texttt{vae\_loss}, \texttt{latent.py}) & Đọc và kiểm số phần AE, VAE, E1, E2, E16 trong báo cáo và slide & Slide 19--26, 43; kiểm tra chéo phần của Nguyễn Thu Tươi \\
 \midrule
-Đào Duy Tân & \textbullet~Phụ trách DCGAN: kiến trúc $G$, $D$, đường loss, bất ổn định, mode collapse; giải thích mã \texttt{src/gan/}. \newline \textbullet~E4 baseline và ba biến thể (12 lượt). \newline \textbullet~E17 cân bằng $G$ và $D$: giải thích và trình bày kết quả. \newline \textbullet~Trình bày slide 9 đến 18 và 44; kiểm tra chéo phần của Trần Hoàng Long. \\
+Đào Duy Tân & DCGAN: kiến trúc $G$ và $D$, loss không bão hòa, đường loss, bất ổn định, mode collapse & E4 baseline và ba biến thể: bỏ BatchNorm, lr của $D$, nhãn thật $0{,}9$ (12 lượt); E17 cân bằng $G$ và $D$: giải thích và trình bày kết quả & \texttt{src/gan/} (\texttt{models.py}, \texttt{train.py}: vòng cập nhật $D$ rồi $G$, R1, chuẩn hóa phổ) & Đọc và kiểm số phần DCGAN, E4, E17 trong báo cáo và slide & Slide 9--18, 44; kiểm tra chéo phần của Trần Hoàng Long \\
 \midrule
-Nguyễn Thu Tươi & \textbullet~Phụ trách đo chất lượng: FID, bộ phân loại, FD-MNIST; giải thích mã \texttt{src/eval/}. \newline \textbullet~E3 so sánh ba họ; E6 CelebA, E7 phát hiện bất thường, E8 CVAE và CGAN. \newline \textbullet~E18 độ mờ của VAE: giải thích và trình bày kết quả. \newline \textbullet~Trình bày slide 27 đến 33, 45 và 46; kiểm tra chéo phần của Trương Tuấn Nghĩa. \\
+Nguyễn Thu Tươi & Đo chất lượng ảnh: FID, bộ phân loại MNIST, FD-MNIST, đếm nhãn ảnh sinh & E3 so sánh ba họ bằng FID và lưới ảnh; E6 CelebA $64 \times 64$, E7 phát hiện bất thường, E8 CVAE và CGAN; E18 độ mờ của VAE: giải thích và trình bày kết quả & \texttt{src/eval/} (\texttt{fid.py}, \texttt{classifier.py}, \texttt{prdc.py}, \texttt{sharpness.py}) & Đọc và kiểm số phần đo chất lượng, E3, E6--E8, E18 trong báo cáo và slide & Slide 27--33, 45, 46; kiểm tra chéo phần của Trương Tuấn Nghĩa \\
 \midrule
-Trương Tuấn Nghĩa & \textbullet~Hạ tầng: bộ chạy theo kế hoạch, nhật ký thí nghiệm, gộp nhật ký, đóng gói kernel Kaggle; mã \texttt{src/runner.py}, \texttt{src/data.py}, \texttt{src/stats.py}, \texttt{tools/}. \newline \textbullet~E5 Fashion-MNIST. \newline \textbullet~E10 đến E15: thiết kế, viết mã, chạy \num{d2.done} lượt và phân tích. \newline \textbullet~E9 khảo sát siêu tham số (\num{d3.e9.n} lượt): kế hoạch, chạy và phân tích. \newline \textbullet~Viết mã của E16 đến E18 (nội suy cầu, độ rộng $D$, chuẩn hóa phổ, hàm tái tạo, độ nét). \newline \textbullet~Chạy các lượt chính thức trên Kaggle; sinh bảng, hình và số liệu tự động từ nhật ký. \newline \textbullet~Kiểm thử \texttt{pytest} (78 ca); kho mã GitHub, README, hướng dẫn chạy lại. \newline \textbullet~Biên tập báo cáo; dựng slide HTML, bản PowerPoint và kịch bản bảo vệ; bảy sơ đồ draw.io. \newline \textbullet~Trình bày slide 1 đến 8, 34 đến 42 và 47 đến 57; kiểm tra chéo phần của Đào Duy Tân. \\
+Trương Tuấn Nghĩa & Hạ tầng thí nghiệm: kế hoạch \num{n.plan.all} lượt, bộ chạy theo kế hoạch, nhật ký 26 cột, đóng gói và gộp nhật ký các kernel Kaggle; Fashion-MNIST & E5 Fashion-MNIST; E10--E15: thiết kế, viết mã, chạy \num{d2.done} lượt, phân tích; E9 khảo sát siêu tham số: kế hoạch, chạy \num{d3.e9.n} lượt, phân tích; viết mã của E16--E18 (nội suy cầu, độ rộng $D$, chuẩn hóa phổ, hàm tái tạo, độ nét); chạy các lượt chính thức trên Kaggle & \texttt{src/runner.py}, \texttt{src/data.py}, \texttt{src/stats.py}, \texttt{src/run\_log.py}, \texttt{src/budget.py}, \texttt{tools/} (gộp nhật ký, sinh bảng, hình); \texttt{tests/} (78 ca kiểm thử) & Biên tập toàn bộ báo cáo LaTeX; mã sinh bảng, hình và số liệu từ nhật ký; dựng slide HTML, bản PowerPoint và kịch bản bảo vệ; bảy sơ đồ draw.io; kho mã GitHub, README, hướng dẫn chạy lại; biên bản họp & Slide 1--8, 34--42, 47--57; kiểm tra chéo phần của Đào Duy Tân \\
 \bottomrule
 \end{tabular}
 \caption[Công việc của từng thành viên]{Công việc của từng thành viên. Số slide theo bộ slide bảo vệ; MSSV ở Bảng~\ref{tab:phan-cong-day-du}, Phụ lục~B.}
