@@ -8,7 +8,7 @@ Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa H
   - 59 lượt theo đề bài: 36 bắt buộc (E1, E4) và 23 mở rộng (E5 đến E8);
   - 339 lượt làm thêm: E9 khảo sát siêu tham số 104 lượt, E10 đến E15 kiểm chứng 163 lượt, E16 đến E18 đo trực tiếp 72 lượt.
 - **Nhật ký:** `nhat_ky_thi_nghiem.csv` có 877 dòng, phủ đủ 398/398 lượt của kế hoạch. Trong đó 874 dòng `ok` và 3 dòng `diverged`; ba dòng này là các lượt E9 dùng SGD với lr 10⁻², phân kỳ ngay epoch đầu và được giữ lại như một kết quả. Số dòng nhiều hơn số lượt vì mỗi lần đo (FID, đo theo mốc epoch, chạy lại để kiểm tra tái lập) cũng ghi thêm một dòng.
-- **Tài liệu nộp** (ở `tai_lieu_nop/`): báo cáo với thân bài 12 trang (chương 1 đến 4; đề bài quy định 8 đến 12 trang không tính phụ lục), chi tiết E9 đến E18 ở Phụ lục F; mục 1.2 có bảng phân công chi tiết từng thành viên; slide bảo vệ đầy đủ 66 slide (57 slide chính và 9 slide phụ lục) kèm kịch bản khoảng 31 phút. Có thêm bản rút gọn 12 slide (`Slide_rut_gon_12_slide.pdf`, tùy chọn) cho buổi trình bày ngắn.
+- **Tài liệu nộp** (ở `tai_lieu_nop/`): báo cáo với thân bài 13 trang (chương 1 đến 4; đề bài quy định 8 đến 12 trang không tính phụ lục), chi tiết E9 đến E18 ở Phụ lục F; mục 1.2 có bảng phân công chi tiết từng thành viên; slide bảo vệ đầy đủ 66 slide (57 slide chính và 9 slide phụ lục) kèm kịch bản khoảng 31 phút. Có thêm bản rút gọn 12 slide (`Slide_rut_gon_12_slide.pdf`, tùy chọn) cho buổi trình bày ngắn.
 
 Mọi lượt chính thức chạy trên GPU T4 của Kaggle, bằng các tài khoản của Nghĩa; tên kernel ghi ở `config_json.kaggle_kernel` của từng dòng nhật ký. README phải luôn khớp với mã thật: đề bài trừ 15 điểm nếu không chạy lại được mã theo README.
 
