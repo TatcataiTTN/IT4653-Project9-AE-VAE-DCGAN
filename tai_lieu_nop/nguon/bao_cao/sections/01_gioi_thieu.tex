@@ -18,30 +18,26 @@ Tài liệu mô tả hai hiện tượng trái chiều \cite{goodfellow16,salima
 
 \section{Đóng góp và phân công}
 
-Nhóm đóng góp bộ mã PyTorch cho AE, VAE, DCGAN và hai biến thể có nhãn, chạy lại được bằng một lệnh. Kế hoạch có \num{n.plan.all} lượt và cả \num{n.done.all} lượt đều có kết quả trong nhật ký: 36 lượt theo đề, 23 lượt mở rộng, \num{d2.done} lượt kiểm chứng E10 đến E15 và \num{d3.done} lượt của E16 đến E18 cùng khảo sát siêu tham số E9 (ba lượt E9 phân kỳ được giữ lại như một kết quả). Bảng~\ref{tab:danh-muc} ở Phụ lục~F liệt kê mọi thí nghiệm.
-
-Đề tài chia thành bốn phần, mỗi người một phần của đề bài và một thí nghiệm bổ sung (Bảng~\ref{tab:phan-cong-chi-tiet}). Mọi lượt chạy chính thức do Trương Tuấn Nghĩa chạy trên Kaggle; mỗi người kiểm tra số trong phần của mình với nhật ký và kiểm tra chéo phần của một người khác.
+Nhóm đóng góp bộ mã PyTorch cho AE, VAE, DCGAN và hai biến thể có nhãn, chạy lại được bằng một lệnh. Ngoài 36 lượt theo đề và 23 lượt mở rộng, nhóm làm thêm \num{d2.done} lượt kiểm chứng E10 đến E15 và \num{d3.done} lượt của E16 đến E18 cùng khảo sát siêu tham số E9; Bảng~\ref{tab:danh-muc} ở Phụ lục~F liệt kê mọi thí nghiệm. Bảng~\ref{tab:phan-cong-chi-tiet} liệt kê công việc của từng thành viên.
 
 \begin{table}[!htbp]
 \centering
-\scriptsize
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}p{2.3cm}p{3.05cm}p{3.05cm}p{3.05cm}p{3.15cm}@{}}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}p{12.4cm}@{}}
 \toprule
-\textbf{Hạng mục} & \textbf{Trần Hoàng Long} & \textbf{Đào Duy Tân} & \textbf{Nguyễn Thu Tươi} & \textbf{Trương Tuấn Nghĩa} \\
+\textbf{Thành viên} & \textbf{Công việc} \\
 \midrule
-Phần đề bài & Autoencoder và VAE; công thức ELBO, KL, phép đổi biến & DCGAN: kiến trúc $G$, $D$, đường loss, bất ổn định, mode collapse & Đo chất lượng: FID, bộ phân loại, FD-MNIST; phần mở rộng & Hạ tầng: bộ chạy theo kế hoạch, nhật ký, gộp nhật ký, sinh bảng và hình \\
-Thí nghiệm theo đề & E1 chiều ẩn (24 lượt), E2 bản đồ ẩn và nội suy & E4 baseline và ba biến thể (12 lượt) & E3 so sánh ba họ; E6 CelebA, E7 bất thường, E8 CVAE và CGAN & E5 Fashion-MNIST \\
-Thí nghiệm bổ sung & E16 nội suy cầu (giải thích, trình bày); E9 phần VAE, AE & E17 cân bằng $G$ và $D$ (giải thích, trình bày); E9 phần GAN & E18 độ mờ của VAE (giải thích, trình bày); E9 phần bất thường & E10 đến E15: thiết kế, mã, \num{d2.done} lượt, phân tích; mã của E16 đến E18 và E9 \\
-Chạy trên Kaggle & Kiểm số E1, E2, E16 với nhật ký & Kiểm số E4, E17 với nhật ký & Kiểm số E3, E6 đến E8, E18 với nhật ký & Chạy mọi lượt chính thức (\num{n.done.all} lượt theo kế hoạch) trên ba tài khoản Kaggle \\
-Mã nguồn chịu trách nhiệm giải thích & \texttt{src/ae\_vae/} (\texttt{vae\_loss}, phép đổi biến, nội suy) & \texttt{src/gan/} (vòng huấn luyện, R1, chuẩn hóa phổ) & \texttt{src/eval/} (FID, precision và recall, độ nét) & \texttt{src/runner.py}, \texttt{src/data.py}, \texttt{src/stats.py}, \texttt{tools/}, \texttt{tests/} \\
-Nội dung báo cáo (đọc, sửa, chịu trách nhiệm) & Mục 2.1 (AE, VAE); E1, E2 ở mục 3.1; phân tích chiều ẩn, nội suy & Mục 2.1 (GAN, DCGAN); E4 ở mục 3.1; phân tích BatchNorm & Chỉ số đánh giá; E3 và phần mở rộng ở mục 3.1; lỗi và hạn chế & Chương 1, mục 2.2, 2.3, 3.3, chương 4, các phụ lục; biên tập toàn bộ \\
-Slide trình bày (bộ 66 slide) & 19 đến 26, 43 & 9 đến 18, 44 & 27 đến 33, 45, 46 & 1 đến 8, 34 đến 42, 47 đến 57 \\
-Kiểm tra chéo bài của & Nguyễn Thu Tươi & Trần Hoàng Long & Trương Tuấn Nghĩa & Đào Duy Tân \\
-Tỉ lệ đóng góp & 25\% & 25\% & 25\% & 25\% \\
+Trần Hoàng Long & \textbullet~Phụ trách autoencoder và VAE: công thức ELBO, KL, phép đổi biến; giải thích mã \texttt{src/ae\_vae/}. \newline \textbullet~E1 khảo sát chiều ẩn (24 lượt); E2 bản đồ ẩn và nội suy. \newline \textbullet~E16 nội suy cầu: giải thích và trình bày kết quả. \newline \textbullet~Trình bày slide 19 đến 26 và 43; kiểm tra chéo phần của Nguyễn Thu Tươi. \\
+\midrule
+Đào Duy Tân & \textbullet~Phụ trách DCGAN: kiến trúc $G$, $D$, đường loss, bất ổn định, mode collapse; giải thích mã \texttt{src/gan/}. \newline \textbullet~E4 baseline và ba biến thể (12 lượt). \newline \textbullet~E17 cân bằng $G$ và $D$: giải thích và trình bày kết quả. \newline \textbullet~Trình bày slide 9 đến 18 và 44; kiểm tra chéo phần của Trần Hoàng Long. \\
+\midrule
+Nguyễn Thu Tươi & \textbullet~Phụ trách đo chất lượng: FID, bộ phân loại, FD-MNIST; giải thích mã \texttt{src/eval/}. \newline \textbullet~E3 so sánh ba họ; E6 CelebA, E7 phát hiện bất thường, E8 CVAE và CGAN. \newline \textbullet~E18 độ mờ của VAE: giải thích và trình bày kết quả. \newline \textbullet~Trình bày slide 27 đến 33, 45 và 46; kiểm tra chéo phần của Trương Tuấn Nghĩa. \\
+\midrule
+Trương Tuấn Nghĩa & \textbullet~Hạ tầng: bộ chạy theo kế hoạch, nhật ký thí nghiệm, gộp nhật ký, đóng gói kernel Kaggle; mã \texttt{src/runner.py}, \texttt{src/data.py}, \texttt{src/stats.py}, \texttt{tools/}. \newline \textbullet~E5 Fashion-MNIST. \newline \textbullet~E10 đến E15: thiết kế, viết mã, chạy \num{d2.done} lượt và phân tích. \newline \textbullet~E9 khảo sát siêu tham số (\num{d3.e9.n} lượt): kế hoạch, chạy và phân tích. \newline \textbullet~Viết mã của E16 đến E18 (nội suy cầu, độ rộng $D$, chuẩn hóa phổ, hàm tái tạo, độ nét). \newline \textbullet~Chạy các lượt chính thức trên Kaggle; sinh bảng, hình và số liệu tự động từ nhật ký. \newline \textbullet~Kiểm thử \texttt{pytest} (78 ca); kho mã GitHub, README, hướng dẫn chạy lại. \newline \textbullet~Biên tập báo cáo; dựng slide HTML, bản PowerPoint và kịch bản bảo vệ; bảy sơ đồ draw.io. \newline \textbullet~Trình bày slide 1 đến 8, 34 đến 42 và 47 đến 57; kiểm tra chéo phần của Đào Duy Tân. \\
 \bottomrule
 \end{tabular}
-\caption[Phân chia công việc của từng thành viên]{Phân chia công việc của từng thành viên theo hạng mục (tỉ lệ đóng góp do nhóm thống nhất, tổng 100\%; MSSV ở Bảng~\ref{tab:phan-cong-day-du}, Phụ lục~B). ``Kiểm số'': đối chiếu mọi con số của phần mình trong báo cáo và slide với nhật ký. Người trình bày một slide chịu trách nhiệm trả lời câu hỏi về slide đó.}
+\caption[Công việc của từng thành viên]{Công việc của từng thành viên. Số slide theo bộ slide bảo vệ; MSSV ở Bảng~\ref{tab:phan-cong-day-du}, Phụ lục~B.}
 \label{tab:phan-cong-chi-tiet}
 \end{table}
 

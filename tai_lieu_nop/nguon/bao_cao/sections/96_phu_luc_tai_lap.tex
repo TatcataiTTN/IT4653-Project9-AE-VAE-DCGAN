@@ -45,21 +45,19 @@ Trọng số Inception-v3 & torchvision, tệp \texttt{inception\_v3\_google-0cc
 \begin{table}[!htbp]
 \centering
 \footnotesize
-\begin{tabular}{@{}p{3.2cm}p{2.0cm}p{5.0cm}p{2.4cm}p{1.6cm}@{}}
+\begin{tabular}{@{}p{3.2cm}p{2.0cm}p{6.6cm}p{2.9cm}@{}}
 \toprule
-\textbf{Họ tên} & \textbf{MSSV} & \textbf{Phụ trách} & \textbf{Kiểm tra chéo bài của} & \textbf{Tỉ lệ} \\
+\textbf{Họ tên} & \textbf{MSSV} & \textbf{Phụ trách} & \textbf{Kiểm tra chéo bài của} \\
 \midrule
-Trần Hoàng Long & 20251057M & Autoencoder, VAE, khảo sát chiều ẩn, nội suy; đợt ba: E16 (giải thích, trình bày); E9 phần VAE, AE & Nguyễn Thu Tươi & 25\% \\
-Đào Duy Tân & 20251334M & DCGAN, bốn biến thể, mode collapse; đợt ba: E17 (giải thích, trình bày); E9 phần GAN & Trần Hoàng Long & 25\% \\
-Trương Tuấn Nghĩa & 20251196M & Bộ chạy, nhật ký, bảng và hình tự động, Fashion-MNIST, kho mã, biên tập báo cáo và slide; đợt thứ hai E10--E15 (thiết kế, mã, \num{d2.done} lượt, phân tích); đợt ba và E9: mã, chạy \num{d3.done} lượt trên Kaggle, bảng và hình & Đào Duy Tân & 25\% \\
-Nguyễn Thu Tươi & 20261230M & FID, bộ phân loại, CelebA, bất thường, sinh theo nhãn; đợt ba: E18 (giải thích, trình bày); E9 phần bất thường & Trương Tuấn Nghĩa & 25\% \\
+Trần Hoàng Long & 20251057M & Autoencoder, VAE, khảo sát chiều ẩn, nội suy; E16 (giải thích, trình bày) & Nguyễn Thu Tươi \\
+Đào Duy Tân & 20251334M & DCGAN, bốn biến thể, mode collapse; E17 (giải thích, trình bày) & Trần Hoàng Long \\
+Nguyễn Thu Tươi & 20261230M & FID, bộ phân loại, CelebA, bất thường, sinh theo nhãn; E18 (giải thích, trình bày) & Trương Tuấn Nghĩa \\
+Trương Tuấn Nghĩa & 20251196M & Bộ chạy, nhật ký, bảng và hình tự động, Fashion-MNIST, kho mã, kiểm thử; E10--E15 và E9 (thiết kế, mã, chạy, phân tích); mã và lượt chạy của E16--E18; biên tập báo cáo, slide, kịch bản & Đào Duy Tân \\
 \bottomrule
 \end{tabular}
-\caption{Bảng phân công, kiểm tra chéo và tỉ lệ đóng góp (tổng 100\%) do nhóm thống nhất. Mỗi người phụ trách một phần của đề bài và thêm một thí nghiệm bổ sung: Long E16, Tân E17, Tươi E18, Nghĩa đợt thứ hai E10--E15.}
+\caption{Họ tên, MSSV, phần phụ trách và kiểm tra chéo; công việc đầy đủ của từng người ở Bảng~\ref{tab:phan-cong-chi-tiet}, mục 1.2.}
 \label{tab:phan-cong-day-du}
 \end{table}
-
-\paragraph{Công việc của từng thành viên.} Trần Hoàng Long phụ trách autoencoder và VAE: khảo sát chiều ẩn (E1) và nội suy, bản đồ không gian ẩn (E2). Đào Duy Tân phụ trách DCGAN: bốn biến thể huấn luyện và theo dõi mode collapse (E4). Nguyễn Thu Tươi phụ trách đo chất lượng ảnh (FID, bộ phân loại, FD-MNIST) và phần mở rộng: CelebA (E6), phát hiện bất thường (E7), sinh ảnh theo nhãn (E8). Trương Tuấn Nghĩa phụ trách hạ tầng chung (bộ chạy theo kế hoạch, nhật ký, đóng gói kernel Kaggle, gộp nhật ký, sinh bảng và hình), thí nghiệm Fashion-MNIST (E5), kho mã và biên tập báo cáo, slide; ở đợt thứ hai, Nghĩa thiết kế, viết mã, chạy trên Kaggle và phân tích sáu thí nghiệm E10 đến E15 (\num{d2.done} lượt huấn luyện, \num{d2.evals} lần đo). Ở đợt thứ ba, E16 (nội suy cầu), E17 (cân bằng $G$ và $D$) và E18 (độ mờ của VAE) được giao lần lượt cho Long, Tân và Tươi; mỗi người đọc kết quả, kiểm tra lời giải thích ở mục~\ref{muc:dot3} và trình bày phần của mình. Khảo sát E9 chia theo mô hình như cột ghi chú của kế hoạch (Long: VAE và AE; Tân: GAN; Nghĩa: 60 epoch và lịch cosine; Tươi: bất thường theo chiều ẩn). Toàn bộ mã của E16 đến E18 và \num{d3.done} lượt của đợt ba cùng E9 do Nghĩa viết và chạy. Các lượt dùng ba tài khoản Kaggle mà Nghĩa dùng để chạy (\texttt{nghiatruongtuan}, \texttt{trngtunngha}, \texttt{truongvankhanh}), vì mỗi tài khoản chỉ chạy được hai phiên GPU cùng lúc; tên tài khoản và kernel của từng lượt ghi trong cột cấu hình của nhật ký. Mỗi người kiểm tra chéo phần của một người khác theo cột thứ tư của Bảng~\ref{tab:phan-cong-day-du}.
 
 \paragraph{Khai báo sử dụng công cụ AI.} Nhóm dùng Claude Code (Anthropic) cho các việc sau. (1) Lập kế hoạch thí nghiệm và kế hoạch công việc. (2) Viết và kiểm thử mã trong \texttt{src/}, \texttt{tools/} và \texttt{tests/}: mô hình AE, VAE, DCGAN, CVAE, CGAN; đo FID, FD-MNIST, mode collapse và AUROC; bộ chạy theo kế hoạch; công cụ đóng gói kernel Kaggle, gộp nhật ký và sinh bảng, hình. (3) Chạy các lượt trên Kaggle và kiểm tra kết quả. (4) Soạn khung báo cáo và slide từ bộ mẫu của nhóm và điền số từ nhật ký. (5) Viết bản nháp mục kiểm chứng (Phụ lục~F, mục~\ref{muc:kiem-chung}), các bộ slide tự học, sơ đồ draw.io; rà soát tính dễ hiểu và giọng văn của báo cáo và slide. Nhóm đọc, sửa và chịu trách nhiệm về mã và nội dung nộp, đọc và giải thích được từng phần của mình; chi tiết ngày và người dùng nằm ở mục Khai báo AI trong README của kho mã.
 

@@ -15,12 +15,12 @@ Mọi lượt chính thức chạy trên GPU T4 của Kaggle, bằng các tài k
 ## Nhóm và phân công
 | Họ tên | MSSV | GitHub | Phụ trách | Đọc kỹ mã ở | Kiểm tra chéo bài của |
 |---|---|---|---|---|---|
-| Trần Hoàng Long | 20251057M | `kirazero17` | Autoencoder và VAE: chiều ẩn (E1), nội suy và bản đồ ẩn (E2); đợt ba: giải thích và trình bày E16 (nội suy cầu); E9 phần VAE, AE | `src/ae_vae/` | Chị Tươi |
-| Đào Duy Tân | 20251334M | `daoduytan280501` | DCGAN: bốn cấu hình (E4), mode collapse; đợt ba: giải thích và trình bày E17 (cân bằng G và D); E9 phần GAN | `src/gan/` | Anh Long |
-| Trương Tuấn Nghĩa | 20251196M | `TatcataiTTN` | Kho mã, bộ chạy, nhật ký, bảng và hình tự động; Fashion-MNIST (E5); biên tập báo cáo và slide; đợt hai E10–E15 (thiết kế, mã, 163 lượt, phân tích); đợt ba và E9: viết mã, chạy 176 lượt trên Kaggle, bảng và hình | `src/runner.py`, `src/data.py`, `src/stats.py`, `tools/` | Anh Tân |
-| Nguyễn Thu Tươi | 20261230M | `tuoinguyen261230m` | Đo chất lượng ảnh (FID, bộ phân loại, FD-MNIST); phần mở rộng: CelebA (E6), phát hiện bất thường (E7), sinh theo nhãn (E8); đợt ba: giải thích và trình bày E18 (độ mờ của VAE); E9 phần bất thường | `src/eval/` | Em Nghĩa |
+| Trần Hoàng Long | 20251057M | `kirazero17` | Autoencoder và VAE: chiều ẩn (E1), nội suy và bản đồ ẩn (E2); đợt ba: giải thích và trình bày E16 (nội suy cầu) | `src/ae_vae/` | Chị Tươi |
+| Đào Duy Tân | 20251334M | `daoduytan280501` | DCGAN: bốn cấu hình (E4), mode collapse; đợt ba: giải thích và trình bày E17 (cân bằng G và D) | `src/gan/` | Anh Long |
+| Trương Tuấn Nghĩa | 20251196M | `TatcataiTTN` | Kho mã, bộ chạy, nhật ký, bảng và hình tự động; Fashion-MNIST (E5); biên tập báo cáo và slide; đợt hai E10–E15 (thiết kế, mã, 163 lượt, phân tích); E9 khảo sát siêu tham số; đợt ba: viết mã, chạy 176 lượt trên Kaggle, bảng và hình; dựng slide, PPTX, kịch bản, sơ đồ draw.io; kiểm thử | `src/runner.py`, `src/data.py`, `src/stats.py`, `tools/` | Anh Tân |
+| Nguyễn Thu Tươi | 20261230M | `tuoinguyen261230m` | Đo chất lượng ảnh (FID, bộ phân loại, FD-MNIST); phần mở rộng: CelebA (E6), phát hiện bất thường (E7), sinh theo nhãn (E8); đợt ba: giải thích và trình bày E18 (độ mờ của VAE) | `src/eval/` | Em Nghĩa |
 
-Bảng trên khớp Bảng B.1 của báo cáo. Tỉ lệ đóng góp ở Bảng B.1: mỗi người 25%. Mỗi người phụ trách một phần của đề bài và thêm một thí nghiệm bổ sung (Long E16, Tân E17, Tươi E18, Nghĩa đợt hai E10–E15). Câu hỏi đọc mã của từng người ở `docs/HUONG_DAN_DOC_MA.md`, câu hỏi tập bảo vệ ở `docs/cau-hoi-bao-ve.md`.
+Bảng trên khớp Bảng B.1 của báo cáo; công việc đầy đủ của từng người ở Bảng 1.1 (mục 1.2). Câu hỏi đọc mã của từng người ở `docs/HUONG_DAN_DOC_MA.md`, câu hỏi tập bảo vệ ở `docs/cau-hoi-bao-ve.md`.
 
 ## Mục tiêu
 Nhóm so sánh Autoencoder, VAE và DCGAN trên cùng dữ liệu, với cùng một decoder và cùng ngân sách huấn luyện, để làm rõ đánh đổi giữa độ nét ảnh, khả năng sinh ảnh mới và độ ổn định khi huấn luyện. Năm mục tiêu đo được (M1 đến M5) đã được đặt trước khi chạy, ở mục 1.3 của báo cáo. Thiết kế từng thí nghiệm và đối chiếu với yêu cầu của đề nằm ở mục 2.3 (Bảng 2.3, danh mục thí nghiệm) và chương 3 của báo cáo.

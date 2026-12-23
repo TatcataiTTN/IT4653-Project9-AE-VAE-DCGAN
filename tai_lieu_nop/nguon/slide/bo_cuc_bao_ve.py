@@ -345,12 +345,12 @@ def _vi_sao(old, so):
 
 
 def _phan_cong(old, so):
-    """Khớp Bảng B.1 của báo cáo: phần phụ trách, thí nghiệm bổ sung, kiểm tra chéo, tỉ lệ đóng góp."""
-    rows = [["Trần Hoàng Long", "AE, VAE: chiều ẩn (E1), nội suy (E2)", "E16 nội suy cầu", "Nguyễn Thu Tươi", "25%"],
-            ["Đào Duy Tân", "DCGAN, bốn biến thể, mode collapse (E4)", "E17 cân bằng G và D", "Trần Hoàng Long", "25%"],
-            ["Nguyễn Thu Tươi", "Đo chất lượng (FID), mở rộng E6 đến E8", "E18 độ mờ của VAE", "Trương Tuấn Nghĩa", "25%"],
-            ["Trương Tuấn Nghĩa", "Bộ chạy, nhật ký, Fashion-MNIST (E5); mã và lượt chạy E9 đến E18", "E10 đến E15", "Đào Duy Tân", "25%"]]
-    return (tbl(["Thành viên", "Phụ trách", "Thí nghiệm bổ sung", "Kiểm tra chéo bài của", "Tỉ lệ"], rows, "dense")
+    """Khớp Bảng 1.1 và B.1 của báo cáo: công việc, thí nghiệm, kiểm tra chéo."""
+    rows = [["Trần Hoàng Long", "AE, VAE: chiều ẩn (E1), nội suy (E2)", "E16 nội suy cầu", "Nguyễn Thu Tươi"],
+            ["Đào Duy Tân", "DCGAN, bốn biến thể, mode collapse (E4)", "E17 cân bằng G và D", "Trần Hoàng Long"],
+            ["Nguyễn Thu Tươi", "Đo chất lượng (FID), E3, mở rộng E6 đến E8", "E18 độ mờ của VAE", "Trương Tuấn Nghĩa"],
+            ["Trương Tuấn Nghĩa", "Bộ chạy, nhật ký, Fashion-MNIST (E5); mã và lượt chạy trên Kaggle; bảng, hình; báo cáo, slide", "E10 đến E15, E9; mã E16 đến E18", "Đào Duy Tân"]]
+    return (tbl(["Thành viên", "Công việc", "Thí nghiệm bổ sung", "Kiểm tra chéo bài của"], rows, "dense")
             + callout("info", "Đóng góp chung", "Bộ mã PyTorch cho năm mô hình, chạy lại bằng một lệnh; mọi số đọc từ nhật ký.")
             + src("Claude Code hỗ trợ viết mã và soạn nháp, đã khai trong README và Phụ lục B của báo cáo."))
 
