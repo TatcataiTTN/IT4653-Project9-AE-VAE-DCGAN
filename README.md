@@ -8,7 +8,7 @@ Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa H
   - 59 lượt theo đề bài: 36 bắt buộc (E1, E4) và 23 mở rộng (E5 đến E8);
   - 339 lượt làm thêm: E9 khảo sát siêu tham số 104 lượt, E10 đến E15 kiểm chứng 163 lượt, E16 đến E18 đo trực tiếp 72 lượt.
 - **Nhật ký:** `nhat_ky_thi_nghiem.csv` có 877 dòng, phủ đủ 398/398 lượt của kế hoạch. Trong đó 874 dòng `ok` và 3 dòng `diverged`; ba dòng này là các lượt E9 dùng SGD với lr 10⁻², phân kỳ ngay epoch đầu và được giữ lại như một kết quả. Số dòng nhiều hơn số lượt vì mỗi lần đo (FID, đo theo mốc epoch, chạy lại để kiểm tra tái lập) cũng ghi thêm một dòng.
-- **Tài liệu nộp** (ở `tai_lieu_nop/`): báo cáo với thân bài 12 trang (chương 1 đến 4; đề bài quy định 8 đến 12 trang không tính phụ lục), chi tiết E9 đến E18 ở Phụ lục F; slide bảo vệ 12 slide (đề bài quy định 8 đến 12 slide) và kịch bản; bộ 66 slide đầy đủ làm slide dự phòng khi hỏi đáp.
+- **Tài liệu nộp** (ở `tai_lieu_nop/`): báo cáo với thân bài 12 trang (chương 1 đến 4; đề bài quy định 8 đến 12 trang không tính phụ lục), chi tiết E9 đến E18 ở Phụ lục F; mục 1.2 có bảng phân công chi tiết từng thành viên; slide bảo vệ đầy đủ 66 slide (57 slide chính và 9 slide phụ lục) kèm kịch bản khoảng 31 phút. Có thêm bản rút gọn 12 slide (`Slide_rut_gon_12_slide.pdf`, tùy chọn) cho buổi trình bày ngắn.
 
 Mọi lượt chính thức chạy trên GPU T4 của Kaggle, bằng các tài khoản của Nghĩa; tên kernel ghi ở `config_json.kaggle_kernel` của từng dòng nhật ký. README phải luôn khớp với mã thật: đề bài trừ 15 điểm nếu không chạy lại được mã theo README.
 
@@ -72,7 +72,7 @@ Chi tiết ở chương 3 và chương 4 của báo cáo.
 | E17 | Cân bằng G và D: độ rộng D, TTUR, β₁, chuẩn hóa phổ | 18 | `results/dot3/` |
 | E18 | Hàm tái tạo (BCE, MSE, L1, Gauss σ học) và độ mờ | 24 | `results/dot3/` |
 
-Tổng 398 lượt huấn luyện. Thứ tự đánh số: E9 có trong kế hoạch từ đầu nhưng chạy cùng E16 đến E18, nên báo cáo trình bày E9 ở mục 3.4.
+Tổng 398 lượt huấn luyện. Thứ tự đánh số: E9 có trong kế hoạch từ đầu nhưng chạy cùng E16 đến E18, nên báo cáo trình bày E9 ở mục 3.3 và Phụ lục F.
 
 ## Cấu trúc thư mục
 ```
@@ -110,7 +110,7 @@ IT4653-Project9-AE-VAE-DCGAN/
 │                                tong_hop/, dot2/, dot3/: bảng .md, số liệu .json, hình .png
 ├── docs/                        sieu-tham-so.md (siêu tham số, lý do, kết quả E9); cau-hoi-bao-ve.md;
 │                                HUONG_DAN_DOC_MA.md; bien-ban-hop.md; so-do/ (7 sơ đồ draw.io)
-├── tai_lieu_nop/                Bao_cao_DeTai9.pdf, Slide_bao_ve.pdf/.pptx (12 slide), Slide_du_phong_hoi_dap.pdf, kịch bản; nguon/ (LaTeX, mã sinh slide)
+├── tai_lieu_nop/                Bao_cao_DeTai9.pdf, Slide_bao_ve.pdf/.pptx (66 slide), Kich_ban_bao_ve.md, Slide_rut_gon_12_slide.pdf (tùy chọn), nguon/ (LaTeX, mã sinh slide)
 ├── tai_lieu_tu_hoc/             bốn bộ slide tự học, mỗi người một bộ; nguon/
 └── .github/                     mẫu issue và pull request
 ```
@@ -174,14 +174,17 @@ Mỗi bảng ghi số seed `n`. Bảng đợt hai và đợt ba có thêm khoả
 ```bash
 sh tai_lieu_nop/nguon/bao_cao/build.sh             # luôn dùng build.sh, không gọi xelatex trực tiếp (cần các tệp số do script sinh)
 cd tai_lieu_nop/nguon/slide
-# bộ chính 12 slide
-python3 tien_do_26_11.py --bao-ve --gon --out out_gon/deck.html && python3 fit_up.py out_gon/deck.html
-python3 check_deck.py out_gon/deck.html            # kiểm tràn, chữ dưới 20 px, slide trống
-python3 render.py out_gon/deck.html out_gon/png out_gon/deck.pdf
-python3 xuat_pptx.py out_gon/deck.html ../../Slide_bao_ve.pptx ../../Kich_ban_bao_ve.md
-# bộ dự phòng 66 slide
+# bộ nộp 66 slide
 python3 tien_do_26_11.py --bao-ve --out out_bv/deck.html && python3 fit_up.py out_bv/deck.html
+python3 check_deck.py out_bv/deck.html            # kiểm tràn, chữ dưới 20 px, slide trống
 python3 render.py out_bv/deck.html out_bv/png out_bv/deck.pdf
+python3 xuat_pptx.py out_bv/deck.html ../../Slide_bao_ve.pptx ../../Kich_ban_bao_ve.md
+cp out_bv/deck.pdf ../../Slide_bao_ve.pdf
+# bản rút gọn 12 slide, tùy chọn
+python3 tien_do_26_11.py --bao-ve --gon --out out_gon/deck.html && python3 fit_up.py out_gon/deck.html
+python3 check_deck.py out_gon/deck.html
+python3 render.py out_gon/deck.html out_gon/png out_gon/deck.pdf
+cp out_gon/deck.pdf ../../Slide_rut_gon_12_slide.pdf
 ```
 Slide cần Chrome và các gói trong `requirements-docs.txt` (`pip install -r requirements-docs.txt`, rồi `playwright install chromium`). Số trong báo cáo là macro `\num{...}` đọc từ nhật ký qua `gen_assets.py`, `gen_dot2.py`, `gen_dot3.py`.
 

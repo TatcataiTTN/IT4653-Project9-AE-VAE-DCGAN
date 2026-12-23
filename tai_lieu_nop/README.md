@@ -2,10 +2,10 @@
 
 | Tệp | Nội dung | Trạng thái |
 |---|---|---|
-| `Bao_cao_DeTai9.pdf` | Báo cáo. Thân bài (chương 1 đến 4) 12 trang, đúng giới hạn 8 đến 12 trang của đề bài: giới thiệu và năm câu hỏi; cơ sở lý thuyết (ELBO, phép đổi biến, GAN, FID, precision và recall), dữ liệu, kiến trúc, quy trình; kết quả E1 đến E8 và phân tích; mục 3.3 tóm tắt mười thí nghiệm kiểm chứng E9 đến E18 bằng một bảng; kết luận. Phụ lục A tái lập, B phân công (25% mỗi người) và khai báo AI, C siêu tham số, D thuật toán và 7 sơ đồ draw.io, E kết quả chi tiết, F toàn văn E9 đến E18 (phương pháp, bảng, hình). 48 tài liệu tham khảo | Bản nộp |
-| `Slide_bao_ve.pdf`, `Slide_bao_ve.pptx` | Bộ slide bảo vệ chính, 12 slide (đề bài quy định 8 đến 12 slide): bìa, phân công, hàm mất mát, E1, E2, E3 (FID và ảnh sinh), E4, E11, E16, E17, E18, kết luận. Mỗi thành viên trình bày ba slide. Bản PPTX sửa được, lời nói nằm ở ghi chú từng slide | Bản nộp |
-| `Kich_ban_bao_ve.md` | Lời nói cho 12 slide, khoảng 14 phút, theo người trình bày | Bản nộp |
-| `Slide_du_phong_hoi_dap.pdf` | Bộ đầy đủ 66 slide (mọi thí nghiệm, sơ đồ, phụ lục), chỉ mở khi thầy hỏi sâu; kịch bản ở `Kich_ban_slide_du_phong.md` | Dự phòng |
+| `Bao_cao_DeTai9.pdf` | Báo cáo. Thân bài (chương 1 đến 4) 12 trang, đúng giới hạn 8 đến 12 trang của đề bài: giới thiệu và năm câu hỏi; mục 1.2 có bảng phân công chi tiết từng thành viên (phần đề bài, thí nghiệm theo đề và bổ sung, chạy và kiểm số, mã chịu trách nhiệm, nội dung báo cáo, slide, kiểm tra chéo, tỉ lệ 25% mỗi người); cơ sở lý thuyết (ELBO, phép đổi biến, GAN, FID, precision và recall), dữ liệu, kiến trúc, quy trình; kết quả E1 đến E8 và phân tích; mục 3.3 tóm tắt mười thí nghiệm kiểm chứng E9 đến E18 bằng một bảng; kết luận. Phụ lục A tái lập, B bảng B.1 (MSSV) và khai báo AI, C siêu tham số, D thuật toán và 7 sơ đồ draw.io, E kết quả chi tiết, F toàn văn E9 đến E18 (phương pháp, bảng, hình). 48 tài liệu tham khảo | Bản nộp |
+| `Slide_bao_ve.pdf`, `Slide_bao_ve.pptx` | Bộ slide bảo vệ đầy đủ, 66 slide (57 slide chính và 9 slide phụ lục): mọi thí nghiệm E1 đến E18, sơ đồ, hàm mất mát, kết luận. Tiêu đề theo mục của báo cáo (E9 đến E18 nằm ở mục 3.3). Bản PPTX sửa được, lời nói nằm ở ghi chú từng slide | Bản nộp |
+| `Kich_ban_bao_ve.md` | Lời nói cho 66 slide, khoảng 31 phút, theo người trình bày | Bản nộp |
+| `Slide_rut_gon_12_slide.pdf`, `Kich_ban_rut_gon_12_slide.md` | Bản rút gọn 12 slide (đề bài quy định 8 đến 12 slide) và lời nói của nó, dùng khi chỉ có thời gian trình bày ngắn | Tùy chọn |
 
 Câu hỏi tập bảo vệ theo phần của từng người: `docs/cau-hoi-bao-ve.md`. Mọi số trong các PDF đọc từ `nhat_ky_thi_nghiem.csv`. Biên tập báo cáo và slide: em Nghĩa. Ai muốn sửa thì sửa thẳng nguồn trong [`nguon/`](nguon/) rồi dựng lại (xem dưới).
 
@@ -24,14 +24,16 @@ Câu hỏi tập bảo vệ theo phần của từng người: `docs/cau-hoi-bao
 ```bash
 cd tai_lieu_nop/nguon/slide
 python3 hinh_dot2.py; python3 hinh_dot3.py              # hình cỡ slide của E10 đến E18
-# bộ chính 12 slide (danh sách GON trong bo_cuc_bao_ve.py)
-python3 tien_do_26_11.py --bao-ve --gon --out out_gon/deck.html && python3 fit_up.py out_gon/deck.html
-python3 check_deck.py out_gon/deck.html                     # phải 0 flagged
-python3 render.py out_gon/deck.html out_gon/png out_gon/deck.pdf
-python3 xuat_pptx.py out_gon/deck.html ../../Slide_bao_ve.pptx ../../Kich_ban_bao_ve.md
-# bộ dự phòng 66 slide
+# bộ nộp 66 slide
 python3 tien_do_26_11.py --bao-ve --out out_bv/deck.html && python3 fit_up.py out_bv/deck.html
-python3 check_deck.py out_bv/deck.html && python3 render.py out_bv/deck.html out_bv/png out_bv/deck.pdf
+python3 check_deck.py out_bv/deck.html                      # phải 0 flagged
+python3 render.py out_bv/deck.html out_bv/png out_bv/deck.pdf
+python3 xuat_pptx.py out_bv/deck.html ../../Slide_bao_ve.pptx ../../Kich_ban_bao_ve.md
+# bản rút gọn 12 slide, tùy chọn (danh sách GON trong bo_cuc_bao_ve.py)
+python3 tien_do_26_11.py --bao-ve --gon --out out_gon/deck.html && python3 fit_up.py out_gon/deck.html
+python3 check_deck.py out_gon/deck.html
+python3 render.py out_gon/deck.html out_gon/png out_gon/deck.pdf
+python3 xuat_pptx.py out_gon/deck.html ../../Slide_rut_gon_12_slide.pptx ../../Kich_ban_rut_gon_12_slide.md
 ```
 
-Chép `out_gon/deck.pdf` thành `tai_lieu_nop/Slide_bao_ve.pdf` và `out_bv/deck.pdf` thành `tai_lieu_nop/Slide_du_phong_hoi_dap.pdf`. Cần Chrome và các gói trong `requirements-docs.txt` ở gốc kho. Các thư mục `out/`, `out_bv/`, `out_gon/` và `main.pdf` trong `nguon/` không đưa lên git.
+Chép `out_bv/deck.pdf` thành `tai_lieu_nop/Slide_bao_ve.pdf`; bản rút gọn thì chép `out_gon/deck.pdf` thành `tai_lieu_nop/Slide_rut_gon_12_slide.pdf`. Cần Chrome và các gói trong `requirements-docs.txt` ở gốc kho. Các thư mục `out/`, `out_bv/`, `out_gon/` và `main.pdf` trong `nguon/` không đưa lên git.

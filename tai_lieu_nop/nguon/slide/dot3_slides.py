@@ -45,13 +45,13 @@ LEAD = {
 
 
 def d3_tong(old, so, go):
-    rows = [["Nội suy VAE có kém AE?", go("3.4 Nội suy tuyến tính và nội suy cầu (E16)", "E16"), "Long",
+    rows = [["Nội suy VAE có kém AE?", go("3.3 Nội suy tuyến tính và nội suy cầu (E16)", "E16"), "Long",
              "VAE nhỉnh hơn chút; nội suy cầu giúp VAE"],
-            ["Cân bằng G, D cách khác?", go("3.4 Cân bằng G và D (E17)", "E17"), "Tân",
+            ["Cân bằng G, D cách khác?", go("3.3 Cân bằng G và D (E17)", "E17"), "Tân",
              "Không; loss ổn định chưa chắc ảnh đẹp"],
-            ["Ảnh VAE mờ vì đâu?", go("3.4 Ảnh VAE mờ vì đâu (E18): độ nét và FID", "E18"), "Tươi",
+            ["Ảnh VAE mờ vì đâu?", go("3.3 Ảnh VAE mờ vì đâu (E18): độ nét và FID", "E18"), "Tươi",
              f"Hàm tái tạo: L1 FID {n('e18.vae.l1.fid.m')}, BCE {n('e18.vae.bce.fid.m')}"],
-            ["Chọn lại siêu tham số?", go("3.4 Khảo sát siêu tham số (E9): VAE và GAN", "E9"), "cả nhóm",
+            ["Chọn lại siêu tham số?", go("3.3 Khảo sát siêu tham số (E9): VAE và GAN", "E9"), "cả nhóm",
              "60 epoch tốt nhất; thứ tự giữ nguyên"]]
     return (tbl(["Câu hỏi", "Thí nghiệm", "Phụ trách", "Trả lời"], rows, "dense")
             + callout("info", "Tái lập", f"{n('done')}/{n('plan')} lượt chạy xong. Huấn luyện lại {n('rep.n')} mô hình trên notebook Kaggle khác cho đúng cùng số. "

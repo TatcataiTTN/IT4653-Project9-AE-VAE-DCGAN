@@ -33,8 +33,7 @@ CHUONG = {
 MUC = {  # mục con của từng chương, đúng tên trong báo cáo
     1: [("1.1", "Bối cảnh và động lực"), ("1.2", "Đóng góp và phân công"), ("1.3", "Mục tiêu đo được")],
     2: [("2.1", "Cơ sở lý thuyết"), ("2.2", "Dữ liệu"), ("2.3", "Phương pháp")],
-    3: [("3.1", "Kết quả E1 đến E8"), ("3.2", "Phân tích và thảo luận"), ("3.3", "Kiểm chứng: E10 đến E15"),
-        ("3.4", "Đo trực tiếp: E16 đến E18, E9")],
+    3: [("3.1", "Kết quả E1 đến E8"), ("3.2", "Phân tích và thảo luận"), ("3.3", "Kiểm chứng và đo bổ sung: E9 đến E18 (chi tiết ở Phụ lục F)")],
     4: [("4", "Đối chiếu năm mục tiêu"), ("4", "Độ vững và sự cố của GAN"), ("4", "Độ mờ, nội suy, siêu tham số"), ("4", "Hướng phát triển")],
 }
 
@@ -89,13 +88,13 @@ BO_CUC = [
 
     # Mục 3.4 (đợt 3, 18/12/2026): E16 anh Long, E17 anh Tân, E18 chị Tươi giải thích và trình bày; Nghĩa mở đầu và nói E9.
     # Mã và toàn bộ lượt chạy do Nghĩa làm (ghi ở slide tổng quan 3.4 và Phụ lục B của báo cáo). Nội dung ở dot3_slides.py.
-    (3, "3.4", "@d3_tong", "3.4 Đo trực tiếp: nội suy, cân bằng G và D, độ mờ, siêu tham số", NG),
-    (3, "3.4", "@d3_e16", "3.4 Nội suy tuyến tính và nội suy cầu (E16)", LO),
-    (3, "3.4", "@d3_e17", "3.4 Cân bằng G và D (E17)", TA),
-    (3, "3.4", "@d3_e18a", "3.4 Ảnh VAE mờ vì đâu (E18): độ nét và FID", TU),
-    (3, "3.4", "@d3_e18b", "3.4 Ảnh VAE mờ vì đâu (E18): hai cơ chế", TU),
-    (3, "3.4", "@d3_e9a", "3.4 Khảo sát siêu tham số (E9): VAE và GAN", NG),
-    (3, "3.4", "@d3_e9b", "3.4 Khảo sát siêu tham số (E9): bất thường theo chiều ẩn", NG),
+    (3, "3.3", "@d3_tong", "3.3 Đo trực tiếp: nội suy, cân bằng G và D, độ mờ, siêu tham số", NG),
+    (3, "3.3", "@d3_e16", "3.3 Nội suy tuyến tính và nội suy cầu (E16)", LO),
+    (3, "3.3", "@d3_e17", "3.3 Cân bằng G và D (E17)", TA),
+    (3, "3.3", "@d3_e18a", "3.3 Ảnh VAE mờ vì đâu (E18): độ nét và FID", TU),
+    (3, "3.3", "@d3_e18b", "3.3 Ảnh VAE mờ vì đâu (E18): hai cơ chế", TU),
+    (3, "3.3", "@d3_e9a", "3.3 Khảo sát siêu tham số (E9): VAE và GAN", NG),
+    (3, "3.3", "@d3_e9b", "3.3 Khảo sát siêu tham số (E9): bất thường theo chiều ẩn", NG),
 
     (4, "4", "4 trên 5 mục tiêu đo được đạt", "4. Kết luận: đối chiếu năm mục tiêu", NG),
     (4, "4", "@d2_ket_luan", "4. Kết luận: độ vững và các sự cố của GAN", NG),
@@ -132,9 +131,9 @@ GON = [
     ("3.1 FID của ba họ (E3) và biến thể GAN (E4)", "5. FID của ba họ (E3) và biến thể GAN (E4)"),
     ("3.1 So sánh ba họ (E3): ảnh sinh", "6. Ảnh sinh của ba họ ở cùng epoch (E3)"),
     ("3.3 Ba sự cố của GAN (E11): mode collapse và R1", "7. GAN hỏng khi nào (E11)"),
-    ("3.4 Nội suy tuyến tính và nội suy cầu (E16)", "8. Nội suy cầu (E16)"),
-    ("3.4 Cân bằng G và D (E17)", "9. Cân bằng G và D (E17)"),
-    ("3.4 Ảnh VAE mờ vì đâu (E18): độ nét và FID", "10. Ảnh VAE mờ vì đâu (E18)"),
+    ("3.3 Nội suy tuyến tính và nội suy cầu (E16)", "8. Nội suy cầu (E16)"),
+    ("3.3 Cân bằng G và D (E17)", "9. Cân bằng G và D (E17)"),
+    ("3.3 Ảnh VAE mờ vì đâu (E18): độ nét và FID", "10. Ảnh VAE mờ vì đâu (E18)"),
     ("@ket_luan_gon", "11. Kết luận: năm câu hỏi và câu trả lời"),
 ]
 TAI_LIEU = re.compile(r"^Tài liệu tham khảo \(\d+/\d+\)$")
@@ -417,7 +416,7 @@ def _tong_quan(so, n_of):
              _go(n_of("3.3 Kiểm chứng: năm câu hỏi, sáu thí nghiệm"), "E10 đến E15"),
              "Vững; GAN hỏng khi loss bão hòa, bỏ mẹo DCGAN"],
             ["5. Độ mờ, nội suy, siêu tham số",
-             _go(n_of("3.4 Đo trực tiếp: nội suy, cân bằng G và D, độ mờ, siêu tham số"), "E16 đến E18, E9"),
+             _go(n_of("3.3 Đo trực tiếp: nội suy, cân bằng G và D, độ mờ, siêu tham số"), "E16 đến E18, E9"),
              f"Độ mờ do hàm tái tạo (L1: FID {D3S.n('e18.vae.l1.fid.m')}); nội suy cầu giúp VAE"]]
     return (tbl(["Câu hỏi của báo cáo", "Thí nghiệm", "Câu trả lời"], rows, "dense")
             + src(f"Cách làm: chung decoder, cùng dữ liệu, 30 epoch, ba seed; {so['runs']} lượt theo kế hoạch qua ba đợt và "

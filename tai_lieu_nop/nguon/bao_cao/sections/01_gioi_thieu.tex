@@ -20,7 +20,30 @@ Tài liệu mô tả hai hiện tượng trái chiều \cite{goodfellow16,salima
 
 Nhóm đóng góp bộ mã PyTorch cho AE, VAE, DCGAN và hai biến thể có nhãn, chạy lại được bằng một lệnh. Kế hoạch có \num{n.plan.all} lượt và cả \num{n.done.all} lượt đều có kết quả trong nhật ký: 36 lượt theo đề, 23 lượt mở rộng, \num{d2.done} lượt kiểm chứng E10 đến E15 và \num{d3.done} lượt của E16 đến E18 cùng khảo sát siêu tham số E9 (ba lượt E9 phân kỳ được giữ lại như một kết quả). Bảng~\ref{tab:danh-muc} ở Phụ lục~F liệt kê mọi thí nghiệm.
 
-Đề tài chia thành bốn phần, mỗi người một phần và một thí nghiệm bổ sung. Trần Hoàng Long phụ trách AE, VAE (E1, E2) và E16 (nội suy cầu). Đào Duy Tân phụ trách DCGAN (E4) và E17 (cân bằng $G$ và $D$). Nguyễn Thu Tươi phụ trách đo chất lượng ảnh, phần mở rộng (E6 đến E8) và E18 (độ mờ của VAE). Trương Tuấn Nghĩa phụ trách bộ chạy, nhật ký, Fashion-MNIST (E5), đợt hai (E10 đến E15) và E9, đồng thời viết mã và chạy các lượt của đợt ba. Phụ lục~B ghi chi tiết phân công và kiểm tra chéo.
+Đề tài chia thành bốn phần, mỗi người một phần của đề bài và một thí nghiệm bổ sung (Bảng~\ref{tab:phan-cong-chi-tiet}). Mọi lượt chạy chính thức do Trương Tuấn Nghĩa chạy trên Kaggle; mỗi người kiểm tra số trong phần của mình với nhật ký và kiểm tra chéo phần của một người khác.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{2.3cm}p{3.05cm}p{3.05cm}p{3.05cm}p{3.15cm}@{}}
+\toprule
+\textbf{Hạng mục} & \textbf{Trần Hoàng Long} & \textbf{Đào Duy Tân} & \textbf{Nguyễn Thu Tươi} & \textbf{Trương Tuấn Nghĩa} \\
+\midrule
+Phần đề bài & Autoencoder và VAE; công thức ELBO, KL, phép đổi biến & DCGAN: kiến trúc $G$, $D$, đường loss, bất ổn định, mode collapse & Đo chất lượng: FID, bộ phân loại, FD-MNIST; phần mở rộng & Hạ tầng: bộ chạy theo kế hoạch, nhật ký, gộp nhật ký, sinh bảng và hình \\
+Thí nghiệm theo đề & E1 chiều ẩn (24 lượt), E2 bản đồ ẩn và nội suy & E4 baseline và ba biến thể (12 lượt) & E3 so sánh ba họ; E6 CelebA, E7 bất thường, E8 CVAE và CGAN & E5 Fashion-MNIST \\
+Thí nghiệm bổ sung & E16 nội suy cầu (giải thích, trình bày); E9 phần VAE, AE & E17 cân bằng $G$ và $D$ (giải thích, trình bày); E9 phần GAN & E18 độ mờ của VAE (giải thích, trình bày); E9 phần bất thường & E10 đến E15: thiết kế, mã, \num{d2.done} lượt, phân tích; mã của E16 đến E18 và E9 \\
+Chạy trên Kaggle & Kiểm số E1, E2, E16 với nhật ký & Kiểm số E4, E17 với nhật ký & Kiểm số E3, E6 đến E8, E18 với nhật ký & Chạy mọi lượt chính thức (\num{n.done.all} lượt theo kế hoạch) trên ba tài khoản Kaggle \\
+Mã nguồn chịu trách nhiệm giải thích & \texttt{src/ae\_vae/} (\texttt{vae\_loss}, phép đổi biến, nội suy) & \texttt{src/gan/} (vòng huấn luyện, R1, chuẩn hóa phổ) & \texttt{src/eval/} (FID, precision và recall, độ nét) & \texttt{src/runner.py}, \texttt{src/data.py}, \texttt{src/stats.py}, \texttt{tools/}, \texttt{tests/} \\
+Nội dung báo cáo (đọc, sửa, chịu trách nhiệm) & Mục 2.1 (AE, VAE); E1, E2 ở mục 3.1; phân tích chiều ẩn, nội suy & Mục 2.1 (GAN, DCGAN); E4 ở mục 3.1; phân tích BatchNorm & Chỉ số đánh giá; E3 và phần mở rộng ở mục 3.1; lỗi và hạn chế & Chương 1, mục 2.2, 2.3, 3.3, chương 4, các phụ lục; biên tập toàn bộ \\
+Slide trình bày (bộ 66 slide) & 19 đến 26, 43 & 9 đến 18, 44 & 27 đến 33, 45, 46 & 1 đến 8, 34 đến 42, 47 đến 57 \\
+Kiểm tra chéo bài của & Nguyễn Thu Tươi & Trần Hoàng Long & Trương Tuấn Nghĩa & Đào Duy Tân \\
+Tỉ lệ đóng góp & 25\% & 25\% & 25\% & 25\% \\
+\bottomrule
+\end{tabular}
+\caption[Phân chia công việc của từng thành viên]{Phân chia công việc của từng thành viên theo hạng mục (tỉ lệ đóng góp do nhóm thống nhất, tổng 100\%; MSSV ở Bảng~\ref{tab:phan-cong-day-du}, Phụ lục~B). ``Kiểm số'': đối chiếu mọi con số của phần mình trong báo cáo và slide với nhật ký. Người trình bày một slide chịu trách nhiệm trả lời câu hỏi về slide đó.}
+\label{tab:phan-cong-chi-tiet}
+\end{table}
 
 \section{Mục tiêu đo được}
 \label{muc:muc-tieu}
